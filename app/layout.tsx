@@ -16,8 +16,9 @@ const outfit = {
 }
 
 export const metadata: Metadata = {
-  title: "Finalist — Mastery Protocol",
-  description: "High-performance educational quiz and revision system. Master your subjects with Speedrun, Blitz, Hardcore, Survival, Practice, Flashcards, and Full Revision modes.",
+  title: "Finalist | High-Performance Exam Mastery Engine",
+  description:
+    "Rehearse your finals with Speedrun, Survival, Hardcore, and SuperMemo SM-2 spaced retrieval. Load any syllabus as JSON, track response latency, and earn S+ mastery.",
   generator: "v0.dev",
 }
 
@@ -39,6 +40,14 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${outfit.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Oswald:wght@200;300;400;500&display=swap"
+        />
+      </head>
       <body className="font-sans">
         {hasClerk ? (
           <ClerkProvider appearance={{ theme: shadcn }}>
