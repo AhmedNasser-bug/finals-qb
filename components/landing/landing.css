@@ -1,1242 +1,395 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   FINALIST · Editorial Parallax & Swift Dash Landing Styles (Pure Vanilla CSS)
-   Alternating Obsidian Ink (#0B0B0D) and Warm Archival Paper (#F4F1EA)
-   with Signal Amber (#F5B800), sharp 0px architectural geometry,
-   multi-layer GPU parallax, and velocity-reactive dash rails.
+   FINALIST · 9-Scene 3D Parallax Cardstock Fold & Twitchy Ink-Boil Styles
+   Scoped cleanly under .fl-landing so MOLD V2 app routes remain untouched.
+   Explicitly overrides app/globals.css `* { border-radius: 0 !important; }`
+   for intentional pill/rounded badges and dots.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .fl-landing {
-  --fl-obsidian: #0b0b0d;
-  --fl-obsidian-2: #121317;
-  --fl-obsidian-3: #191b21;
-  --fl-paper: #f4f1ea;
-  --fl-paper-2: #ece7dc;
-  --fl-paper-tint: #ebe2cc;
-  --fl-ink-dark: #111216;
-  --fl-ink-dark-2: #4c4d54;
-  --fl-ink-dark-3: #75746e;
-  --fl-ink-light: #f4f1ea;
-  --fl-ink-light-2: rgba(244, 241, 234, 0.72);
-  --fl-ink-light-3: rgba(244, 241, 234, 0.46);
-  --fl-amber: #f5b800;
-  --fl-amber-deep: #c48e00;
-  --fl-rule-dark: rgba(244, 241, 234, 0.14);
-  --fl-rule-light: rgba(17, 18, 22, 0.14);
-  --fl-rule-dotted: rgba(17, 18, 22, 0.3);
-
-  --fl-display: "Oswald", var(--font-geist-sans), sans-serif;
-  --fl-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --fl-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --fl-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --fl-ease: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --hero-p: 0;
-  --dash-v: 0;
+  --paper: #f4f1ea;
+  --paper-deep: #e7e1d2;
+  --ink: #0d0d0c;
+  --ink-muted: #565249;
+  --accent: #e5a900;
+  --accent-bright: #f7c600;
 
   position: relative;
   width: 100%;
   min-height: 100vh;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Space Grotesk", var(--font-geist-sans), system-ui, sans-serif;
   overflow-x: clip;
-  background-color: var(--fl-obsidian);
-  color: var(--fl-ink-light);
-  font-family: var(--fl-sans);
-  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
-.fl-landing ::selection {
-  background-color: var(--fl-amber);
-  color: var(--fl-obsidian);
+.fl-landing .font-serif {
+  font-family: "Playfair Display", Georgia, serif !important;
+  font-variant-numeric: lining-nums;
 }
 
-.fl-container {
-  width: 100%;
-  max-width: 1260px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1.35rem;
-  padding-right: 1.35rem;
+.fl-landing .font-sans {
+  font-family: "Space Grotesk", var(--font-geist-sans), system-ui, sans-serif !important;
 }
 
-@media (min-width: 768px) {
-  .fl-container {
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
-  }
-}
-
-.fl-mono {
-  font-family: var(--fl-mono);
+.fl-landing .font-mono {
+  font-family: "JetBrains Mono", var(--font-geist-mono), monospace !important;
   font-variant-numeric: tabular-nums;
 }
 
+.fl-landing ::selection {
+  background-color: var(--accent);
+  color: var(--ink);
+}
+
+/* Override globals.css `* { border-radius: 0 !important; }` for intentional pills/dots */
+.fl-landing .rounded-full {
+  border-radius: 9999px !important;
+}
+
+.fl-landing .rounded-sm {
+  border-radius: 2px !important;
+}
+
+.fl-landing .rounded-\[2px\] {
+  border-radius: 2px !important;
+}
+
+/* Scoped color utilities matching Tailwind config from template */
+.fl-bg-paper { background-color: var(--paper); }
+.fl-bg-paper-deep { background-color: var(--paper-deep); }
+.fl-bg-ink { background-color: var(--ink); }
+.fl-bg-gold { background-color: var(--accent); }
+.fl-bg-gold-bright { background-color: var(--accent-bright); }
+.fl-text-paper { color: var(--paper); }
+.fl-text-ink { color: var(--ink); }
+.fl-text-ink-muted { color: var(--ink-muted); }
+.fl-text-gold { color: var(--accent); }
+.fl-border-ink { border-color: var(--ink); }
+
 .fl-focus-ring:focus-visible {
-  outline: 2px solid var(--fl-amber) !important;
+  outline: 2px solid var(--accent) !important;
   outline-offset: 2px !important;
 }
 
-/* ── Viewport Perimeter Dash Velocity Rails ──────────────────────────────── */
+/* ============================================================
+   1. MULTI-TIER TWITCHY INK-BOIL FILTERS (DYNAMIC TEMPO)
+   ============================================================ */
+.fl-landing[data-boil="on"][data-boil-frame="0"] .ink-boil { filter: url(#ink-boil-0); }
+.fl-landing[data-boil="on"][data-boil-frame="1"] .ink-boil { filter: url(#ink-boil-1); }
+.fl-landing[data-boil="on"][data-boil-frame="2"] .ink-boil { filter: url(#ink-boil-2); }
 
-.fl-dash-frame {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 70;
+.fl-landing[data-boil="on"][data-boil-frame="0"] .ink-boil-twitch { filter: url(#ink-twitch-0); }
+.fl-landing[data-boil="on"][data-boil-frame="1"] .ink-boil-twitch { filter: url(#ink-twitch-1); }
+.fl-landing[data-boil="on"][data-boil-frame="2"] .ink-boil-twitch { filter: url(#ink-twitch-2); }
+
+.fl-landing[data-boil="off"] .ink-boil,
+.fl-landing[data-boil="off"] .ink-boil-twitch {
+  filter: none !important;
 }
 
-.fl-dash-rail {
-  position: absolute;
+/* ============================================================
+   2. TACTILE CROSSHATCH & PAPER TEXTURE PLANES
+   ============================================================ */
+.tex-paper {
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(13, 13, 12, 0.048) 0px,
+      rgba(13, 13, 12, 0.048) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(13, 13, 12, 0.025) 0px,
+      rgba(13, 13, 12, 0.025) 1px,
+      transparent 1px,
+      transparent 11px
+    );
+}
+
+.tex-paper-deep {
+  background-color: var(--paper-deep);
+  color: var(--ink);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(13, 13, 12, 0.06) 0px,
+      rgba(13, 13, 12, 0.06) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(229, 169, 0, 0.05) 0px,
+      rgba(229, 169, 0, 0.05) 1px,
+      transparent 1px,
+      transparent 13px
+    );
+}
+
+.tex-obsidian {
+  background-color: var(--ink);
+  color: var(--paper);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(244, 241, 232, 0.06) 0px,
+      rgba(244, 241, 232, 0.06) 1px,
+      transparent 1px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(229, 169, 0, 0.05) 0px,
+      rgba(229, 169, 0, 0.05) 1px,
+      transparent 1px,
+      transparent 14px
+    );
+}
+
+/* ============================================================
+   3. 3D PARALLAX CARDSTOCK FOLDING SYSTEM
+   ============================================================ */
+.fold-wrap {
+  position: relative;
+  padding-bottom: 10vh;
+  margin-bottom: -10vh;
+}
+
+.fold-wrap:last-of-type {
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.fold-sheet {
+  position: sticky;
   top: 0;
-  bottom: 0;
-  width: 2px;
+  min-height: 100vh;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform-origin: center top;
+  will-change: transform;
+  overflow-x: clip;
+  box-shadow: 0 -22px 50px rgba(13, 13, 12, 0.28);
+}
+
+.fold-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
   background: linear-gradient(
     180deg,
-    transparent 0%,
-    rgba(245, 184, 0, 0.65) 50%,
-    transparent 100%
+    rgba(13, 13, 12, 0.25) 0%,
+    rgba(13, 13, 12, 0.72) 100%
   );
-  opacity: 0;
-  transform: scaleY(0.32);
-  transition: opacity 0.16s ease-out, transform 0.16s var(--fl-ease);
+  will-change: opacity;
 }
 
-.fl-dash-rail-left {
+.fold-hinge {
+  position: absolute;
+  top: -22px;
   left: 0;
-}
-
-.fl-dash-rail-right {
-  right: 0;
-}
-
-.fl-landing.is-dashing .fl-dash-rail {
-  opacity: 0.9;
-  transform: scaleY(1);
-}
-
-/* ── Desktop Right-Edge Swift Dash Chapter Rail ──────────────────────────── */
-
-.fl-dash-nav {
-  display: none;
-}
-
-@media (min-width: 1180px) {
-  .fl-dash-nav {
-    position: fixed;
-    right: 1rem;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 65;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.45rem;
-  }
-}
-
-.fl-dash-dot {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: rgba(244, 241, 234, 0.48);
-  transition: color 0.16s var(--fl-ease);
-}
-
-.fl-landing[data-surface="light"] .fl-dash-dot {
-  color: rgba(17, 18, 22, 0.4);
-}
-
-.fl-dash-dot-label {
-  font-family: var(--fl-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.18rem 0.45rem;
-  background: var(--fl-obsidian);
-  color: var(--fl-ink-light);
-  border: 1px solid var(--fl-rule-dark);
-  opacity: 0;
+  width: 100%;
+  height: 24px;
   pointer-events: none;
-  transform: translateX(6px);
-  transition: opacity 0.14s var(--fl-ease), transform 0.14s var(--fl-ease);
+  z-index: 45;
+  overflow: hidden;
 }
 
-.fl-dash-dot:hover .fl-dash-dot-label,
-.fl-dash-dot:focus-visible .fl-dash-dot-label {
-  opacity: 1;
-  transform: translateX(0);
+.p-layer {
+  will-change: transform;
 }
 
-.fl-dash-dot-bar {
-  width: 10px;
-  height: 2px;
-  background: currentColor;
-  transition: width 0.16s var(--fl-ease), background-color 0.16s var(--fl-ease);
+/* ============================================================
+   4. HARD-INK CARDS, BUTTONS & SCRIBBLE PATHS
+   ============================================================ */
+.ink-frame {
+  border: 2.5px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
 }
 
-.fl-dash-dot:hover .fl-dash-dot-bar {
-  width: 18px;
+.ink-frame-dark {
+  border: 2.5px solid rgba(244, 241, 232, 0.85);
+  box-shadow: 7px 7px 0 var(--accent);
 }
 
-.fl-dash-dot.is-active {
-  color: var(--fl-amber);
+.ink-btn {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
-.fl-landing[data-surface="light"] .fl-dash-dot.is-active {
-  color: var(--fl-amber-deep);
+.ink-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
-.fl-dash-dot.is-active .fl-dash-dot-bar {
-  width: 24px;
-  background: var(--fl-amber);
+.ink-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
-/* ── Top Navigation (Flips cleanly from Obsidian -> Archival Paper) ─────── */
+.ink-btn-gold {
+  background-color: var(--accent);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
 
-.fl-header {
+.ink-btn-gold:hover {
+  background-color: var(--accent-bright);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.ink-btn-gold:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.ink-btn-paper {
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--accent);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.ink-btn-paper:hover {
+  background-color: var(--accent-bright);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--accent);
+}
+
+.draw-path {
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.in-view .draw-path {
+  stroke-dashoffset: 0;
+}
+
+#scratch-canvas {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 60;
-  background: rgba(11, 11, 13, 0.36);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(244, 241, 234, 0.08);
-  color: var(--fl-ink-light);
-  transition:
-    background-color 0.2s var(--fl-ease),
-    color 0.2s var(--fl-ease),
-    border-color 0.2s var(--fl-ease);
-}
-
-.fl-landing[data-nav-pinned="true"] .fl-header {
-  background: rgba(244, 241, 234, 0.94);
-  border-bottom-color: var(--fl-rule-light);
-  color: var(--fl-ink-dark);
-}
-
-.fl-header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  height: 68px;
-}
-
-.fl-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 44px;
-  text-decoration: none;
-  color: inherit;
-}
-
-.fl-brand-mark {
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid currentColor;
-  color: var(--fl-amber);
-}
-
-.fl-landing[data-nav-pinned="true"] .fl-brand-mark {
-  background: var(--fl-ink-dark);
-  border-color: var(--fl-ink-dark);
-  color: var(--fl-amber);
-}
-
-.fl-brand-title {
-  font-family: var(--fl-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.fl-nav-desktop {
-  display: none;
-  align-items: center;
-  gap: 2.25rem;
-}
-
-@media (min-width: 880px) {
-  .fl-nav-desktop {
-    display: flex;
-  }
-}
-
-.fl-nav-link {
-  font-family: var(--fl-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: inherit;
-  opacity: 0.74;
-  transition: opacity 0.16s var(--fl-ease);
-}
-
-.fl-nav-link:hover {
-  opacity: 1;
-}
-
-.fl-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.fl-nav-guide {
-  display: none;
-  font-family: var(--fl-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: inherit;
-  opacity: 0.74;
-  padding: 0.4rem 0.55rem;
-}
-
-@media (min-width: 640px) {
-  .fl-nav-guide {
-    display: inline-flex;
-    align-items: center;
-  }
-}
-
-.fl-nav-guide:hover {
-  opacity: 1;
-}
-
-.fl-btn-header {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 0 1.05rem;
-  background: var(--fl-paper);
-  color: var(--fl-obsidian);
-  border: 1px solid var(--fl-paper);
-  font-family: var(--fl-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.16s var(--fl-ease), color 0.16s var(--fl-ease), border-color 0.16s var(--fl-ease);
-}
-
-.fl-btn-header:hover {
-  background: var(--fl-amber);
-  border-color: var(--fl-amber);
-  color: var(--fl-obsidian);
-}
-
-.fl-landing[data-nav-pinned="true"] .fl-btn-header {
-  background: var(--fl-ink-dark);
-  border-color: var(--fl-ink-dark);
-  color: var(--fl-paper);
-}
-
-.fl-landing[data-nav-pinned="true"] .fl-btn-header:hover {
-  background: var(--fl-amber);
-  border-color: var(--fl-amber);
-  color: var(--fl-obsidian);
-}
-
-.fl-mobile-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  background: transparent;
-  border: 1px solid currentColor;
-  color: inherit;
-  cursor: pointer;
-}
-
-@media (min-width: 880px) {
-  .fl-mobile-toggle {
-    display: none;
-  }
-}
-
-.fl-mobile-drawer {
-  border-top: 1px solid currentColor;
-  background: var(--fl-obsidian);
-  color: var(--fl-ink-light);
-  padding: 0.75rem 1.35rem 1.35rem;
-}
-
-.fl-landing[data-nav-pinned="true"] .fl-mobile-drawer {
-  background: var(--fl-paper);
-  color: var(--fl-ink-dark);
-}
-
-.fl-mobile-drawer-nav {
-  display: flex;
-  flex-direction: column;
-}
-
-.fl-mobile-drawer-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 46px;
-  text-decoration: none;
-  color: inherit;
-  font-family: var(--fl-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.22);
-}
-
-@media (max-width: 479px) {
-  .fl-btn-header {
-    padding: 0 0.75rem;
-    font-size: 0.68rem;
-  }
-}
-
-/* ── Band 1: Hero Stage (Obsidian + Parallax Sunburst + Branded UI) ──────── */
-
-.fl-hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--fl-obsidian);
-  color: var(--fl-ink-light);
-  padding: 7.75rem 0 0;
-}
-
-@media (min-width: 960px) {
-  .fl-hero {
-    padding: 8.75rem 0 0;
-  }
-}
-
-.fl-hero-art-layer {
-  position: absolute;
-  inset: -6% 0 -10% 0;
-  pointer-events: none;
-  z-index: 0;
-  transform: translate3d(0, calc(var(--hero-p, 0) * 95px), 0);
-  will-change: transform;
-}
-
-.fl-hero-art-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 42%;
-  opacity: 0.42;
-  mix-blend-mode: lighten;
-}
-
-.fl-hero-vignette {
-  position: absolute;
   inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    radial-gradient(ellipse 68% 48% at 50% 24%, rgba(11, 11, 13, 0.72) 0%, rgba(11, 11, 13, 0.25) 68%, rgba(11, 11, 13, 0.85) 100%),
-    linear-gradient(180deg, rgba(11, 11, 13, 0.6) 0%, transparent 28%, transparent 74%, var(--fl-obsidian) 100%);
-}
-
-.fl-hero-copy {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  max-width: 56rem;
-  margin: 0 auto;
-  transform: translate3d(0, calc(var(--hero-p, 0) * -28px), 0);
-  opacity: calc(1 - var(--hero-p, 0) * 0.42);
-  will-change: transform, opacity;
-}
-
-.fl-hero-h1 {
-  margin: 0;
-  font-family: var(--fl-display);
-  font-weight: 300;
-  font-size: clamp(3.35rem, 8.2vw, 6.9rem);
-  line-height: 0.94;
-  letter-spacing: -0.025em;
-  color: var(--fl-ink-light);
-}
-
-.fl-hero-h1-accent {
-  display: block;
-  color: var(--fl-amber);
-}
-
-.fl-hero-sub {
-  margin: 1.5rem auto 0;
-  max-width: 34rem;
-  font-size: clamp(1rem, 1.35vw, 1.14rem);
-  line-height: 1.6;
-  color: var(--fl-ink-light-2);
-}
-
-.fl-hero-actions {
-  margin-top: 2.15rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 1.15rem 1.75rem;
-}
-
-.fl-btn-solid {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 1.85rem;
-  background: var(--fl-paper);
-  color: var(--fl-obsidian);
-  border: 1px solid var(--fl-paper);
-  font-family: var(--fl-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.16s var(--fl-ease), border-color 0.16s var(--fl-ease), transform 0.16s var(--fl-ease);
-}
-
-.fl-btn-solid:hover {
-  background: var(--fl-amber);
-  border-color: var(--fl-amber);
-  transform: translateY(-2px);
-}
-
-.fl-link-underline {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 44px;
-  font-family: var(--fl-mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fl-ink-light);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(244, 241, 234, 0.45);
-  transition: color 0.16s var(--fl-ease), border-color 0.16s var(--fl-ease);
-}
-
-.fl-link-underline:hover {
-  color: var(--fl-amber);
-  border-bottom-color: var(--fl-amber);
-}
-
-.fl-hero-mockup-wrap {
-  position: relative;
-  z-index: 2;
-  max-width: 1060px;
-  margin: 3.75rem auto 0;
-  padding: 0 0.25rem;
-  transform: translate3d(0, calc(var(--hero-p, 0) * -46px), 0);
-  will-change: transform;
-}
-
-.fl-hero-mockup-frame {
-  border: 1px solid rgba(244, 241, 234, 0.16);
-  border-bottom: none;
-  background: var(--fl-obsidian-2);
-  box-shadow: 0 -18px 80px rgba(0, 0, 0, 0.65);
-  overflow: hidden;
-}
-
-.fl-hero-mockup-img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* ── Band 2: Capabilities (Warm Archival Paper + 6 Parallax Plates) ─────── */
-
-.fl-band-paper {
-  position: relative;
-  background: var(--fl-paper);
-  color: var(--fl-ink-dark);
-  padding: 5.5rem 0;
-  scroll-margin-top: 64px;
-}
-
-@media (min-width: 960px) {
-  .fl-band-paper {
-    padding: 7.5rem 0;
-  }
-}
-
-.fl-band-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-  margin-bottom: 3.5rem;
-}
-
-.fl-h2-editorial {
-  margin: 0;
-  font-family: var(--fl-display);
-  font-weight: 300;
-  font-size: clamp(2.5rem, 5.2vw, 4.4rem);
-  line-height: 0.96;
-  letter-spacing: -0.025em;
-  color: inherit;
-}
-
-.fl-band-sub {
-  margin: 0.75rem 0 0;
-  max-width: 34rem;
-  font-size: 0.98rem;
-  line-height: 1.6;
-  color: var(--fl-ink-dark-2);
-}
-
-.fl-features-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3.25rem 2.25rem;
-}
-
-@media (min-width: 720px) {
-  .fl-features-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1040px) {
-  .fl-features-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.fl-feature-item {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.fl-feature-art-window {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--fl-obsidian);
-  border: 1px solid var(--fl-rule-light);
-}
-
-.fl-feature-art-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  display: block;
-  transform: translate3d(0, var(--py, 0px), 0) scale(1.18);
-  will-change: transform;
+  pointer-events: none;
+  z-index: 120;
+  opacity: 0.45;
+  mix-blend-mode: multiply;
 }
 
-.fl-feature-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--fl-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fl-ink-dark-3);
-}
-
-.fl-feature-num {
-  color: var(--fl-amber-deep);
-  font-weight: 700;
-}
-
-.fl-feature-h3 {
-  margin: 0;
-  font-family: var(--fl-display);
-  font-weight: 400;
-  font-size: 1.85rem;
-  line-height: 1.05;
-  letter-spacing: -0.015em;
-  color: var(--fl-ink-dark);
-}
-
-.fl-feature-desc {
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.62;
-  color: var(--fl-ink-dark-2);
-}
-
-/* ── Band 3: Workspace Split (Obsidian + Parallax Light-Paper UI) ───────── */
-
-.fl-band-obsidian {
-  position: relative;
-  overflow: hidden;
-  background: var(--fl-obsidian);
-  color: var(--fl-ink-light);
-  padding: 5.5rem 0;
-  scroll-margin-top: 64px;
-}
-
-@media (min-width: 960px) {
-  .fl-band-obsidian {
-    padding: 7.5rem 0;
-  }
-}
-
-.fl-workspace-grid {
+.faq-content {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 3.5rem;
-  align-items: center;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (min-width: 1000px) {
-  .fl-workspace-grid {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    gap: 4rem;
-  }
+.faq-item[data-open="true"] .faq-content {
+  grid-template-rows: 1fr;
 }
 
-.fl-workspace-eyebrow {
-  font-family: var(--fl-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fl-amber);
-  margin: 0 0 2rem;
-}
-
-.fl-surface-stack {
-  display: flex;
-  flex-direction: column;
-}
-
-.fl-surface-block {
-  padding: 1.75rem 0;
-  border-top: 1px solid var(--fl-rule-dark);
-}
-
-.fl-surface-block:last-child {
-  border-bottom: 1px solid var(--fl-rule-dark);
-}
-
-.fl-surface-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.55rem;
-}
-
-.fl-surface-h3 {
-  margin: 0;
-  font-family: var(--fl-display);
-  font-weight: 300;
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--fl-ink-light);
-}
-
-.fl-tag-amber {
-  font-family: var(--fl-mono);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.2rem 0.48rem;
-  background: var(--fl-amber);
-  color: var(--fl-obsidian);
-}
-
-.fl-surface-copy {
-  margin: 0 0 1rem;
-  font-size: 0.94rem;
-  line-height: 1.6;
-  color: var(--fl-ink-light-2);
-}
-
-.fl-course-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.fl-course-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.72rem;
-  background: var(--fl-obsidian-2);
-  border: 1px solid var(--fl-rule-dark);
-  color: var(--fl-ink-light);
-  font-family: var(--fl-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  transition: border-color 0.16s var(--fl-ease), color 0.16s var(--fl-ease);
-}
-
-.fl-course-chip:hover {
-  border-color: var(--fl-amber);
-  color: var(--fl-amber);
-}
-
-.fl-course-chip span {
-  color: var(--fl-ink-light-3);
-}
-
-.fl-cli-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.65rem 0.75rem 0.65rem 0.95rem;
-  background: var(--fl-obsidian-2);
-  border: 1px solid var(--fl-rule-dark);
-}
-
-.fl-cli-code {
-  font-family: var(--fl-mono);
-  font-size: 0.74rem;
-  color: var(--fl-ink-light);
-  word-break: break-all;
-}
-
-.fl-cli-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 34px;
-  padding: 0 0.75rem;
-  background: var(--fl-paper);
-  color: var(--fl-obsidian);
-  border: none;
-  font-family: var(--fl-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.16s var(--fl-ease);
-}
-
-.fl-cli-copy:hover {
-  background: var(--fl-amber);
-}
-
-.fl-surfaces-stage {
-  position: relative;
+.faq-inner {
   overflow: hidden;
-  border: 1px solid rgba(244, 241, 234, 0.22);
-  background: var(--fl-paper);
 }
 
-.fl-surfaces-img {
+.faq-item[data-open="true"] .faq-plus {
+  transform: rotate(45deg);
+}
+
+.rail-dot {
   display: block;
-  width: 100%;
-  height: auto;
-  transform: translate3d(0, var(--py, 0px), 0) scale(1.1);
-  will-change: transform;
 }
 
-/* ── Band 4: Single Clean Hermes-Style Pricing Table (Archival Paper) ───── */
-
-.fl-pricing-band {
-  border-bottom: 1px solid var(--fl-rule-light);
+.rail-dot.is-active {
+  width: 11px !important;
+  height: 11px !important;
+  background-color: var(--accent) !important;
+  border-width: 2px !important;
 }
 
-.fl-table-scroll {
+/* Pricing table styling */
+.fl-plan-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border-top: 1px solid var(--fl-ink-dark);
-  border-bottom: 1px solid var(--fl-rule-light);
+  border: 2.5px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  background: var(--paper);
 }
 
-.fl-pricing-table {
+.fl-plan-table {
   width: 100%;
-  min-width: 720px;
+  min-width: 660px;
   border-collapse: collapse;
   text-align: left;
 }
 
-.fl-pricing-table th,
-.fl-pricing-table td {
-  padding: 1.05rem 1.15rem;
-  border-bottom: 1px solid var(--fl-rule-light);
-  vertical-align: middle;
+.fl-plan-table th,
+.fl-plan-table td {
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1.5px solid rgba(13, 13, 12, 0.16);
 }
 
-.fl-pricing-table thead th {
-  font-family: var(--fl-display);
-  font-weight: 400;
-  font-size: 1.45rem;
-  letter-spacing: -0.01em;
-  color: var(--fl-ink-dark);
-  padding-top: 1.35rem;
-  padding-bottom: 1.35rem;
+.fl-plan-table thead th {
+  border-bottom: 2.5px solid var(--ink);
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 900;
+  font-size: 1.25rem;
 }
 
-.fl-pricing-table thead th:first-child {
-  font-family: var(--fl-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fl-ink-dark-3);
-}
-
-.fl-col-popular {
-  background: var(--fl-paper-tint);
-}
-
-.fl-popular-badge {
-  display: inline-block;
-  margin-left: 0.5rem;
-  vertical-align: middle;
-  padding: 0.16rem 0.45rem;
-  background: var(--fl-ink-dark);
-  color: var(--fl-amber);
-  font-family: var(--fl-mono);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.fl-pricing-table tbody td:first-child {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--fl-ink-dark-2);
-}
-
-.fl-pricing-table tbody td {
-  font-size: 0.9rem;
-  color: var(--fl-ink-dark);
-}
-
-.fl-pricing-table tbody tr:first-child td:not(:first-child) {
-  font-family: var(--fl-mono);
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.fl-pricing-table tfoot td {
-  border-bottom: none;
-  padding-top: 1.4rem;
-  padding-bottom: 1.4rem;
-}
-
-.fl-tier-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 42px;
-  padding: 0 0.85rem;
-  border: 1px solid var(--fl-ink-dark);
-  background: transparent;
-  color: var(--fl-ink-dark);
-  font-family: var(--fl-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.16s var(--fl-ease), color 0.16s var(--fl-ease), border-color 0.16s var(--fl-ease);
-}
-
-.fl-tier-btn:hover {
-  background: var(--fl-ink-dark);
-  color: var(--fl-paper);
-}
-
-.fl-tier-btn.is-popular {
-  background: var(--fl-ink-dark);
-  color: var(--fl-paper);
-}
-
-.fl-tier-btn.is-popular:hover {
-  background: var(--fl-amber);
-  border-color: var(--fl-amber);
-  color: var(--fl-obsidian);
-}
-
-/* ── Band 5: FAQs & Seal Strip (Archival Paper) ──────────────────────────── */
-
-.fl-faq-list {
-  border-top: 1px dotted var(--fl-rule-dotted);
-}
-
-.fl-faq-item {
-  border-bottom: 1px dotted var(--fl-rule-dotted);
-}
-
-.fl-faq-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.4rem 0;
-  background: transparent;
-  border: none;
-  color: var(--fl-ink-dark);
-  font-size: 1.05rem;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-}
-
-.fl-faq-trigger:hover {
-  color: var(--fl-amber-deep);
-}
-
-.fl-faq-icon {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--fl-rule-light);
-  font-family: var(--fl-mono);
-  font-size: 0.95rem;
-  color: var(--fl-ink-dark-2);
-  transition: transform 0.18s var(--fl-ease), background-color 0.18s var(--fl-ease);
-}
-
-.fl-faq-trigger[aria-expanded="true"] .fl-faq-icon {
-  transform: rotate(45deg);
-  background: var(--fl-ink-dark);
-  border-color: var(--fl-ink-dark);
-  color: var(--fl-amber);
-}
-
-.fl-faq-answer {
-  padding-bottom: 1.5rem;
-  max-width: 48rem;
-  font-size: 0.94rem;
-  line-height: 1.65;
-  color: var(--fl-ink-dark-2);
-}
-
-.fl-link-paper {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 40px;
-  font-family: var(--fl-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fl-ink-dark);
-  text-decoration: none;
-  border-bottom: 1px solid var(--fl-ink-dark);
-}
-
-.fl-link-paper:hover {
-  color: var(--fl-amber-deep);
-  border-bottom-color: var(--fl-amber-deep);
-}
-
-.fl-seal-strip {
-  margin-top: 4.5rem;
-  padding-top: 2.25rem;
-  border-top: 1px solid var(--fl-rule-light);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  font-family: var(--fl-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fl-ink-dark-3);
-}
-
-.fl-seals {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.fl-seal-box {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--fl-ink-dark);
-  color: var(--fl-ink-dark);
-}
-
-/* ── Band 6: Editorial Parallax Reveal Footer (Obsidian + Giant Watermark) ─ */
-
-.fl-footer-stage {
-  position: relative;
-  overflow: hidden;
-  background: var(--fl-obsidian);
-  color: var(--fl-ink-light);
-  min-height: 76vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 5.5rem 0 2.5rem;
-}
-
-.fl-footer-art-wrap {
-  position: absolute;
-  inset: -12% 0 -8% 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.fl-footer-art-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 22%;
-  opacity: 0.36;
-  transform: translate3d(0, var(--py, 0px), 0) scale(1.12);
-  will-change: transform;
-}
-
-.fl-footer-scrim {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(11, 11, 13, 0.35) 0%,
-    rgba(11, 11, 13, 0.72) 55%,
-    rgba(11, 11, 13, 0.94) 100%
-  );
-}
-
-.fl-footer-watermark {
-  position: relative;
-  z-index: 2;
-  margin: 0;
-  text-align: center;
-  font-family: var(--fl-display);
-  font-weight: 300;
-  font-size: clamp(4.5rem, 19vw, 17rem);
-  line-height: 0.82;
-  letter-spacing: -0.03em;
-  color: rgba(244, 241, 234, 0.085);
-  user-select: none;
-  pointer-events: none;
-}
-
-.fl-footer-content {
-  position: relative;
-  z-index: 3;
-  margin-top: -1.5rem;
-}
-
-.fl-footer-cols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.5rem 2rem;
-  padding: 2.5rem 0 4rem;
-}
-
-@media (min-width: 820px) {
-  .fl-footer-cols {
-    grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
-  }
-}
-
-.fl-footer-col-kicker {
-  display: block;
-  font-family: var(--fl-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fl-ink-light-3);
-  margin-bottom: 0.4rem;
-}
-
-.fl-footer-col-title {
-  margin: 0 0 1.15rem;
-  font-family: var(--fl-display);
-  font-weight: 300;
-  font-size: 1.65rem;
-  color: var(--fl-ink-light);
-}
-
-.fl-footer-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.fl-footer-list a {
-  font-family: var(--fl-mono);
+.fl-plan-table thead th:first-child {
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.72rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--fl-ink-light-2);
-  text-decoration: none;
-  transition: color 0.16s var(--fl-ease);
+  color: var(--ink-muted);
 }
 
-.fl-footer-list a:hover {
-  color: var(--fl-amber);
+.fl-plan-popular {
+  background-color: rgba(229, 169, 0, 0.14);
 }
 
-.fl-footer-bottom {
-  position: relative;
-  z-index: 3;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--fl-rule-dark);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: var(--fl-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fl-ink-light-3);
+@media (max-width: 767px) {
+  .fold-sheet.fold-tall {
+    position: relative;
+    min-height: auto;
+  }
+  .fold-wrap.fold-wrap-tall {
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fl-hero-art-layer,
-  .fl-hero-copy,
-  .fl-hero-mockup-wrap,
-  .fl-feature-art-img,
-  .fl-surfaces-img,
-  .fl-footer-art-img {
+  .fold-sheet,
+  .p-layer {
     transform: none !important;
-    opacity: 1 !important;
+  }
+  .ink-boil,
+  .ink-boil-twitch {
+    filter: none !important;
+  }
+  .draw-path {
+    stroke-dashoffset: 0 !important;
   }
 }
+
+.fl-landing pre {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
