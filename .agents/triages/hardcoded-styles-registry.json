@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T12:13:59Z",
-  "totalRefactorsCompleted": 63,
+  "lastAudit": "2026-12-27T12:23:03Z",
+  "totalRefactorsCompleted": 66,
   "history": [
     {
       "date": "2026-09-18",
@@ -483,6 +483,27 @@
       "component": "components/mold/subject/subject-importer-components.tsx",
       "violationsRemoved": 1,
       "tokensApplied": ["ink-frame-sm", "bg-card", "bg-surface-deep", "bg-popover", "text-popover-foreground", "hover:bg-primary", "hover:text-primary-foreground", "border-frame", "border-border", "border-b-frame", "border-b-popover", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/add-questions-wizard.tsx",
+      "violationsRemoved": 147,
+      "tokensApplied": ["bg-foreground/75", "ink-frame", "tex-surface", "ink-stamp", "ink-btn", "ink-btn-primary", "bg-card", "bg-surface-deep", "bg-background", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "bg-status-success", "hover:bg-status-success/90", "text-status-success-foreground", "border-status-success", "bg-muted", "border-frame", "border-border", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/add-questions-wizard-steps.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame-sm", "ink-btn", "ink-input", "ink-stamp", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "bg-primary/15", "text-primary-foreground", "bg-status-success", "bg-status-success/10", "text-status-success-foreground", "border-status-success", "border-frame", "border-border", "text-foreground", "text-muted-foreground", "accent-primary", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/add-questions-wizard-output.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-input", "ink-stamp", "bg-card", "bg-surface-deep", "bg-background", "bg-primary", "bg-status-success", "hover:bg-status-success/90", "text-status-success", "text-status-success-foreground", "border-status-success", "bg-status-danger", "text-status-danger", "border-status-danger", "border-l-4", "text-status-warning", "border-status-warning", "bg-status-info", "text-status-info", "text-status-info-foreground", "border-status-info", "border-frame", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
       "testsPassing": true
     }
   ]

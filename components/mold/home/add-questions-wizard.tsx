@@ -1,10 +1,23 @@
 "use client"
 
-import React, { useState, useMemo, useCallback } from "react"
-import { Sparkles, X, Copy, Check, Info, FileText } from "lucide-react"
+import React, { useState, useMemo, useCallback, useRef, useEffect } from "react"
+import { Sparkles, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { parseSubjectJson, validateSubjectData, type ValidationResult } from "@/lib/subject-persistence"
 import { formatLabel, type FullSubjectData } from "@/lib/mold-types"
+import {
+  StepContentType,
+  StepStyleBias,
+  StepCategoryFocus,
+  type ContentTypeOption,
+  type StyleBiasOption,
+  type CategoryFocusOption,
+} from "./add-questions-wizard-steps"
+import {
+  StepCopyPrompt,
+  StepPasteMerge,
+  type WizardValidationState,
+} from "./add-questions-wizard-output"
 
 interface AddQuestionsWizardProps {
   activeSubject: FullSubjectData
@@ -12,25 +25,39 @@ interface AddQuestionsWizardProps {
   onCancel: () => void
 }
 
+const WIZARD_STEPS = [
+  { num: 1, label: "Content Type" },
+  { num: 2, label: "Pedagogical Style" },
+  { num: 3, label: "Category Focus" },
+  { num: 4, label: "Copy Prompt" },
+  { num: 5, label: "Paste & Merge" },
+] as const
+
+const FOCUS_OUTLINE =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+
 export function AddQuestionsWizard({
   activeSubject,
   onMerge,
   onCancel,
 }: AddQuestionsWizardProps) {
+  const modalRef = useRef<HTMLDivElement | null>(null)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   // --- Wizard States ---
   const [step, setStep] = useState<number>(1)
-  
+
   // Step 1: Content Type & Quantity
-  const [contentType, setContentType] = useState<"questions" | "flashcards" | "both">("questions")
+  const [contentType, setContentType] = useState<ContentTypeOption>("questions")
   const [questionCount, setQuestionCount] = useState<number>(15)
   const [flashcardCount, setFlashcardCount] = useState<number>(15)
 
   // Step 2: Style Bias
-  const [styleBias, setStyleBias] = useState<"theoretical" | "technical" | "balanced">("balanced")
+  const [styleBias, setStyleBias] = useState<StyleBiasOption>("balanced")
 
   // Step 3: Category Focus
-  const [categoryFocus, setCategoryFocus] = useState<"all" | "existing" | "new">("all")
-  
+  const [categoryFocus, setCategoryFocus] = useState<CategoryFocusOption>("all")
+
   // Get existing categories unique values
   const existingCategories = useMemo(() => {
     return Array.from(new Set(activeSubject.questions.map((q) => q.category)))
@@ -46,9 +73,73 @@ export function AddQuestionsWizard({
 
   // Step 5: Paste & Merge
   const [jsonInput, setJsonInput] = useState("")
-  const [validationState, setValidationState] = useState<"idle" | "validating" | "valid" | "error">("idle")
+  const [validationState, setValidationState] = useState<WizardValidationState>("idle")
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null)
   const [parsedPreview, setParsedPreview] = useState<FullSubjectData | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
+  // Mount focus, restore focus on unmount, and Tab/Shift+Tab focus trap
+  useEffect(() => {
+    const el = modalRef.current
+    if (!el) return
+
+    const prevFocus = document.activeElement as HTMLElement | null
+    el.focus()
+
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return
+
+      const focusable = Array.from(
+        el.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((node) => node.tabIndex >= 0)
+      if (focusable.length === 0) return
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+
+      if (
+        e.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === el ||
+          !el.contains(document.activeElement))
+      ) {
+        e.preventDefault()
+        last.focus()
+      } else if (
+        !e.shiftKey &&
+        (document.activeElement === last || !el.contains(document.activeElement))
+      ) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener("keydown", handleTab)
+    return () => {
+      document.removeEventListener("keydown", handleTab)
+      if (prevFocus?.isConnected) prevFocus.focus()
+    }
+  }, [])
+
+  // Capture-phase Escape so parent listeners do not race modal dismissal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        onCancel()
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown, { capture: true })
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true })
+  }, [onCancel])
 
   // --- Dynamic Prompt Builder ---
   const compiledPrompt = useMemo(() => {
@@ -146,8 +237,9 @@ CRITICAL RULES:
     try {
       await navigator.clipboard.writeText(compiledPrompt)
       setPromptCopied(true)
-      setTimeout(() => setPromptCopied(false), 2000)
-    } catch (e) {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setPromptCopied(false), 2000)
+    } catch {
       // ignore
     }
   }
@@ -162,7 +254,7 @@ CRITICAL RULES:
     }
 
     setValidationState("validating")
-    
+
     // Defer parsing slightly to keep UI responsive
     requestAnimationFrame(() => {
       const parsed = parseSubjectJson(raw)
@@ -293,15 +385,6 @@ CRITICAL RULES:
     onMerge(mergedSubject)
   }
 
-  // --- Step Names/Labels ---
-  const steps = [
-    { num: 1, label: "Content Type" },
-    { num: 2, label: "Pedagogical Style" },
-    { num: 3, label: "Category Focus" },
-    { num: 4, label: "Copy Prompt" },
-    { num: 5, label: "Paste & Merge" },
-  ]
-
   const isNextDisabled = useMemo(() => {
     if (step === 3 && categoryFocus === "new" && !newCategoryName.trim()) {
       return true
@@ -312,629 +395,218 @@ CRITICAL RULES:
     return false
   }, [step, categoryFocus, newCategoryName, parsedPreview, validationState])
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onCancel()
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [onCancel])
-
   return (
-    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in select-none">
-      <div className="w-full max-w-5xl h-[88vh] flex flex-col gap-0 border border-border bg-[#0a0b0d] rounded-none overflow-hidden border-glow transition-all duration-300">
-        
+    <div
+      ref={modalRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-questions-wizard-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCancel()
+      }}
+      className="fixed inset-0 z-50 bg-foreground/75 backdrop-blur-sm flex flex-col overflow-y-auto p-3 sm:p-4 animate-fade-in outline-none"
+    >
+      <div className="my-auto mx-auto w-full max-w-5xl h-[90vh] max-h-[90vh] min-h-0 flex flex-col gap-0 ink-frame tex-surface rounded-sm animate-slide-up">
+
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-8 py-5 border-b border-border bg-panel">
-          <div>
-            <h2 className="text-sm font-mono font-bold tracking-wider uppercase text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-primary animate-pulse" aria-hidden="true" />
-              <span>Add Questions to Subject Wizard</span>
+        <div className="flex items-start justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 border-b-2 border-frame bg-surface-deep shrink-0">
+          <div className="min-w-0 flex-1">
+            <span className="ink-stamp inline-flex items-center gap-1.5 bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm mb-2">
+              <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>{"// GENERATOR"}</span>
+            </span>
+            <h2
+              id="add-questions-wizard-title"
+              className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight"
+            >
+              Add Questions to Subject Wizard
             </h2>
-            <p className="text-[10px] font-mono text-zinc-500 mt-0.5 tracking-wider uppercase">
-              Step {step} of 5 — {steps[step - 1].label}
+            <p className="text-[11px] font-mono text-muted-foreground mt-1 tracking-[0.14em] uppercase tabular-nums">
+              Step {step} of 5 — {WIZARD_STEPS[step - 1].label}
             </p>
           </div>
-          <button type="button"
+          <button
+            type="button"
             onClick={onCancel}
-            className="w-8 h-8 flex items-center justify-center border border-border text-[#a4acba] hover:text-white hover:border-zinc-500 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary cursor-pointer"
             aria-label="Close wizard"
+            title="Close wizard (Esc)"
+            className={cn(
+              "ink-btn bg-card text-foreground hover:bg-secondary px-2.5 py-1.5 min-h-[36px] font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm shrink-0 inline-flex items-center gap-1.5 cursor-pointer",
+              FOCUS_OUTLINE
+            )}
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>ESC</span>
           </button>
         </div>
 
         {/* Progress Breadcrumbs */}
-        <div className="px-8 py-4 border-b border-border/50 bg-[#0d0e11] flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-4 w-full justify-between sm:justify-start">
-            {steps.map((s, idx) => {
+        <div className="px-4 py-3 sm:px-8 sm:py-3.5 border-b-2 border-frame bg-card shrink-0 overflow-x-auto">
+          <ol
+            aria-label="Add questions wizard steps"
+            className="flex items-center gap-2 sm:gap-4 w-full justify-between sm:justify-start min-w-0"
+          >
+            {WIZARD_STEPS.map((s, idx) => {
               const isActive = step === s.num
               const isPast = step > s.num
               return (
                 <React.Fragment key={s.num}>
-                  <div className="flex items-center gap-2">
-                    <span className={cn(
-                      "w-6 h-6 rounded-full flex items-center justify-center font-mono text-[10px] font-bold border transition-colors",
-                      isActive
-                        ? "border-primary bg-primary text-black border-glow"
-                        : isPast
-                        ? "border-zinc-500 bg-zinc-800 text-zinc-200"
-                        : "border-border text-zinc-600 bg-transparent"
-                    )}>
-                      {s.num}
+                  <li
+                    aria-current={isActive ? "step" : undefined}
+                    className="flex items-center gap-2 select-none shrink-0"
+                  >
+                    <span
+                      className={cn(
+                        "w-6 h-6 rounded-sm flex items-center justify-center font-mono text-[11px] font-bold tabular-nums border-2 transition-colors shrink-0",
+                        isActive
+                          ? "border-frame bg-primary text-primary-foreground"
+                          : isPast
+                          ? "border-status-success bg-status-success text-status-success-foreground"
+                          : "border-border bg-surface-deep text-muted-foreground"
+                      )}
+                    >
+                      {isPast ? (
+                        <>
+                          <span aria-hidden="true">✓</span>
+                          <span className="sr-only">Completed step {s.num}: </span>
+                        </>
+                      ) : (
+                        s.num
+                      )}
                     </span>
-                    <span className={cn(
-                      "text-[9px] font-mono uppercase hidden md:inline-block tracking-wider",
-                      isActive
-                        ? "text-white font-bold"
-                        : isPast
-                        ? "text-zinc-400 font-semibold"
-                        : "text-zinc-600 font-medium"
-                    )}>
+                    <span
+                      className={cn(
+                        "text-[11px] font-mono uppercase hidden md:inline-block tracking-[0.12em]",
+                        isActive
+                          ? "text-foreground font-bold"
+                          : isPast
+                          ? "text-foreground font-semibold"
+                          : "text-muted-foreground font-medium"
+                      )}
+                    >
                       {s.label}
                     </span>
-                  </div>
-                  {idx < steps.length - 1 && (
-                    <span className={cn(
-                      "text-[10px] font-mono select-none hidden md:inline-block",
-                      isPast ? "text-zinc-500" : "text-zinc-800"
-                    )}>➔</span>
+                  </li>
+                  {idx < WIZARD_STEPS.length - 1 && (
+                    <li
+                      aria-hidden="true"
+                      className={cn(
+                        "text-xs font-mono font-bold select-none hidden md:inline-block shrink-0",
+                        isPast ? "text-foreground" : "text-muted-foreground"
+                      )}
+                    >
+                      →
+                    </li>
                   )}
                 </React.Fragment>
               )
             })}
-          </div>
+          </ol>
         </div>
 
         {/* Modal Main Content Pane */}
-        <div className="flex-1 px-8 py-6 overflow-y-auto min-h-0 bg-[#0a0b0d]">
-
-          {/* STEP 1: Content Type & Quantity */}
+        <div className="flex-1 px-4 py-5 sm:px-8 sm:py-6 md:px-10 md:py-7 overflow-y-auto min-h-0 bg-background">
           {step === 1 && (
-            <div className="space-y-6 animate-slide-up">
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono tracking-widest text-primary uppercase font-bold">
-                  STEP 01 // CONTENT_TYPE_SELECTION
-                </span>
-                <h3 className="text-lg font-bold font-mono text-white tracking-tight">
-                  Choose Generated Material Type & Volume
-                </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed font-sans">
-                  Select the types of learning materials you would like the AI to generate and configure their quantities.
-                </p>
-              </div>
-
-              {/* Content Type Selector */}
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { id: "questions", name: "Questions Only", desc: "MCQ & TrueFalse sets" },
-                  { id: "flashcards", name: "Flashcards Only", desc: "Key concept definitions" },
-                  { id: "both", name: "Both Sets", desc: "Unified study collection" },
-                ].map((type) => {
-                  const isSelected = contentType === type.id
-                  return (
-                    <button
-                      key={type.id}
-                      type="button"
-                      onClick={() => setContentType(type.id as any)}
-                      className={cn(
-                        "flex flex-col text-left p-4 border transition-all duration-150 cursor-pointer min-h-[90px] justify-between rounded-none",
-                        isSelected
-                          ? "border-primary bg-primary/5 text-foreground border-glow"
-                          : "border-border bg-[#101115] text-zinc-400 hover:text-white"
-                      )}
-                    >
-                      <span className={cn("text-xs font-mono font-bold uppercase tracking-wide", isSelected ? "text-primary" : "text-white")}>
-                        {type.name}
-                      </span>
-                      <span className="text-[10px] leading-snug mt-1 font-sans text-zinc-500">
-                        {type.desc}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* Quantity Selectors */}
-              <div className="space-y-4 pt-4 border-t border-zinc-900">
-                {(contentType === "questions" || contentType === "both") && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-border/60 bg-[#101115] p-5">
-                    <div className="flex flex-col">
-                      <label htmlFor="question-count-input" className="text-xs font-mono font-bold tracking-wider text-white uppercase">
-                        Questions Count
-                      </label>
-                      <span className="text-[10px] text-zinc-500 mt-0.5 font-mono uppercase">
-                        Range: 5 — 50 items
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="range"
-                        min={5}
-                        max={50}
-                        step={5}
-                        value={questionCount}
-                        onChange={(e) => setQuestionCount(parseInt(e.target.value) || 10)}
-                        className="w-40 accent-primary cursor-pointer"
-                      />
-                      <input
-                        id="question-count-input"
-                        type="number"
-                        min={5}
-                        max={50}
-                        value={questionCount}
-                        onChange={(e) => setQuestionCount(Math.min(50, Math.max(5, parseInt(e.target.value) || 0)))}
-                        className="w-16 bg-[#07080a] border border-border rounded-none py-1.5 text-center text-sm font-mono text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {(contentType === "flashcards" || contentType === "both") && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-border/60 bg-[#101115] p-5">
-                    <div className="flex flex-col">
-                      <label htmlFor="flashcard-count-input" className="text-xs font-mono font-bold tracking-wider text-white uppercase">
-                        Flashcards Count
-                      </label>
-                      <span className="text-[10px] text-zinc-500 mt-0.5 font-mono uppercase">
-                        Range: 5 — 50 items
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="range"
-                        min={5}
-                        max={50}
-                        step={5}
-                        value={flashcardCount}
-                        onChange={(e) => setFlashcardCount(parseInt(e.target.value) || 10)}
-                        className="w-40 accent-primary cursor-pointer"
-                      />
-                      <input
-                        id="flashcard-count-input"
-                        type="number"
-                        min={5}
-                        max={50}
-                        value={flashcardCount}
-                        onChange={(e) => setFlashcardCount(Math.min(50, Math.max(5, parseInt(e.target.value) || 0)))}
-                        className="w-16 bg-[#07080a] border border-border rounded-none py-1.5 text-center text-sm font-mono text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            <StepContentType
+              contentType={contentType}
+              setContentType={setContentType}
+              questionCount={questionCount}
+              setQuestionCount={setQuestionCount}
+              flashcardCount={flashcardCount}
+              setFlashcardCount={setFlashcardCount}
+            />
           )}
 
-          {/* STEP 2: Pedagogical Style */}
           {step === 2 && (
-            <div className="space-y-6 animate-slide-up">
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono tracking-widest text-[#4ae176] uppercase font-bold">
-                  STEP 02 // STYLE_PROFILE_BIAS
-                </span>
-                <h3 className="text-lg font-bold font-mono text-white tracking-tight">
-                  Calibrate Pedagogical Output Bias
-                </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed font-sans">
-                  Select the structural flavor of the questions. Technical profiles generate code elements, trace data, and visual state diagrams, while theoretical sets focus on core logic and terms.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* Theoretical */}
-                <button type="button"
-                  onClick={() => setStyleBias("theoretical")}
-                  className={cn(
-                    "p-6 border text-left flex flex-col justify-between gap-4 transition-all duration-150 cursor-pointer rounded-none min-h-[170px]",
-                    styleBias === "theoretical"
-                      ? "border-[#4ae176] bg-[#4ae176]/5 border-glow-success"
-                      : "border-border bg-[#101115] text-zinc-400 hover:text-white"
-                  )}
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[9px] font-mono tracking-widest text-zinc-500 uppercase font-semibold">BIAS: THEORETICAL</span>
-                    <h4 className={cn("text-sm font-bold font-mono tracking-tight", styleBias === "theoretical" ? "text-[#4ae176]" : "text-white")}>
-                      Theoretical & Conceptual
-                    </h4>
-                    <p className="text-[11px] text-zinc-400 leading-normal font-sans">
-                      Ideal for definitions, logical relationships, historical context, and explaining "how" and "why" through explanatory prose.
-                    </p>
-                  </div>
-                  <span className="text-[9px] font-mono tracking-widest uppercase font-bold block border-t border-border/30 pt-2 text-[#4ae176]">
-                    {styleBias === "theoretical" ? "✓ SELECTED" : "SELECT"}
-                  </span>
-                </button>
-
-                {/* Technical */}
-                <button type="button"
-                  onClick={() => setStyleBias("technical")}
-                  className={cn(
-                    "p-6 border text-left flex flex-col justify-between gap-4 transition-all duration-150 cursor-pointer rounded-none min-h-[170px]",
-                    styleBias === "technical"
-                      ? "border-primary bg-primary/5 border-glow"
-                      : "border-border bg-[#101115] text-zinc-400 hover:text-white"
-                  )}
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[9px] font-mono tracking-widest text-zinc-500 uppercase font-semibold">BIAS: ANALYTICAL_CODE</span>
-                    <h4 className={cn("text-sm font-bold font-mono tracking-tight", styleBias === "technical" ? "text-primary" : "text-white")}>
-                      Technical & Applied Code
-                    </h4>
-                    <p className="text-[11px] text-zinc-400 leading-normal font-sans">
-                      Instructs the AI to embed programming syntax, HTML trace tables, calculations, and Mermaid flowcharts or sequence diagrams.
-                    </p>
-                  </div>
-                  <span className="text-[9px] font-mono tracking-widest uppercase font-bold block border-t border-border/30 pt-2 text-primary">
-                    {styleBias === "technical" ? "✓ SELECTED" : "SELECT"}
-                  </span>
-                </button>
-
-                {/* Balanced */}
-                <button type="button"
-                  onClick={() => setStyleBias("balanced")}
-                  className={cn(
-                    "p-6 border text-left flex flex-col justify-between gap-4 transition-all duration-150 cursor-pointer rounded-none min-h-[170px]",
-                    styleBias === "balanced"
-                      ? "border-primary bg-primary/5 border-glow"
-                      : "border-border bg-[#101115] text-zinc-400 hover:text-white"
-                  )}
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[9px] font-mono tracking-widest text-zinc-500 uppercase font-semibold">BIAS: BALANCED_MIX</span>
-                    <h4 className={cn("text-sm font-bold font-mono tracking-tight", styleBias === "balanced" ? "text-primary" : "text-white")}>
-                      Balanced Distribution
-                    </h4>
-                    <p className="text-[11px] text-zinc-400 leading-normal font-sans">
-                      A uniform mixture of algorithmic application, code blocks, visual flowcharts, and theoretical/prose concepts.
-                    </p>
-                  </div>
-                  <span className="text-[9px] font-mono tracking-widest uppercase font-bold block border-t border-border/30 pt-2 text-primary">
-                    {styleBias === "balanced" ? "✓ SELECTED" : "SELECT"}
-                  </span>
-                </button>
-              </div>
-            </div>
+            <StepStyleBias styleBias={styleBias} setStyleBias={setStyleBias} />
           )}
 
-          {/* STEP 3: Category Focus */}
           {step === 3 && (
-            <div className="space-y-6 animate-slide-up">
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono tracking-widest text-primary uppercase font-bold">
-                  STEP 03 // CATEGORY_TARGETING
-                </span>
-                <h3 className="text-lg font-bold font-mono text-white tracking-tight">
-                  Choose Category Targeting Profile
-                </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed font-sans">
-                  Choose where the new items belong. You can target all existing categories, target a specific existing one, or create a brand new category.
-                </p>
-              </div>
-
-              {/* Category Focus Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  { id: "all", name: "All Categories", desc: "Distribute generated items across current categories" },
-                  { id: "existing", name: "Existing Category", desc: "Focus strictly on a single category selected below" },
-                  { id: "new", name: "New Category", desc: "Create a brand new category slug and display name" },
-                ].map((focus) => {
-                  const isSelected = categoryFocus === focus.id
-                  return (
-                    <button
-                      key={focus.id}
-                      type="button"
-                      onClick={() => setCategoryFocus(focus.id as any)}
-                      className={cn(
-                        "p-5 border text-left flex flex-col justify-between gap-3 transition-all duration-150 cursor-pointer rounded-none min-h-[120px]",
-                        isSelected
-                          ? "border-primary bg-primary/5 text-foreground border-glow"
-                          : "border-border bg-[#101115] text-zinc-400 hover:text-white"
-                      )}
-                    >
-                      <span className={cn("text-xs font-mono font-bold uppercase tracking-wide", isSelected ? "text-primary" : "text-white")}>
-                        {focus.name}
-                      </span>
-                      <span className="text-[10px] leading-snug font-sans text-zinc-500">
-                        {focus.desc}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* Conditional Inputs */}
-              <div className="pt-4 border-t border-zinc-900">
-                {categoryFocus === "existing" && (
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="existing-category-select" className="text-xs font-mono font-bold tracking-wider text-white uppercase">
-                      Select Target Existing Category
-                    </label>
-                    {existingCategories.length > 0 ? (
-                      <select
-                        id="existing-category-select"
-                        value={selectedCategory}
-                        onChange={(e) => setSelectedCategory(e.target.value)}
-                        className="w-full bg-[#07080a] border border-border rounded-none px-4 py-2.5 text-sm text-white font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary min-h-[40px] cursor-pointer"
-                      >
-                        {existingCategories.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {formatLabel(cat)} ({cat})
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <p className="text-xs font-mono text-zinc-600 uppercase">
-                        No existing categories found in this subject.
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {categoryFocus === "new" && (
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="new-category-input" className="text-xs font-mono font-bold tracking-wider text-white uppercase flex items-center justify-between">
-                      <span>Enter New Category Name</span>
-                      <span className="text-[10px] text-primary font-mono font-normal">REQUIRED</span>
-                    </label>
-                    <input
-                      id="new-category-input"
-                      type="text"
-                      value={newCategoryName}
-                      onChange={(e) => setNewCategoryName(e.target.value)}
-                      placeholder="E.g., Lexical Analysis, Socratic Dialogues, Heart Anatomy..."
-                      className="w-full bg-[#07080a] border border-border rounded-none px-4 py-2.5 text-sm text-white font-mono placeholder:text-zinc-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary min-h-[40px]"
-                      autoComplete="off"
-                    />
-                    {newCategoryName.trim() && (
-                      <p className="text-[10px] font-mono text-zinc-500 uppercase mt-1">
-                        Slug mapping: {newCategoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {categoryFocus === "all" && (
-                  <div className="p-4 bg-zinc-900/40 border border-border/50 text-xs font-mono text-zinc-400">
-                    <p className="font-bold text-white uppercase mb-1">Target Categories Context:</p>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {existingCategories.map((cat) => (
-                        <span key={cat} className="px-2 py-0.5 bg-zinc-800 text-zinc-300 text-[10px] border border-zinc-700/50">
-                          {formatLabel(cat)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            <StepCategoryFocus
+              categoryFocus={categoryFocus}
+              setCategoryFocus={setCategoryFocus}
+              existingCategories={existingCategories}
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
+              newCategoryName={newCategoryName}
+              setNewCategoryName={setNewCategoryName}
+            />
           )}
 
-          {/* STEP 4: Copy Prompt */}
           {step === 4 && (
-            <div className="space-y-6 animate-slide-up">
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono tracking-widest text-[#4ae176] uppercase font-bold">
-                  STEP 04 // PROMPT_GENERATION
-                </span>
-                <h3 className="text-lg font-bold font-mono text-white tracking-tight">
-                  Generate & Copy Socratic AI Prompt
-                </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed font-sans">
-                  Below is the dynamically constructed prompt guiding the AI to output valid, structured questions that match your choices. Copy this prompt and paste it into Gemini, Claude, or ChatGPT.
-                </p>
-              </div>
-
-              <div className="border border-border rounded bg-[#101115] overflow-hidden">
-                <div className="p-4 bg-black/40 border-b border-border flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest font-semibold flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                    <span>SYSTEM PROMPT INSTRUCTION BUNDLE</span>
-                  </span>
-                  <button type="button"
-                    onClick={handleCopyPrompt}
-                    className={cn(
-                      "text-xs font-mono px-4 py-1.5 border transition-all duration-150 cursor-pointer flex items-center gap-1.5",
-                      promptCopied
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
-                        : "border-primary bg-primary/5 text-primary hover:bg-primary/10"
-                    )}
-                  >
-                    {promptCopied ? (
-                      <>
-                        <Check className="w-3 h-3" aria-hidden="true" />
-                        <span>COPIED</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" aria-hidden="true" />
-                        <span>COPY PROMPT</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-                <textarea
-                  readOnly
-                  value={compiledPrompt}
-                  aria-label="Compiled AI Prompt"
-                  className="w-full bg-[#07080a] border-0 font-mono text-[11px] leading-relaxed p-4 text-zinc-400 focus:outline-none resize-none h-64 cursor-default"
-                />
-              </div>
-
-              <div className="p-4 border border-primary/20 bg-primary/5 rounded-none flex items-start gap-3">
-                <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="text-xs leading-relaxed font-sans text-zinc-300">
-                  <span className="font-bold text-white uppercase block">Next Steps:</span>
-                  <ol className="list-decimal list-inside space-y-1 mt-1 text-zinc-400">
-                    <li>Copy the prompt above.</li>
-                    <li>Paste it into your favorite LLM (Claude-3.5-Sonnet or Gemini-1.5-Pro recommended).</li>
-                    <li>Wait for the LLM to output the raw JSON block.</li>
-                    <li>Copy the JSON and click <b>CONTINUE</b> to paste and merge.</li>
-                  </ol>
-                </div>
-              </div>
-            </div>
+            <StepCopyPrompt
+              compiledPrompt={compiledPrompt}
+              promptCopied={promptCopied}
+              onCopyPrompt={handleCopyPrompt}
+            />
           )}
 
-          {/* STEP 5: Paste & Merge */}
           {step === 5 && (
-            <div className="space-y-6 animate-slide-up">
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono tracking-widest text-[#4ae176] uppercase font-bold">
-                  STEP 05 // PASTE_AND_MERGE_DATA
-                </span>
-                <h3 className="text-lg font-bold font-mono text-white tracking-tight">
-                  Paste & Validate AI Output
-                </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed font-sans">
-                  Paste the generated JSON block here. We will validate it, automatically repair syntax/escape flaws, and preview the parsed questions and flashcards before merging.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label htmlFor="ai-json-input" className="text-xs font-mono font-bold tracking-wider text-zinc-400 uppercase">
-                  Paste AI Generated JSON
-                </label>
-                <textarea
-                  id="ai-json-input"
-                  value={jsonInput}
-                  onChange={handleJsonChange}
-                  placeholder="Paste your JSON here (e.g. { 'questions': [ ... ] })"
-                  className={cn(
-                    "w-full bg-[#07080a] border px-4 py-3 font-mono text-xs text-zinc-300 placeholder:text-zinc-700 focus-visible:outline-none transition-all min-h-[160px] resize-y",
-                    validationState === "valid" ? "border-emerald-500/50 focus-visible:ring-1 focus-visible:ring-emerald-500" :
-                    validationState === "error" ? "border-red-500/50 focus-visible:ring-1 focus-visible:ring-red-500" : "border-border focus-visible:ring-1 focus-visible:ring-primary"
-                  )}
-                />
-              </div>
-
-              {/* Validation FeedbackHUD */}
-              {validationState !== "idle" && (
-                <div className="border border-border bg-[#101115] p-5 rounded space-y-4">
-                  <div className="flex items-center gap-3">
-                    <span className={cn(
-                      "w-2.5 h-2.5 rounded-full shrink-0",
-                      validationState === "validating" ? "bg-primary animate-pulse" :
-                      validationState === "valid" ? "bg-emerald-500" : "bg-red-500"
-                    )} />
-                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-white">
-                      {validationState === "validating" ? "Validating data..." :
-                       validationState === "valid" ? "Data Completely Validated" : "Validation Errors Detected"}
-                    </span>
-                  </div>
-
-                  {validationResult && (
-                    <div className="text-xs font-sans space-y-2 leading-relaxed">
-                      {/* Errors list */}
-                      {validationResult.errors.length > 0 && (
-                        <div className="text-red-400 font-mono text-[11px] space-y-1 bg-red-950/20 border border-red-500/10 p-3">
-                          <p className="font-bold uppercase mb-1">Errors ({validationResult.errors.length}):</p>
-                          {validationResult.errors.map((err, idx) => (
-                            <p key={idx}>• {err}</p>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Warnings list */}
-                      {validationResult.warnings.length > 0 && (
-                        <div className="text-amber-400 font-mono text-[11px] space-y-1 bg-amber-950/20 border border-amber-500/10 p-3">
-                          <p className="font-bold uppercase mb-1">Auto-Fix Warnings ({validationResult.warnings.length}):</p>
-                          {validationResult.warnings.map((warn, idx) => (
-                            <p key={idx}>• {warn}</p>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Successful preview stats */}
-                      {validationState === "valid" && parsedPreview && (
-                        <div className="grid grid-cols-3 gap-4 bg-zinc-950/50 p-4 border border-zinc-900 text-zinc-300 font-mono text-[11px]">
-                          <div>
-                            <span className="text-zinc-500 block uppercase">Parsed Questions:</span>
-                            <span className="text-lg font-bold text-white">
-                              {parsedPreview.questions.filter(q => q.id !== "q-default-1").length}
-                            </span>
-                          </div>
-                          <div>
-                            <span className="text-zinc-500 block uppercase">Parsed Flashcards:</span>
-                            <span className="text-lg font-bold text-white">
-                              {parsedPreview.flashcards?.length ?? 0}
-                            </span>
-                          </div>
-                          <div>
-                            <span className="text-zinc-500 block uppercase">Target Categories:</span>
-                            <span className="text-xs font-bold text-white truncate block">
-                              {(() => {
-                                const cats = new Set<string>();
-                                for (const q of parsedPreview.questions) {
-                                  if (q.id !== "q-default-1") {
-                                    cats.add(q.category);
-                                  }
-                                }
-                                const formatted = [];
-                                for (const cat of cats) {
-                                  formatted.push(formatLabel(cat));
-                                }
-                                return formatted.join(", ") || "—";
-                              })()}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            <StepPasteMerge
+              jsonInput={jsonInput}
+              onJsonChange={handleJsonChange}
+              validationState={validationState}
+              validationResult={validationResult}
+              parsedPreview={parsedPreview}
+            />
           )}
-
         </div>
 
         {/* Modal Footer Controls */}
-        <div className="flex items-center justify-between gap-4 px-8 py-5 border-t border-border bg-panel">
-          {/* Back/Cancel */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 border-t-2 border-frame bg-surface-deep shrink-0">
           {step === 1 ? (
-            <button type="button"
+            <button
+              type="button"
               onClick={onCancel}
-              className="text-xs font-mono px-5 py-2.5 rounded border border-border text-[#a4acba] hover:text-white hover:border-zinc-500 transition-colors focus-visible:outline-none min-h-[40px] cursor-pointer"
+              className={cn(
+                "ink-btn bg-card text-foreground hover:bg-secondary text-xs font-mono font-bold uppercase tracking-[0.14em] px-5 py-2.5 rounded-sm min-h-[44px] cursor-pointer",
+                FOCUS_OUTLINE
+              )}
             >
               Cancel
             </button>
           ) : (
-            <button type="button"
+            <button
+              type="button"
               onClick={() => setStep((prev) => prev - 1)}
-              className="text-xs font-mono px-5 py-2.5 rounded border border-border text-[#a4acba] hover:text-white hover:border-zinc-500 transition-colors focus-visible:outline-none min-h-[40px] cursor-pointer"
+              className={cn(
+                "ink-btn bg-card text-foreground hover:bg-secondary text-xs font-mono font-bold uppercase tracking-[0.14em] px-5 py-2.5 rounded-sm min-h-[44px] cursor-pointer",
+                FOCUS_OUTLINE
+              )}
             >
               ← BACK
             </button>
           )}
 
-          {/* Continue/Confirm */}
           {step < 5 ? (
-            <button type="button"
+            <button
+              type="button"
               onClick={() => setStep((prev) => prev + 1)}
               disabled={isNextDisabled}
               aria-busy={validationState === "validating"}
               className={cn(
-                "text-xs font-mono px-6 py-2.5 border font-bold tracking-widest uppercase transition-all focus-ring min-h-[44px] cursor-pointer rounded",
+                "text-xs font-mono px-6 py-2.5 font-bold tracking-[0.14em] uppercase min-h-[44px] rounded-sm",
+                FOCUS_OUTLINE,
                 isNextDisabled
-                  ? "border-border text-muted-foreground/40 cursor-not-allowed opacity-40 bg-transparent"
-                  : "border-primary bg-primary text-primary-foreground hover:bg-primary/90 border-glow"
+                  ? "border-2 border-border bg-muted text-muted-foreground cursor-not-allowed"
+                  : "ink-btn-primary cursor-pointer"
               )}
             >
               CONTINUE →
             </button>
           ) : (
-            <button type="button"
+            <button
+              type="button"
               onClick={handleConfirmMerge}
               disabled={isNextDisabled}
               aria-busy={validationState === "validating"}
               className={cn(
-                "text-xs font-mono px-6 py-2.5 border font-bold tracking-widest uppercase transition-all focus-ring min-h-[44px] cursor-pointer rounded",
+                "text-xs font-mono px-6 py-2.5 font-bold tracking-[0.14em] uppercase min-h-[44px] rounded-sm",
+                FOCUS_OUTLINE,
                 isNextDisabled
-                  ? "border-border text-muted-foreground/40 cursor-not-allowed opacity-40 bg-transparent"
-                  : "border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600 border-glow-success"
+                  ? "border-2 border-border bg-muted text-muted-foreground cursor-not-allowed"
+                  : "ink-btn bg-status-success text-status-success-foreground hover:bg-status-success/90 cursor-pointer"
               )}
             >
               {validationState === "validating" ? "VALIDATING..." : "MERGE & SAVE"}
