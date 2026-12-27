@@ -120,14 +120,22 @@ export function sanitizeGraphicsSettings(
   }
 }
 
+export function resolveBoilActive(
+  settings: GraphicsSettings,
+  prefersReducedMotion: boolean
+): boolean {
+  if (prefersReducedMotion) return false
+  if (!settings.boilEnabled) return false
+  if (settings.boilTier === 'static') return false
+  return true
+}
+
 export function shouldRunScratchCanvas(
   settings: GraphicsSettings,
   prefersReducedMotion: boolean,
   quizActive: boolean
 ): boolean {
-  if (prefersReducedMotion) return false
-  if (!settings.boilEnabled) return false
-  if (settings.boilTier === 'static') return false
+  if (!resolveBoilActive(settings, prefersReducedMotion)) return false
   if (!settings.scratchCanvas) return false
   if (quizActive && settings.pauseCanvasDuringQuiz) return false
   return true

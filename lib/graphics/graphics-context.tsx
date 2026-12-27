@@ -15,6 +15,7 @@ import {
   GRAPHICS_STORAGE_KEY,
   TEMPO_MS,
   getDefaultGraphicsSettings,
+  resolveBoilActive,
   sanitizeGraphicsSettings,
 } from './graphics-presets'
 
@@ -32,14 +33,23 @@ export interface GraphicsContextValue {
 
 const GraphicsContext = createContext<GraphicsContextValue | null>(null)
 
+function persistGraphicsSettings(settings: GraphicsSettings) {
+  try {
+    localStorage.setItem(GRAPHICS_STORAGE_KEY, JSON.stringify(settings))
+  } catch {
+    // Ignore storage write errors (private browsing or quota exceeded)
+  }
+}
+
 function syncGraphicsAttributesToDom(
   settings: GraphicsSettings,
   boilFrame: 0 | 1 | 2,
-  quizActive: boolean
+  quizActive: boolean,
+  prefersReducedMotion: boolean
 ) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
-  const boilActive = settings.boilEnabled && settings.boilTier !== 'static'
+  const boilActive = resolveBoilActive(settings, prefersReducedMotion)
 
   root.setAttribute('data-boil', boilActive ? 'on' : 'off')
   root.setAttribute('data-boil-tier', settings.boilTier)
@@ -58,10 +68,10 @@ export function GraphicsProvider({ children }: { children: React.ReactNode }) {
   const [quizActive, setQuizActiveState] = useState(false)
   const [boilFrame, setBoilFrame] = useState<0 | 1 | 2>(0)
 
-  const hydratedRef = useRef(false)
   const hasUserOverrideRef = useRef(false)
+  const shouldPersistRef = useRef(false)
 
-  // Hydrate reduced-motion preference & persisted settings once on mount
+  // Hydrate reduced-motion preference & persisted settings once on mount (never writes back)
   useEffect(() => {
     const canMatchMedia =
       typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -89,7 +99,6 @@ export function GraphicsProvider({ children }: { children: React.ReactNode }) {
     }
 
     setSettings(initialSettings)
-    hydratedRef.current = true
 
     if (!mql) return
 
@@ -110,26 +119,21 @@ export function GraphicsProvider({ children }: { children: React.ReactNode }) {
     return () => mql.removeListener(handleChange)
   }, [])
 
-  // Persist user-chosen overrides after hydration
+  // Persist strictly after explicit user mutations (never on initial mount/hydration)
   useEffect(() => {
-    if (!hydratedRef.current || !hasUserOverrideRef.current) return
-    try {
-      localStorage.setItem(GRAPHICS_STORAGE_KEY, JSON.stringify(settings))
-    } catch {
-      // Ignore storage write errors (private browsing or quota exceeded)
-    }
+    if (!shouldPersistRef.current) return
+    shouldPersistRef.current = false
+    persistGraphicsSettings(settings)
   }, [settings])
 
   // Sync HTML data attributes for CSS engine & inspection
   useEffect(() => {
-    syncGraphicsAttributesToDom(settings, boilFrame, quizActive)
-  }, [settings, boilFrame, quizActive])
+    syncGraphicsAttributesToDom(settings, boilFrame, quizActive, prefersReducedMotion)
+  }, [settings, boilFrame, quizActive, prefersReducedMotion])
 
   // Drive SVG displacement filter frame ticker when active
   useEffect(() => {
-    const canTick =
-      settings.boilEnabled && settings.boilTier !== 'static' && !prefersReducedMotion
-    if (!canTick) {
+    if (!resolveBoilActive(settings, prefersReducedMotion)) {
       setBoilFrame(0)
       return
     }
@@ -143,6 +147,7 @@ export function GraphicsProvider({ children }: { children: React.ReactNode }) {
 
   const updateSettings = useCallback((patch: Partial<GraphicsSettings>) => {
     hasUserOverrideRef.current = true
+    shouldPersistRef.current = true
     setSettings((prev) => sanitizeGraphicsSettings({ ...prev, ...patch }, prev))
   }, [])
 
@@ -150,11 +155,13 @@ export function GraphicsProvider({ children }: { children: React.ReactNode }) {
     const preset = GRAPHICS_PRESETS[presetId]
     if (!preset) return
     hasUserOverrideRef.current = true
+    shouldPersistRef.current = true
     setSettings({ ...preset })
   }, [])
 
   const resetDefaults = useCallback(() => {
     hasUserOverrideRef.current = false
+    shouldPersistRef.current = false
     try {
       localStorage.removeItem(GRAPHICS_STORAGE_KEY)
     } catch {
@@ -165,6 +172,7 @@ export function GraphicsProvider({ children }: { children: React.ReactNode }) {
 
   const toggleBoil = useCallback(() => {
     hasUserOverrideRef.current = true
+    shouldPersistRef.current = true
     setSettings((prev) => {
       const currentlyActive = prev.boilEnabled && prev.boilTier !== 'static'
       if (currentlyActive) {

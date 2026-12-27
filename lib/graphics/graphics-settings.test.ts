@@ -5,6 +5,7 @@ import {
   GRAPHICS_STORAGE_KEY,
   TEMPO_MS,
   getDefaultGraphicsSettings,
+  resolveBoilActive,
   sanitizeGraphicsSettings,
   shouldRunScratchCanvas,
 } from './graphics-presets'
@@ -152,4 +153,15 @@ test('shouldRunScratchCanvas enforces reduced motion, boil, tier, toggle, and qu
   assert.equal(shouldRunScratchCanvas({ ...active, boilTier: 'static' }, false, false), false)
   assert.equal(shouldRunScratchCanvas({ ...active, scratchCanvas: false }, false, false), false)
   assert.equal(shouldRunScratchCanvas(active, false, true), false)
+})
+
+test('resolveBoilActive enforces boilEnabled, non-static boilTier, and prefersReducedMotion', () => {
+  const active = getDefaultGraphicsSettings(false)
+
+  assert.equal(resolveBoilActive(active, false), true)
+  assert.equal(resolveBoilActive({ ...active, boilTier: 'full' }, false), true)
+  assert.equal(resolveBoilActive(active, true), false)
+  assert.equal(resolveBoilActive({ ...active, boilTier: 'full' }, true), false)
+  assert.equal(resolveBoilActive({ ...active, boilEnabled: false }, false), false)
+  assert.equal(resolveBoilActive({ ...active, boilTier: 'static' }, false), false)
 })
