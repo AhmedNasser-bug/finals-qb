@@ -25,7 +25,7 @@ export const solarParchmentTheme: ColorThemeSpec = {
     secondary: '35 25% 91%',
     secondaryForeground: '30 25% 12%',
     muted: '35 20% 90%',
-    mutedForeground: '30 15% 40%',
+    mutedForeground: '30 15% 36%',
     accent: '32 90% 40%',
     accentForeground: '30 25% 12%',
     destructive: '0 75% 45%',

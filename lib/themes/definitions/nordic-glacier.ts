@@ -21,7 +21,7 @@ export const nordicGlacierTheme: ColorThemeSpec = {
     popoverForeground: '215 30% 11%',
     primary: '205 90% 42%',
     primaryForeground: '0 0% 100%',
-    primaryBright: '203 92% 48%',
+    primaryBright: '205 90% 36%',
     secondary: '204 30% 92%',
     secondaryForeground: '215 30% 11%',
     muted: '204 25% 92%',
