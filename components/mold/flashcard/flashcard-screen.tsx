@@ -377,20 +377,22 @@ export function FlashcardScreen({
         </div>
       ) : (
         /* Centered Dossier Card */
-        <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 relative overflow-y-auto min-w-0">
-          <FlashcardDossierCard
-            card={card}
-            index={index}
-            flipped={flipped}
-            animClass={animClass}
-            accent={accent}
-            onFlip={handleFlip}
-          />
+        <div className="flex-1 flex flex-col items-center px-4 py-6 relative overflow-y-auto min-w-0">
+          <div className="my-auto w-full flex flex-col items-center">
+            <FlashcardDossierCard
+              card={card}
+              index={index}
+              flipped={flipped}
+              animClass={animClass}
+              accent={accent}
+              onFlip={handleFlip}
+            />
 
-          {/* Response controls — only after flip */}
-          {flipped && (
-            <FlashcardResponseControls onRespond={handleRespond} />
-          )}
+            {/* Response controls — only after flip */}
+            {flipped && (
+              <FlashcardResponseControls onRespond={handleRespond} />
+            )}
+          </div>
         </div>
       )}
     </div>

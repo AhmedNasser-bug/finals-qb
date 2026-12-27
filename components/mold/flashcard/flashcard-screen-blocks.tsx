@@ -27,7 +27,7 @@ export function FlashcardDossierCard({
   return (
     <div
       className={cn(
-        "ink-frame w-full max-w-2xl min-h-[340px] sm:min-h-[380px] flex flex-col relative rounded-sm overflow-hidden",
+        "ink-frame w-full max-w-2xl min-h-[340px] sm:min-h-[380px] flex flex-col relative rounded-sm",
         "bg-card text-foreground",
         "transition-colors duration-200",
         accent.border,
@@ -72,7 +72,7 @@ export function FlashcardDossierCard({
         <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-6 min-w-0">
           <div
             dir="auto"
-            className="w-full font-serif font-black text-3xl sm:text-4xl md:text-5xl text-foreground text-center break-words leading-tight tracking-tight"
+            className="w-full max-w-full overflow-x-auto font-serif font-black text-3xl sm:text-4xl md:text-5xl text-foreground text-center break-words leading-tight tracking-tight"
           >
             <RichText content={card.term || ""} id={`term-${card.id}`} />
           </div>
@@ -119,7 +119,7 @@ export function FlashcardDossierCard({
         <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 py-6 min-w-0">
           <div
             dir="auto"
-            className="w-full font-sans text-base sm:text-lg text-foreground leading-relaxed text-pretty break-words"
+            className="w-full max-w-full overflow-x-auto font-sans text-base sm:text-lg text-foreground leading-relaxed text-pretty break-words"
           >
             <RichText content={card.definition || ""} id={`def-${card.id}`} />
           </div>
