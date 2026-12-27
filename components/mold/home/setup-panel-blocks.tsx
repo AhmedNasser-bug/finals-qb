@@ -1,10 +1,46 @@
 "use client"
 
 import React, { createContext, useContext, useState, useMemo } from "react"
+import { Check, Target, X } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { SetupConfig, CategoryData } from "@/lib/mold-types"
+import type { SetupConfig, CategoryData, Question } from "@/lib/mold-types"
+import {
+  getRecallabilityColor,
+  computeCategoryRecallabilities,
+  type RecallabilityStyle,
+} from "@/lib/game/recallability"
 
 const QUESTION_COUNT_OPTIONS = [10, 20, 30, 0] // 0 = all
+
+const RECALL_TIER_STYLES: Record<
+  RecallabilityStyle["tier"],
+  { topBorder: string; badgeClass: string; textClass: string; symbol: string }
+> = {
+  mastered: {
+    topBorder: "border-t-4 border-t-status-success",
+    badgeClass: "bg-status-success text-status-success-foreground border-frame",
+    textClass: "text-status-success",
+    symbol: "✓",
+  },
+  good: {
+    topBorder: "border-t-4 border-t-status-info",
+    badgeClass: "bg-status-info text-status-info-foreground border-frame",
+    textClass: "text-status-info",
+    symbol: "●",
+  },
+  developing: {
+    topBorder: "border-t-4 border-t-status-warning",
+    badgeClass: "bg-status-warning text-status-warning-foreground border-frame",
+    textClass: "text-status-warning",
+    symbol: "!",
+  },
+  critical: {
+    topBorder: "border-t-4 border-t-status-danger",
+    badgeClass: "bg-status-danger text-status-danger-foreground border-frame",
+    textClass: "text-status-danger",
+    symbol: "!",
+  },
+}
 
 // ─── Compound Component Context ──────────────────────────────────────────────
 
@@ -60,34 +96,37 @@ export function ConfigControls({
 
   return (
     <ConfigControlsContext.Provider value={{ config, onChange }}>
-      <div className="flex flex-col gap-4 p-5 rounded border border-border bg-panel">
+      <div className="flex flex-col gap-4 p-4 sm:p-5 rounded-sm border-2 border-frame bg-card">
         {/* Quick parameter toolbar with one-tap presets */}
-        <div className="flex items-center justify-between pb-2 border-b border-border/40 flex-wrap gap-2">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center justify-between pb-3 border-b-2 border-frame/25 flex-wrap gap-2">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-muted-foreground">
             Parameters // Presets
           </span>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button type="button"
+            <button
+              type="button"
               onClick={handlePresetDefault}
               title="Default preset: Timer ON, Hints OFF, 20 questions"
               aria-label="Set parameters to standard default preset"
-              className="text-[10px] font-mono text-muted-foreground hover:text-primary transition-colors focus-ring px-2 py-0.5 rounded border border-border/60 hover:border-primary/50 bg-secondary/30"
+              className="text-[10px] font-mono font-bold tracking-[0.12em] text-foreground hover:bg-foreground hover:text-background transition-colors focus-ring px-2.5 py-1 rounded-sm border-2 border-frame bg-surface-deep cursor-pointer"
             >
               DEFAULT
             </button>
-            <button type="button"
+            <button
+              type="button"
               onClick={handlePresetMastery}
               title="Mastery preset: Timer OFF, Hints OFF, All questions"
               aria-label="Set parameters to untimed mastery preset covering all questions"
-              className="text-[10px] font-mono text-muted-foreground hover:text-emerald-400 transition-colors focus-ring px-2 py-0.5 rounded border border-border/60 hover:border-emerald-400/50 bg-secondary/30"
+              className="text-[10px] font-mono font-bold tracking-[0.12em] text-foreground hover:bg-status-success hover:text-status-success-foreground hover:border-status-success transition-colors focus-ring px-2.5 py-1 rounded-sm border-2 border-frame bg-surface-deep cursor-pointer"
             >
               MASTERY
             </button>
-            <button type="button"
+            <button
+              type="button"
               onClick={handlePresetSpeedDrill}
               title="Speed Drill preset: Timer ON, Hints OFF, 10 questions"
               aria-label="Set parameters to rapid 10-question speed drill preset"
-              className="text-[10px] font-mono text-muted-foreground hover:text-destructive transition-colors focus-ring px-2 py-0.5 rounded border border-border/60 hover:border-destructive/50 bg-secondary/30"
+              className="text-[10px] font-mono font-bold tracking-[0.12em] text-foreground hover:bg-status-danger hover:text-status-danger-foreground hover:border-status-danger transition-colors focus-ring px-2.5 py-1 rounded-sm border-2 border-frame bg-surface-deep cursor-pointer"
             >
               SPEED DRILL
             </button>
@@ -152,17 +191,18 @@ export function QuestionCountGroup({ options = QUESTION_COUNT_OPTIONS }: { optio
         {options.map((n) => {
           const isPressed = config.questionCount === n
           return (
-            <button type="button"
+            <button
+              type="button"
               key={n}
               onClick={() => onChange({ questionCount: n })}
               aria-pressed={isPressed}
               aria-label={`${n === 0 ? "All available" : n} questions`}
               title={`Set question limit to ${n === 0 ? "all available" : n} questions`}
               className={cn(
-                "px-3 py-2 text-xs font-mono rounded border transition-colors focus-ring min-w-[44px] min-h-[44px]",
+                "px-3 py-2 text-xs font-mono tabular-nums rounded-sm border-2 transition-colors focus-ring min-w-[44px] min-h-[44px] cursor-pointer",
                 isPressed
-                  ? "border-primary bg-primary/10 text-primary font-bold shadow-[0_0_8px_hsla(var(--primary),0.15)]"
-                  : "border-border text-muted-foreground hover:border-border/80 hover:text-foreground bg-secondary/30"
+                  ? "border-frame bg-foreground text-background font-bold shadow-ink-sm"
+                  : "border-frame/50 text-foreground bg-surface-deep hover:border-frame hover:bg-card"
               )}
             >
               {n === 0 ? "ALL" : n}
@@ -176,9 +216,13 @@ export function QuestionCountGroup({ options = QUESTION_COUNT_OPTIONS }: { optio
 
 export function RevisionNote() {
   return (
-    <p role="status" aria-live="polite" className="text-xs font-mono text-muted-foreground py-1 leading-relaxed border-l-2 border-primary/50 pl-3 bg-secondary/20 rounded-r">
+    <p
+      role="status"
+      aria-live="polite"
+      className="text-xs font-sans text-foreground py-2.5 px-3 leading-relaxed border-2 border-frame border-l-4 border-l-status-info bg-surface-deep rounded-sm"
+    >
       Full Revision uses all{" "}
-      <span className="text-foreground font-semibold">questions in strict canonical order.</span>{" "}
+      <span className="font-semibold">questions in strict canonical order.</span>{" "}
       No parameter overrides available.
     </p>
   )
@@ -189,14 +233,6 @@ ConfigControls.TimeLimit = TimeLimitToggle
 ConfigControls.HintSystem = HintSystemToggle
 ConfigControls.QuestionCount = QuestionCountGroup
 ConfigControls.RevisionNote = RevisionNote
-
-// ─── Category Selection with Search & Live Filter ─────────────────────────────
-
-import {
-  getRecallabilityColor,
-  computeCategoryRecallabilities,
-} from "@/lib/game/recallability"
-import type { Question } from "@/lib/mold-types"
 
 // ─── Category Selection with Search & Live Filter ─────────────────────────────
 
@@ -245,14 +281,15 @@ export function CategorySelectorSection({
   }, [categories, config.selectedCategory])
 
   return (
-    <div className="flex flex-col gap-3 pt-2 border-t border-border/50">
+    <div className="flex flex-col gap-3 pt-3 border-t-2 border-frame/25">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <p className="text-xs font-mono tracking-widest text-emerald-500 dark:text-emerald-400 uppercase font-bold">
-            Target Sector
+        <div className="flex items-center gap-2 flex-wrap">
+          <p className="text-xs font-mono tracking-[0.16em] text-status-success uppercase font-bold flex items-center gap-1.5">
+            <Target className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Target Sector</span>
           </p>
           <span
-            className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold"
+            className="ink-stamp text-[10px] px-2 py-0.5 bg-status-success text-status-success-foreground border-frame"
             role="status"
             aria-live="polite"
           >
@@ -270,23 +307,25 @@ export function CategorySelectorSection({
               placeholder="Search sectors..."
               aria-label="Search practice categories"
               title="Filter categories by name"
-              className="px-2.5 py-1 text-xs font-mono bg-secondary/50 border border-border rounded text-foreground placeholder:text-muted-foreground focus-ring w-full sm:w-44"
+              className="ink-input px-3 py-1.5 pr-8 text-xs font-mono placeholder:text-muted-foreground focus-ring w-full sm:w-48"
             />
             {filterQuery && (
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => setFilterQuery("")}
                 aria-label="Clear category search"
                 title="Clear category search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground hover:text-foreground"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-primary cursor-pointer"
               >
-                ✕
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[300px] overflow-y-auto pr-1">
+      {/* Generous padding prevents overflow-y-auto from clipping ink-frame-sm shadows and focus rings */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[320px] overflow-y-auto p-1.5 pb-2.5 pr-2.5 -mx-1.5">
         {(!filterQuery || "all categories".includes(filterQuery.toLowerCase())) && (
           <CategoryTile
             id={null}
@@ -310,11 +349,11 @@ export function CategorySelectorSection({
         ))}
         {filteredCategories.length === 0 && (
           <div
-            className="col-span-2 sm:col-span-3 p-4 text-center text-xs font-mono text-muted-foreground border border-dashed border-border rounded"
+            className="col-span-2 sm:col-span-3 p-4 text-center text-xs font-mono text-muted-foreground border-2 border-dashed border-frame/50 bg-surface-deep rounded-sm"
             role="status"
             aria-live="polite"
           >
-            No matching sectors found for "{filterQuery}".
+            No matching sectors found for &ldquo;{filterQuery}&rdquo;.
           </div>
         )}
       </div>
@@ -335,9 +374,13 @@ export function ConfigRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-4 py-1.5">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-semibold text-foreground font-display tracking-tight">{label}</span>
-        <span className="text-xs text-muted-foreground">{description}</span>
+      <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+        <span className="text-base font-bold text-foreground font-serif tracking-tight leading-snug break-words">
+          {label}
+        </span>
+        <span className="text-xs text-muted-foreground font-sans leading-relaxed">
+          {description}
+        </span>
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -360,24 +403,25 @@ export function Toggle({
   title?: string
 }) {
   return (
-    <button type="button"
+    <button
+      type="button"
       role="switch"
       aria-label={ariaLabel}
       aria-checked={checked}
       title={title || (checked ? `Active: ${activeLabel}` : `Inactive: ${inactiveLabel}`)}
       onClick={() => onChange(!checked)}
       className={cn(
-        "flex items-center gap-2 px-4 py-2.5 rounded border text-xs font-mono transition-all duration-150 focus-ring min-h-[44px] min-w-[76px] justify-center",
+        "flex items-center gap-2 px-4 py-2.5 rounded-sm border-2 text-xs font-mono tracking-[0.12em] transition-colors duration-150 focus-ring min-h-[44px] min-w-[82px] justify-center cursor-pointer",
         checked
-          ? "border-primary/50 bg-primary/10 text-primary font-bold"
-          : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-border/80"
+          ? "border-frame bg-foreground text-background font-bold shadow-ink-sm"
+          : "border-frame/60 bg-surface-deep text-foreground hover:border-frame hover:bg-card"
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "w-2.5 h-2.5 rounded-full transition-colors shrink-0",
-          checked ? "bg-primary animate-pulse" : "bg-muted-foreground"
+          "w-2.5 h-2.5 rounded-full transition-colors shrink-0 border border-frame/40",
+          checked ? "bg-primary border-background/40" : "bg-muted-foreground"
         )}
       />
       {checked ? activeLabel : inactiveLabel}
@@ -402,6 +446,7 @@ export function CategoryTile({
   onSelect,
 }: CategoryTileProps) {
   const recallStyle = getRecallabilityColor(recallabilityPct)
+  const tierStyle = RECALL_TIER_STYLES[recallStyle.tier]
 
   const ariaLabel = `Category: ${name}, ${questionCount} questions, ${recallabilityPct}% recallability (${recallStyle.label}). ${
     selected ? "Currently selected sector filter." : "Click to select sector."
@@ -410,29 +455,35 @@ export function CategoryTile({
   const titleTooltip = `Filter practice pool to ${name} (${questionCount} questions) — ${recallabilityPct}% Recallability [${recallStyle.label}]`
 
   return (
-    <button type="button"
+    <button
+      type="button"
       onClick={onSelect}
       aria-pressed={selected}
       aria-label={ariaLabel}
       title={titleTooltip}
       className={cn(
-        "flex flex-col gap-2 p-3.5 rounded border text-left transition-all duration-150 focus-ring min-h-[88px] justify-between group relative overflow-hidden",
+        "ink-frame-sm flex flex-col gap-2.5 p-3.5 rounded-sm text-left transition-colors duration-150 focus-ring min-h-[96px] justify-between group relative cursor-pointer",
         selected
-          ? "border-emerald-500 bg-emerald-500/10 text-foreground shadow-[0_0_12px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500/30"
-          : cn("bg-panel text-foreground/90 hover:text-foreground", recallStyle.borderColor, recallStyle.bgColor)
+          ? "border-t-4 border-t-status-success bg-status-success/10 text-foreground shadow-ink"
+          : cn("bg-card text-foreground hover:bg-surface-deep", tierStyle.topBorder)
       )}
     >
-      <div className="flex items-start justify-between gap-1 w-full">
-        <span className="text-sm font-semibold leading-snug text-pretty font-display">{name}</span>
+      <div className="flex items-start justify-between gap-2 w-full">
+        <span className="text-sm font-bold leading-snug text-pretty font-serif text-foreground min-w-0 flex-1 break-words">
+          {name}
+        </span>
         {selected ? (
-          <span className="text-emerald-500 text-xs font-mono font-bold shrink-0" aria-hidden="true">
-            ✓
+          <span
+            className="ink-stamp inline-flex items-center justify-center bg-status-success text-status-success-foreground border-frame p-0.5 shrink-0"
+            aria-hidden="true"
+          >
+            <Check className="w-3 h-3" />
           </span>
         ) : (
           <span
             className={cn(
-              "text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 uppercase",
-              recallStyle.badgeColor
+              "ink-stamp text-[9px] px-1.5 py-0.5 tabular-nums shrink-0",
+              tierStyle.badgeClass
             )}
             title={`Retention: ${recallabilityPct}%`}
           >
@@ -441,15 +492,28 @@ export function CategoryTile({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 w-full pt-1 border-t border-border/40">
-        <span className={cn(
-          "text-xs font-mono",
-          selected ? "text-emerald-500 font-bold" : "text-muted-foreground"
-        )}>
+      <div
+        className={cn(
+          "flex items-center justify-between gap-2 w-full pt-1.5 border-t-2",
+          selected ? "border-frame/40" : "border-frame/20"
+        )}
+      >
+        <span
+          className={cn(
+            "text-xs font-mono tabular-nums",
+            selected ? "text-foreground font-bold" : "text-muted-foreground"
+          )}
+        >
           {questionCount} qs
         </span>
-        <span className={cn("text-[9px] font-mono font-bold uppercase tracking-wider", recallStyle.textColor)}>
-          {selected ? `${recallabilityPct}% RECALL` : recallStyle.label}
+        <span
+          className={cn(
+            "text-[9px] font-mono font-bold uppercase tracking-[0.1em] inline-flex items-center gap-1",
+            selected ? "text-foreground" : tierStyle.textClass
+          )}
+        >
+          {!selected && <span aria-hidden="true">{tierStyle.symbol}</span>}
+          <span>{selected ? `${recallabilityPct}% RECALL` : recallStyle.label}</span>
         </span>
       </div>
     </button>

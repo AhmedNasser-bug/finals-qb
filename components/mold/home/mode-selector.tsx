@@ -1,5 +1,6 @@
 "use client"
 
+import { ArrowRight, BookOpen, Check, Flame, Zap } from "lucide-react"
 import { GAME_MODES, type GameMode, type GameModeId } from "@/lib/mold-types"
 import { cn } from "@/lib/utils"
 
@@ -25,14 +26,14 @@ export function ModeSelector({ selected, onSelect, onLaunch, className }: ModeSe
   const learningModes  = GAME_MODES.filter((m) => m.category === "learning")
 
   return (
-    <section className={cn("flex flex-col gap-4", className)}>
-      <div className="flex items-center justify-between">
-        <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase">
+    <section className={cn("flex flex-col gap-5", className)}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-[11px] font-mono font-bold tracking-[0.16em] text-muted-foreground uppercase">
           Choose Study Mode
         </h2>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-5">
         {/* Challenge group */}
         <ModeGroup
           label="Challenge Regimes"
@@ -69,22 +70,25 @@ interface ModeGroupProps {
 }
 
 function ModeGroup({ label, modes, selected, onSelect, onLaunch, accent, startIndex }: ModeGroupProps) {
-  const accentClass = accent === "danger" ? "text-destructive" : "text-emerald-400"
-  const borderSelectedClass = accent === "danger"
-    ? "border-destructive/60 bg-destructive/5"
-    : "border-emerald-400/60 bg-emerald-400/5"
+  const isDanger = accent === "danger"
+  const GroupIcon = isDanger ? Flame : BookOpen
+  const headingColor = isDanger ? "text-status-danger" : "text-status-success"
+  const groupBadgeClass = isDanger
+    ? "bg-status-danger text-status-danger-foreground border-frame"
+    : "bg-status-success text-status-success-foreground border-frame"
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <p className={cn("text-xs font-mono tracking-wider font-semibold", accentClass)}>
-          {label}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <p className={cn("text-xs font-mono tracking-[0.14em] font-bold uppercase flex items-center gap-1.5", headingColor)}>
+          <GroupIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{label}</span>
         </p>
-        <span className="text-[10px] font-mono text-muted-foreground">
+        <span className={cn("ink-stamp text-[10px] px-2 py-0.5 tabular-nums whitespace-nowrap", groupBadgeClass)}>
           {modes.length} MODES
         </span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {modes.map((mode, idx) => {
           const isLastAndOdd = idx === modes.length - 1 && modes.length % 2 !== 0
           return (
@@ -96,8 +100,7 @@ function ModeGroup({ label, modes, selected, onSelect, onLaunch, accent, startIn
                 isSelected={selected === mode.id}
                 onSelect={onSelect}
                 onLaunch={onLaunch}
-                selectedClass={borderSelectedClass}
-                accentClass={accentClass}
+                accent={accent}
               />
             </div>
           )
@@ -114,8 +117,7 @@ interface ModeCardProps {
   isSelected: boolean
   onSelect: (id: GameModeId) => void
   onLaunch?: () => void
-  selectedClass: string
-  accentClass: string
+  accent: "danger" | "success"
 }
 
 function ModeCard({
@@ -125,20 +127,20 @@ function ModeCard({
   isSelected,
   onSelect,
   onLaunch,
-  selectedClass,
-  accentClass,
+  accent,
 }: ModeCardProps) {
-  // Custom tag styling based on semantic tokens
-  let tagBg = "bg-secondary text-muted-foreground border-border"
+  let tagClass = "bg-surface-deep text-foreground border-frame"
   if (mode.id === "practice") {
-    tagBg = "bg-primary/10 text-primary border-primary/30"
+    tagClass = "bg-status-warning text-status-warning-foreground border-frame"
   } else if (mode.id === "flashcards") {
-    tagBg = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+    tagClass = "bg-status-success text-status-success-foreground border-frame"
   } else if (mode.category === "challenge") {
-    tagBg = "bg-destructive/10 text-destructive border-destructive/30"
+    tagClass = "bg-status-danger text-status-danger-foreground border-frame"
   } else {
-    tagBg = "bg-purple-500/10 text-purple-400 border-purple-500/30"
+    tagClass = "bg-status-info text-status-info-foreground border-frame"
   }
+
+  const topAccentClass = accent === "danger" ? "border-t-4 border-t-status-danger" : "border-t-4 border-t-status-success"
 
   const tooltipTitle = `Mode: ${mode.label} (${mode.tag.toUpperCase()}) — ${mode.description}. ${
     isSelected ? "Currently selected. Click again or double-click to start immediately." : "Click to select this mode."
@@ -149,7 +151,8 @@ function ModeCard({
   }`
 
   return (
-    <button type="button"
+    <button
+      type="button"
       onClick={() => {
         if (isSelected && onLaunch) {
           onLaunch()
@@ -165,60 +168,84 @@ function ModeCard({
       aria-label={ariaLabel}
       title={tooltipTitle}
       className={cn(
-        "group relative flex flex-col gap-4 p-5 rounded border text-left transition-all duration-200 focus-ring min-h-[160px] justify-between cursor-pointer w-full",
+        "group relative ink-frame-sm flex flex-col gap-4 p-4 sm:p-5 rounded-sm text-left transition-colors duration-150 focus-ring min-h-[168px] justify-between cursor-pointer w-full",
+        topAccentClass,
         isSelected
-          ? "border-primary bg-panel border-glow shadow-[0_0_18px_hsla(var(--primary),0.08)]"
-          : "border-border bg-panel/60 hover:border-border/80 hover:bg-panel"
+          ? "bg-primary/15 text-foreground shadow-ink"
+          : "bg-card text-foreground hover:bg-surface-deep"
       )}
     >
       <div className="flex items-start justify-between gap-2 w-full select-none">
         <div className="flex items-center gap-2">
           <span
             className={cn(
-              "shrink-0 p-1.5 rounded bg-secondary border border-border group-hover:scale-110 transition-transform duration-200",
-              isSelected ? "text-primary border-primary/30" : "text-muted-foreground"
+              "shrink-0 p-1.5 rounded-sm border-2 transition-colors duration-150",
+              isSelected
+                ? "bg-foreground text-background border-frame"
+                : "bg-surface-deep text-foreground border-frame/60 group-hover:border-frame"
             )}
             aria-hidden="true"
           >
             {icon}
           </span>
-          <span className="text-[10px] font-mono font-bold text-muted-foreground/60 border border-border/50 px-1 py-0.2 rounded" aria-hidden="true">
+          <kbd
+            className={cn(
+              "text-[10px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-sm border-2 leading-none",
+              isSelected
+                ? "bg-foreground text-background border-frame"
+                : "bg-surface-deep text-foreground border-frame/60"
+            )}
+            aria-hidden="true"
+          >
             [{indexNumber}]
+          </kbd>
+        </div>
+        <div className="flex items-center gap-1.5 flex-wrap justify-end">
+          {isSelected && (
+            <span className="ink-stamp inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 bg-foreground text-background border-frame leading-none shrink-0">
+              <Check className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+              ACTIVE
+            </span>
+          )}
+          <span
+            className={cn(
+              "ink-stamp text-[9px] px-2 py-0.5 leading-none shrink-0 whitespace-nowrap",
+              tagClass
+            )}
+            title={`Tag: ${mode.tag}`}
+          >
+            {mode.tag.toUpperCase()}
           </span>
         </div>
-        <span
-          className={cn(
-            "text-[9px] font-mono px-2 py-0.5 border leading-none shrink-0 font-bold uppercase tracking-wider rounded-sm",
-            tagBg
-          )}
-          title={`Tag: ${mode.tag}`}
-        >
-          {mode.tag.toUpperCase()}
-        </span>
       </div>
 
-      <div className="space-y-1.5">
-        <p
-          className={cn(
-            "text-base font-bold leading-tight font-display uppercase tracking-tight",
-            isSelected ? "text-foreground" : "text-foreground/90 group-hover:text-foreground transition-colors"
-          )}
-        >
+      <div className="space-y-1.5 min-w-0">
+        <p className="text-lg font-black leading-tight font-serif tracking-tight text-foreground break-words">
           {mode.label}
         </p>
-        <p className="text-xs text-muted-foreground leading-relaxed font-sans font-medium line-clamp-2">
+        <p
+          className={cn(
+            "text-xs leading-relaxed font-sans font-medium line-clamp-2",
+            isSelected ? "text-foreground" : "text-muted-foreground"
+          )}
+        >
           {mode.description}
         </p>
       </div>
 
       <div
         className={cn(
-          "font-mono text-[9px] uppercase tracking-widest border-t border-border/60 pt-2.5 w-full transition-all duration-200 font-bold flex items-center justify-between",
-          isSelected ? "text-primary animate-pulse" : "text-muted-foreground group-hover:text-foreground"
+          "font-mono text-[10px] uppercase tracking-[0.14em] border-t-2 pt-2.5 w-full font-bold flex items-center justify-between gap-2",
+          isSelected
+            ? "border-frame text-foreground"
+            : "border-frame/25 text-muted-foreground group-hover:text-foreground group-hover:border-frame/60"
         )}
       >
-        <span>{isSelected ? "⚡ CLICK AGAIN TO START" : "SELECT MODE"}</span>
-        <span aria-hidden="true">➔</span>
+        <span className="inline-flex items-center gap-1.5">
+          {isSelected && <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />}
+          <span>{isSelected ? "CLICK AGAIN TO START" : "SELECT MODE"}</span>
+        </span>
+        <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       </div>
     </button>
   )
