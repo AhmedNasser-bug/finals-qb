@@ -298,7 +298,11 @@ function ThemesTabPanel({
                       {theme.label}
                     </span>
                   </div>
-                  <p className="font-sans text-xs text-muted-foreground mt-1 leading-snug line-clamp-1 break-words">
+                  <p
+                    className={`font-sans text-xs mt-1 leading-snug line-clamp-1 break-words ${
+                      isSelected ? 'text-foreground' : 'text-muted-foreground'
+                    }`}
+                  >
                     {theme.description}
                   </p>
                 </div>
@@ -421,7 +425,11 @@ function GraphicsTabPanel({
                   <div className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-foreground">
                     {preset.label}
                   </div>
-                  <p className="font-sans text-xs text-muted-foreground mt-1 leading-snug break-words">
+                  <p
+                    className={`font-sans text-xs mt-1 leading-snug break-words ${
+                      isActive ? 'text-foreground' : 'text-muted-foreground'
+                    }`}
+                  >
                     {preset.description}
                   </p>
                 </div>
@@ -598,7 +606,11 @@ function GraphicsTabPanel({
                     <div className="font-sans text-sm font-bold text-foreground leading-snug break-words">
                       {item.label}
                     </div>
-                    <p className="font-sans text-xs text-muted-foreground mt-0.5 leading-snug break-words">
+                    <p
+                      className={`font-sans text-xs mt-0.5 leading-snug break-words ${
+                        enabled ? 'text-foreground' : 'text-muted-foreground'
+                      }`}
+                    >
                       {item.description}
                     </p>
                   </div>
@@ -829,10 +841,10 @@ export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
             aria-controls="studio-panel-themes"
             tabIndex={activeTab === 'themes' ? 0 : -1}
             onClick={() => selectTab('themes')}
-            className={`relative shrink-0 whitespace-nowrap px-4 py-2 rounded-sm border-2 border-b-0 font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors focus-ring ${
+            className={`relative shrink-0 whitespace-nowrap px-4 py-2 rounded-sm border-2 border-b-0 font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] ${
               activeTab === 'themes'
-                ? "border-frame bg-primary text-primary-foreground after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-current"
-                : 'border-frame/40 bg-card text-muted-foreground hover:text-foreground hover:border-frame hover:bg-secondary'
+                ? "border-frame bg-primary text-primary-foreground focus-visible:outline-primary-foreground after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-current"
+                : 'border-frame/40 bg-card text-muted-foreground hover:text-foreground hover:border-frame hover:bg-secondary focus-visible:outline-foreground'
             }`}
           >
             <Palette className="w-3.5 h-3.5" aria-hidden="true" />
@@ -847,10 +859,10 @@ export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
             aria-controls="studio-panel-graphics"
             tabIndex={activeTab === 'graphics' ? 0 : -1}
             onClick={() => selectTab('graphics')}
-            className={`relative shrink-0 whitespace-nowrap px-4 py-2 rounded-sm border-2 border-b-0 font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors focus-ring ${
+            className={`relative shrink-0 whitespace-nowrap px-4 py-2 rounded-sm border-2 border-b-0 font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] ${
               activeTab === 'graphics'
-                ? "border-frame bg-primary text-primary-foreground after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-current"
-                : 'border-frame/40 bg-card text-muted-foreground hover:text-foreground hover:border-frame hover:bg-secondary'
+                ? "border-frame bg-primary text-primary-foreground focus-visible:outline-primary-foreground after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-current"
+                : 'border-frame/40 bg-card text-muted-foreground hover:text-foreground hover:border-frame hover:bg-secondary focus-visible:outline-foreground'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
