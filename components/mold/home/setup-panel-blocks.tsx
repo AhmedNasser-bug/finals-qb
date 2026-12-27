@@ -199,10 +199,10 @@ export function QuestionCountGroup({ options = QUESTION_COUNT_OPTIONS }: { optio
               aria-label={`${n === 0 ? "All available" : n} questions`}
               title={`Set question limit to ${n === 0 ? "all available" : n} questions`}
               className={cn(
-                "px-3 py-2 text-xs font-mono tabular-nums rounded-sm border-2 transition-colors focus-ring min-w-[44px] min-h-[44px] cursor-pointer",
+                "px-3 py-2 text-xs font-mono tabular-nums rounded-sm transition-colors focus-ring min-w-[44px] min-h-[44px] cursor-pointer",
                 isPressed
-                  ? "border-frame bg-foreground text-background font-bold shadow-ink-sm"
-                  : "border-frame/50 text-foreground bg-surface-deep hover:border-frame hover:bg-card"
+                  ? "ink-frame-sm bg-foreground text-background font-bold"
+                  : "border-2 border-frame/50 text-foreground bg-surface-deep hover:border-frame hover:bg-card"
               )}
             >
               {n === 0 ? "ALL" : n}
@@ -315,7 +315,7 @@ export function CategorySelectorSection({
                 onClick={() => setFilterQuery("")}
                 aria-label="Clear category search"
                 title="Clear category search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-primary cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-foreground cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -411,10 +411,10 @@ export function Toggle({
       title={title || (checked ? `Active: ${activeLabel}` : `Inactive: ${inactiveLabel}`)}
       onClick={() => onChange(!checked)}
       className={cn(
-        "flex items-center gap-2 px-4 py-2.5 rounded-sm border-2 text-xs font-mono tracking-[0.12em] transition-colors duration-150 focus-ring min-h-[44px] min-w-[82px] justify-center cursor-pointer",
+        "flex items-center gap-2 px-4 py-2.5 rounded-sm text-xs font-mono tracking-[0.12em] transition-colors duration-150 focus-ring min-h-[44px] min-w-[82px] justify-center cursor-pointer",
         checked
-          ? "border-frame bg-foreground text-background font-bold shadow-ink-sm"
-          : "border-frame/60 bg-surface-deep text-foreground hover:border-frame hover:bg-card"
+          ? "ink-frame-sm bg-foreground text-background font-bold"
+          : "border-2 border-frame/60 bg-surface-deep text-foreground hover:border-frame hover:bg-card"
       )}
     >
       <span
