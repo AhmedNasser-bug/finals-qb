@@ -2,28 +2,106 @@
 
 import React from "react"
 import { cn } from "@/lib/utils"
-import { ExternalLink, Terminal, Brain, Flame, Sparkles, BookOpen, Layers, ShieldCheck, Keyboard, HelpCircle } from "lucide-react"
+import {
+  AlertTriangle,
+  Check,
+  Clock,
+  ExternalLink,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react"
 
 export type { SectionId } from "@/lib/guide/guide-constants"
 export { TOC_ITEMS, GAME_MODES, CITATIONS, GRADES, TIPS } from "@/lib/guide/guide-constants"
 import type { SectionId } from "@/lib/guide/guide-constants"
-import { TOC_ITEMS, GAME_MODES, CITATIONS, GRADES, TIPS } from "@/lib/guide/guide-constants"
+import { GAME_MODES, CITATIONS, GRADES, TIPS } from "@/lib/guide/guide-constants"
+import { gradeColor, type LetterGrade } from "@/lib/types/mold-types"
 
 export interface SectionProps {
   register: (id: SectionId) => (el: HTMLElement | null) => void
   highlightText?: string
 }
 
+const TORN_EDGE_PATH =
+  "M0,14 L120,4 L260,18 L410,6 L570,19 L740,5 L910,17 L1080,6 L1260,18 L1440,8"
+
+const MODE_DIFF_CLASSES: Record<string, string> = {
+  SPEEDRUN: "text-status-warning",
+  BLITZ: "text-status-warning",
+  HARDCORE: "text-status-danger",
+  SURVIVAL: "text-status-danger",
+  PRACTICE: "text-muted-foreground",
+  "FULL REVISION": "text-status-info",
+  FLASHCARDS: "text-status-success",
+}
+
 // ─── Helper Components ────────────────────────────────────────────────────────
+
+export function HingeDivider({
+  variant = "section",
+  className,
+}: {
+  variant?: "hero" | "section"
+  className?: string
+}) {
+  if (variant === "hero") {
+    return (
+      <svg
+        className={cn("hinge-divider pointer-events-none select-none", className)}
+        viewBox="0 0 1440 24"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d={`${TORN_EDGE_PATH} L1440,24 L0,24 Z`}
+          fill="hsl(var(--background))"
+        />
+        <path
+          d={TORN_EDGE_PATH}
+          fill="none"
+          stroke="hsl(var(--frame-border))"
+          strokeWidth="2.5"
+        />
+      </svg>
+    )
+  }
+
+  return (
+    <svg
+      className={cn("hinge-divider mt-0 pointer-events-none select-none", className)}
+      viewBox="0 0 1440 24"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d={`${TORN_EDGE_PATH} L1440,14 L1260,24 L1080,12 L910,23 L740,11 L570,24 L410,12 L260,24 L120,10 L0,20 Z`}
+        fill="hsl(var(--surface-deep))"
+      />
+      <path
+        d={TORN_EDGE_PATH}
+        fill="none"
+        stroke="hsl(var(--frame-border))"
+        strokeWidth="1.75"
+      />
+    </svg>
+  )
+}
 
 export function SectionHeader({ num, title }: { num: string; title: string }) {
   return (
-    <div className="flex items-center gap-3 mb-6">
-      <span className="font-mono text-[10px] text-primary/40 tracking-wider">──</span>
-      <span className="font-mono text-xs text-primary tracking-[0.2em] uppercase font-bold shrink-0">
-        SECTION {num} // {title}
+    <div className="flex flex-wrap items-center gap-3 mb-5">
+      <span className="ink-stamp inline-flex items-center bg-foreground text-background px-2.5 py-0.5 text-[10px] shrink-0 tabular-nums">
+        SECTION {num}
       </span>
-      <div className="flex-1 h-px bg-primary/15" />
+      <span className="font-mono text-xs font-bold text-foreground tracking-[0.18em] uppercase break-words min-w-0">
+        {title}
+      </span>
+      <div
+        className="hidden sm:block flex-1 h-[2px] bg-frame/25 min-w-[2rem]"
+        aria-hidden="true"
+      />
     </div>
   )
 }
@@ -32,12 +110,20 @@ export function SectionHeader({ num, title }: { num: string; title: string }) {
 
 export function OverviewSection({ register }: SectionProps) {
   return (
-    <section id="overview" ref={register("overview")} aria-labelledby="h-overview" className="scroll-mt-24">
+    <section
+      id="overview"
+      ref={register("overview")}
+      aria-labelledby="h-overview"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="01" title="OVERVIEW" />
-      <h2 id="h-overview" className="font-sans text-3xl lg:text-4xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
+      <h2
+        id="h-overview"
+        className="font-serif text-2xl sm:text-3xl lg:text-4xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
         Mastery Through Desirable Difficulty.
       </h2>
-      <p className="text-muted-foreground text-base leading-relaxed max-w-3xl mb-8">
+      <p className="text-muted-foreground text-base leading-relaxed max-w-3xl mb-8 font-sans">
         FINALIST MOLD V2 is a high-fidelity learning console engineered on peer-reviewed cognitive science: spaced repetition, active retrieval, and real-time latency telemetry. Packaged in a zero-tracking, 100% offline-first engine with zero cloud latency.
       </p>
 
@@ -48,18 +134,30 @@ export function OverviewSection({ register }: SectionProps) {
           { val: "0 ms", label: "NETWORK LATENCY", desc: "Instant localStorage runtime" },
           { val: "0 B", label: "TRACKING DATA", desc: "100% privacy & local storage" },
         ].map(({ val, label, desc }) => (
-          <div key={label} className="bg-panel border border-border/60 p-4 flex flex-col gap-1.5 hover:border-primary/40 transition-colors border-glow-on-hover">
-            <span className="font-mono text-[9px] text-muted-foreground tracking-[0.2em] uppercase">{label}</span>
-            <span className="font-mono text-3xl font-bold text-primary leading-none">{val}</span>
-            <span className="font-sans text-[10px] text-muted-foreground/70 leading-tight">{desc}</span>
+          <div
+            key={label}
+            className="ink-frame-sm bg-card text-foreground rounded-sm p-4 flex flex-col gap-1.5 min-w-0"
+          >
+            <span className="font-mono text-[10px] font-bold text-muted-foreground tracking-[0.16em] uppercase break-words">
+              {label}
+            </span>
+            <span className="font-mono text-2xl sm:text-3xl font-bold text-foreground tabular-nums leading-none">
+              {val}
+            </span>
+            <span className="font-sans text-xs text-muted-foreground leading-snug">
+              {desc}
+            </span>
           </div>
         ))}
       </div>
 
-      <div className="bg-[#0d0e11] border border-border/50 p-5 font-mono text-xs text-muted-foreground flex items-start gap-3">
-        <Terminal className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-        <div>
-          <span className="text-primary font-bold">[PHILOSOPHY]</span> FINALIST rejects passive highlighting and rote re-reading. By forcing your brain to reconstruct memory traces under calibrated cognitive pressure, retention doubles and exam anxiety drops to zero.
+      <div className="ink-frame-sm tex-surface-deep rounded-sm p-5 border-l-4 border-l-primary font-sans text-sm text-foreground flex items-start gap-3">
+        <Terminal className="w-4 h-4 text-status-warning shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="min-w-0 flex-1 leading-relaxed">
+          <span className="ink-stamp inline-block bg-primary text-primary-foreground px-1.5 py-0.5 text-[10px] mr-2 align-middle">
+            PHILOSOPHY
+          </span>
+          FINALIST rejects passive highlighting and rote re-reading. By forcing your brain to reconstruct memory traces under calibrated cognitive pressure, retention doubles and exam anxiety drops to zero.
         </div>
       </div>
     </section>
@@ -68,16 +166,24 @@ export function OverviewSection({ register }: SectionProps) {
 
 export function QuickStartSection({ register }: SectionProps) {
   return (
-    <section id="quick-start" ref={register("quick-start")} aria-labelledby="h-quickstart" className="scroll-mt-24">
+    <section
+      id="quick-start"
+      ref={register("quick-start")}
+      aria-labelledby="h-quickstart"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="02" title="QUICK START" />
-      <h2 id="h-quickstart" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
+      <h2
+        id="h-quickstart"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
         Five-Step Protocol to Complete Mastery
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
         From zero knowledge to S+ grade proficiency. Follow this streamlined workflow for every exam syllabus or technical subject:
       </p>
 
-      <div className="space-y-3.5">
+      <div className="space-y-4">
         {[
           {
             num: "01",
@@ -110,16 +216,25 @@ export function QuickStartSection({ register }: SectionProps) {
             badge: "MASTER",
           },
         ].map((step) => (
-          <div key={step.num} className="flex gap-4 p-5 bg-panel border border-border/50 hover:border-primary/30 transition-colors duration-200">
-            <div className="shrink-0 w-9 h-9 bg-primary/10 border border-primary/30 flex items-center justify-center">
-              <span className="font-mono text-xs font-bold text-primary">{step.num}</span>
+          <div
+            key={step.num}
+            className="ink-frame-sm bg-card rounded-sm p-4 sm:p-5 flex gap-3 sm:gap-4 min-w-0"
+          >
+            <div className="shrink-0 w-9 h-9 bg-foreground text-background border-2 border-frame rounded-sm flex items-center justify-center">
+              <span className="font-mono text-xs font-bold tabular-nums">{step.num}</span>
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-mono text-xs font-bold text-foreground tracking-wider uppercase">{step.title}</span>
-                <span className="font-mono text-[9px] font-bold text-primary/80 bg-primary/10 border border-primary/20 px-1.5 py-0.2 uppercase tracking-widest">{step.badge}</span>
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="font-mono text-xs font-bold text-foreground tracking-wider uppercase break-words">
+                  {step.title}
+                </span>
+                <span className="ink-stamp bg-primary text-primary-foreground px-1.5 py-0.5 text-[10px]">
+                  {step.badge}
+                </span>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed font-sans">{step.body}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed font-sans">
+                {step.body}
+              </p>
             </div>
           </div>
         ))}
@@ -130,38 +245,72 @@ export function QuickStartSection({ register }: SectionProps) {
 
 export function GameModesSection({ register }: SectionProps) {
   return (
-    <section id="game-modes" ref={register("game-modes")} aria-labelledby="h-gamemodes" className="scroll-mt-24">
+    <section
+      id="game-modes"
+      ref={register("game-modes")}
+      aria-labelledby="h-gamemodes"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="03" title="GAME MODES" />
-      <h2 id="h-gamemodes" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
+      <h2
+        id="h-gamemodes"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
         The 7 Game Modes Matrix
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
         Each mode targets a distinct cognitive stress vector: time pressure, difficulty filtering, endurance, or targeted topic repair.
       </p>
 
-      <div className="overflow-x-auto border border-border/50 bg-panel mb-8">
-        <table className="w-full text-left border-collapse" role="table">
+      <div className="ink-frame bg-card rounded-sm overflow-x-auto mb-8">
+        <table className="w-full min-w-[600px] text-left border-collapse" role="table">
           <thead>
-            <tr className="bg-[#0d0e11] border-b-2 border-primary/30">
-              <th className="py-3 px-4 font-mono text-[10px] text-primary tracking-[0.15em] uppercase">MODE</th>
-              <th className="py-3 px-4 font-mono text-[10px] text-primary tracking-[0.15em] uppercase">TIME LIMIT</th>
-              <th className="py-3 px-4 font-mono text-[10px] text-primary tracking-[0.15em] uppercase">DIFFICULTY</th>
-              <th className="py-3 px-4 font-mono text-[10px] text-primary tracking-[0.15em] uppercase">TARGET OBJECTIVE</th>
+            <tr className="bg-foreground text-background border-b-2 border-frame">
+              <th className="py-3 px-4 font-mono text-[10px] font-bold text-background tracking-[0.15em] uppercase">
+                MODE
+              </th>
+              <th className="py-3 px-4 font-mono text-[10px] font-bold text-background tracking-[0.15em] uppercase">
+                TIME LIMIT
+              </th>
+              <th className="py-3 px-4 font-mono text-[10px] font-bold text-background tracking-[0.15em] uppercase">
+                DIFFICULTY
+              </th>
+              <th className="py-3 px-4 font-mono text-[10px] font-bold text-background tracking-[0.15em] uppercase">
+                TARGET OBJECTIVE
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/30">
+          <tbody className="divide-y-2 divide-border">
             {GAME_MODES.map((row, i) => (
-              <tr key={row.mode} className={cn("transition-colors hover:bg-secondary/40", i % 2 === 0 ? "bg-panel" : "bg-[#0d0e11]/40")}>
-                <td className="py-3.5 px-4 font-mono text-xs font-bold text-foreground">
+              <tr
+                key={row.mode}
+                className={cn(
+                  "transition-colors hover:bg-secondary",
+                  i % 2 === 0 ? "bg-card" : "bg-surface-deep"
+                )}
+              >
+                <td className="py-3.5 px-4 font-mono text-xs font-bold text-foreground whitespace-nowrap">
                   <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-primary rounded-full" />
+                    <span
+                      className="w-2 h-2 bg-primary border border-frame rounded-full shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>{row.mode}</span>
                   </div>
                 </td>
-                <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground">{row.limit}</td>
-                <td className={cn("py-3.5 px-4 font-mono text-xs", row.diffColor)}>{row.diff}</td>
-                <td className="py-3.5 px-4 text-xs text-muted-foreground font-sans">
-                  <span className="font-semibold text-foreground">{row.bestFor}</span> — {row.desc}
+                <td className="py-3.5 px-4 font-mono text-xs text-foreground tabular-nums whitespace-nowrap">
+                  {row.limit}
+                </td>
+                <td
+                  className={cn(
+                    "py-3.5 px-4 font-mono text-xs font-bold whitespace-nowrap",
+                    MODE_DIFF_CLASSES[row.mode] ?? "text-foreground"
+                  )}
+                >
+                  {row.diff}
+                </td>
+                <td className="py-3.5 px-4 text-xs text-muted-foreground font-sans leading-relaxed">
+                  <span className="font-bold text-foreground">{row.bestFor}</span> — {row.desc}
                 </td>
               </tr>
             ))}
@@ -174,20 +323,30 @@ export function GameModesSection({ register }: SectionProps) {
 
 export function ScienceSection({ register }: SectionProps) {
   return (
-    <section id="the-science" ref={register("the-science")} aria-labelledby="h-science" className="scroll-mt-24">
+    <section
+      id="the-science"
+      ref={register("the-science")}
+      aria-labelledby="h-science"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="04" title="THE SCIENCE" />
-      <h2 id="h-science" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
+      <h2
+        id="h-science"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
         Mathematical Foundations of Human Memory
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
         FINALIST replaces intuition and subjective ratings with rigorous mathematical modeling of human memory consolidation.
       </p>
 
       {/* 3 Core Mathematical Pillars */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="bg-[#0d0e11] border border-primary/30 p-5 flex flex-col gap-3">
-          <div className="font-mono text-[9px] text-primary tracking-widest uppercase font-bold">01 // EBBINGHAUS EXPONENTIAL DECAY</div>
-          <div className="bg-panel p-3 border border-border font-mono text-sm text-primary text-center">
+        <div className="ink-frame-sm bg-card rounded-sm p-5 flex flex-col gap-3 min-w-0">
+          <div className="font-mono text-[10px] text-status-warning tracking-[0.14em] uppercase font-bold">
+            01 // EBBINGHAUS EXPONENTIAL DECAY
+          </div>
+          <div className="bg-surface-deep p-3 border-2 border-frame rounded-sm font-mono text-xs sm:text-sm font-bold text-foreground text-center overflow-x-auto tabular-nums">
             R(t) = exp(-t / S)
           </div>
           <p className="font-sans text-xs text-muted-foreground leading-relaxed flex-1">
@@ -195,9 +354,11 @@ export function ScienceSection({ register }: SectionProps) {
           </p>
         </div>
 
-        <div className="bg-[#0d0e11] border border-primary/30 p-5 flex flex-col gap-3">
-          <div className="font-mono text-[9px] text-primary tracking-widest uppercase font-bold">02 // SUPERMEMO SM-2 INTERVAL EXPANSION</div>
-          <div className="bg-panel p-3 border border-border font-mono text-sm text-primary text-center">
+        <div className="ink-frame-sm bg-card rounded-sm p-5 flex flex-col gap-3 min-w-0">
+          <div className="font-mono text-[10px] text-status-warning tracking-[0.14em] uppercase font-bold">
+            02 // SUPERMEMO SM-2 INTERVAL EXPANSION
+          </div>
+          <div className="bg-surface-deep p-3 border-2 border-frame rounded-sm font-mono text-xs sm:text-sm font-bold text-foreground text-center overflow-x-auto tabular-nums">
             I(n) = I(n-1) × EF
           </div>
           <p className="font-sans text-xs text-muted-foreground leading-relaxed flex-1">
@@ -205,9 +366,11 @@ export function ScienceSection({ register }: SectionProps) {
           </p>
         </div>
 
-        <div className="bg-[#0d0e11] border border-primary/30 p-5 flex flex-col gap-3">
-          <div className="font-mono text-[9px] text-primary tracking-widest uppercase font-bold">03 // COGNITIVE HESITATION INDEX (CHI)</div>
-          <div className="bg-panel p-3 border border-border font-mono text-xs text-primary text-center truncate">
+        <div className="ink-frame-sm bg-card rounded-sm p-5 flex flex-col gap-3 min-w-0">
+          <div className="font-mono text-[10px] text-status-warning tracking-[0.14em] uppercase font-bold">
+            03 // COGNITIVE HESITATION INDEX (CHI)
+          </div>
+          <div className="bg-surface-deep p-3 border-2 border-frame rounded-sm font-mono text-xs font-bold text-foreground text-center overflow-x-auto tabular-nums whitespace-nowrap">
             q_adj = max(1, q - ⌊Δt / 7000ms⌋)
           </div>
           <p className="font-sans text-xs text-muted-foreground leading-relaxed flex-1">
@@ -217,19 +380,30 @@ export function ScienceSection({ register }: SectionProps) {
       </div>
 
       {/* Research Citations */}
-      <h3 className="font-mono text-xs font-bold text-primary uppercase tracking-widest mb-4">// PEER-REVIEWED CITATIONS & EVIDENCE</h3>
+      <h3 className="font-mono text-xs font-bold text-foreground uppercase tracking-[0.16em] mb-4">
+        // PEER-REVIEWED CITATIONS &amp; EVIDENCE
+      </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {CITATIONS.map((c) => (
-          <div key={c.title} className="bg-panel border-l-[3px] border-primary p-5 flex flex-col gap-2.5 hover:border-primary transition-colors">
+          <div
+            key={c.title}
+            className="ink-frame-sm bg-card border-l-4 border-l-primary rounded-sm p-5 flex flex-col gap-2.5 min-w-0"
+          >
             <div>
-              <p className="font-mono text-xs font-bold text-foreground tracking-wider uppercase mb-0.5">{c.title}</p>
-              <p className="font-mono text-[10px] text-muted-foreground tracking-widest">
-                {c.authors} <span className="text-primary/60">·</span> {c.year}
+              <p className="font-mono text-xs font-bold text-foreground tracking-wider uppercase mb-0.5 break-words">
+                {c.title}
+              </p>
+              <p className="font-mono text-[10px] text-muted-foreground tracking-[0.12em]">
+                {c.authors} <span className="text-foreground" aria-hidden="true">·</span> {c.year}
               </p>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed font-sans flex-1">{c.finding}</p>
-            <div className="pt-2 border-t border-border/30">
-              <span className="font-mono text-[9px] text-primary/70 tracking-[0.15em] uppercase">{c.journal}</span>
+            <p className="text-xs text-muted-foreground leading-relaxed font-sans flex-1">
+              {c.finding}
+            </p>
+            <div className="pt-2 border-t border-border">
+              <span className="font-mono text-[10px] font-bold text-foreground tracking-[0.12em] uppercase break-words">
+                {c.journal}
+              </span>
             </div>
           </div>
         ))}
@@ -240,69 +414,96 @@ export function ScienceSection({ register }: SectionProps) {
 
 export function ScoringSection({ register }: SectionProps) {
   return (
-    <section id="scoring" ref={register("scoring")} aria-labelledby="h-scoring" className="scroll-mt-24">
+    <section
+      id="scoring"
+      ref={register("scoring")}
+      aria-labelledby="h-scoring"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="05" title="SCORING & PERFORMANCE GRADES" />
-      <h2 id="h-scoring" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
-        S+ Grade Thresholds & XP Formula
+      <h2
+        id="h-scoring"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
+        S+ Grade Thresholds &amp; XP Formula
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
-        Accuracy is calculated strictly across answered questions: <code className="text-primary font-mono font-bold">accuracy = correct ÷ (correct + wrong)</code>. Unanswered/skipped questions do not penalize your accuracy ratio.
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
+        Accuracy is calculated strictly across answered questions:{" "}
+        <code className="bg-surface-deep border border-frame px-1.5 py-0.5 rounded-sm text-foreground font-mono text-xs font-bold break-words">
+          accuracy = correct ÷ (correct + wrong)
+        </code>
+        . Unanswered/skipped questions do not penalize your accuracy ratio.
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <div className="bg-panel border border-border/50 overflow-hidden">
-          <div className="px-5 py-3 border-b border-border/50 bg-[#0d0e11]">
-            <p className="font-mono text-[10px] text-primary tracking-[0.2em] uppercase font-bold">LETTER GRADE CALIBRATION MATRIX</p>
+        <div className="ink-frame bg-card rounded-sm overflow-x-auto min-w-0">
+          <div className="px-5 py-3 border-b-2 border-frame bg-foreground text-background">
+            <p className="font-mono text-[10px] text-background tracking-[0.18em] uppercase font-bold">
+              LETTER GRADE CALIBRATION MATRIX
+            </p>
           </div>
-          <table className="w-full text-left" role="table">
+          <table className="w-full min-w-[360px] text-left border-collapse" role="table">
             <thead>
-              <tr className="border-b border-border/30 text-[10px] font-mono text-muted-foreground uppercase bg-secondary/20">
+              <tr className="border-b-2 border-frame text-[10px] font-mono font-bold text-foreground uppercase tracking-[0.12em] bg-surface-deep">
                 <th className="py-2.5 px-4">GRADE</th>
                 <th className="py-2.5 px-4">MIN ACCURACY</th>
                 <th className="py-2.5 px-4">COMPETENCY LEVEL</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/20 font-mono text-xs">
+            <tbody className="divide-y divide-border font-mono text-xs">
               {GRADES.map((g) => (
-                <tr key={g.grade} className="hover:bg-primary/5 transition-colors">
+                <tr key={g.grade} className="hover:bg-secondary transition-colors">
                   <td className="py-2.5 px-4">
-                    <span className={cn("text-base font-bold", g.color)}>{g.grade}</span>
+                    <span
+                      className={cn(
+                        "text-base font-bold tabular-nums",
+                        gradeColor(g.grade as LetterGrade)
+                      )}
+                    >
+                      {g.grade}
+                    </span>
                   </td>
-                  <td className="py-2.5 px-4 text-muted-foreground">{g.min}</td>
-                  <td className="py-2.5 px-4 font-sans text-xs text-muted-foreground">{g.desc}</td>
+                  <td className="py-2.5 px-4 text-foreground tabular-nums whitespace-nowrap">
+                    {g.min}
+                  </td>
+                  <td className="py-2.5 px-4 font-sans text-xs text-muted-foreground">
+                    {g.desc}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="bg-[#0d0e11] border border-border/50 p-5 flex flex-col justify-between">
+        <div className="ink-frame tex-surface-deep rounded-sm p-5 flex flex-col justify-between min-w-0">
           <div>
-            <p className="font-mono text-[10px] text-primary tracking-[0.2em] uppercase font-bold mb-3">XP YIELD & PROGRESSION METRICS</p>
+            <p className="font-mono text-[10px] text-foreground tracking-[0.18em] uppercase font-bold mb-3">
+              XP YIELD &amp; PROGRESSION METRICS
+            </p>
             <p className="text-xs text-muted-foreground font-sans leading-relaxed mb-4">
               XP yield scales dynamically based on accuracy percentage, streak multiplier, time bonus, and mode difficulty:
             </p>
-            <div className="space-y-2 font-mono text-xs text-muted-foreground">
-              <div className="p-2.5 bg-panel border border-border flex justify-between">
-                <span>Base Correct Yield:</span>
-                <span className="text-primary font-bold">+100 XP per question</span>
+            <div className="space-y-2.5 font-mono text-xs text-muted-foreground">
+              <div className="p-2.5 bg-card border-2 border-frame rounded-sm flex flex-wrap items-center justify-between gap-2">
+                <span className="text-foreground">Base Correct Yield:</span>
+                <span className="text-foreground font-bold tabular-nums">+100 XP per question</span>
               </div>
-              <div className="p-2.5 bg-panel border border-border flex justify-between">
-                <span>Streak Multiplier:</span>
-                <span className="text-emerald-400 font-bold">1.0x + (streak × 0.1x)</span>
+              <div className="p-2.5 bg-card border-2 border-frame rounded-sm flex flex-wrap items-center justify-between gap-2">
+                <span className="text-foreground">Streak Multiplier:</span>
+                <span className="text-status-success font-bold tabular-nums">1.0x + (streak × 0.1x)</span>
               </div>
-              <div className="p-2.5 bg-panel border border-border flex justify-between">
-                <span>S+ Mastery Bonus:</span>
-                <span className="text-primary font-bold">+500 XP bonus</span>
+              <div className="p-2.5 bg-card border-2 border-frame rounded-sm flex flex-wrap items-center justify-between gap-2">
+                <span className="text-foreground">S+ Mastery Bonus:</span>
+                <span className="text-status-warning font-bold tabular-nums">+500 XP bonus</span>
               </div>
-              <div className="p-2.5 bg-panel border border-border flex justify-between">
-                <span>Zero Hints Bonus:</span>
-                <span className="text-cyan-400 font-bold">+250 XP bonus</span>
+              <div className="p-2.5 bg-card border-2 border-frame rounded-sm flex flex-wrap items-center justify-between gap-2">
+                <span className="text-foreground">Zero Hints Bonus:</span>
+                <span className="text-status-info font-bold tabular-nums">+250 XP bonus</span>
               </div>
             </div>
           </div>
-          <div className="p-3 bg-panel border border-border/40 font-mono text-[10px] text-muted-foreground/80 mt-4">
-            <span className="text-primary">// PRO-TIP: </span>
+          <div className="p-3 bg-card border-2 border-frame border-l-4 border-l-primary rounded-sm font-mono text-[11px] text-foreground mt-4 leading-relaxed">
+            <span className="font-bold text-status-warning">// PRO-TIP: </span>
             Maintain a streak ≥ 10 in Hardcore or Survival mode to maximize rank progression.
           </div>
         </div>
@@ -313,49 +514,89 @@ export function ScoringSection({ register }: SectionProps) {
 
 export function FlashcardsSection({ register }: SectionProps) {
   return (
-    <section id="flashcards" ref={register("flashcards")} aria-labelledby="h-flashcards" className="scroll-mt-24">
+    <section
+      id="flashcards"
+      ref={register("flashcards")}
+      aria-labelledby="h-flashcards"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="06" title="FLASHCARDS & RETENTION HEATMAP" />
-      <h2 id="h-flashcards" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
-        2D Retention Heatmap & Intelligent Routing
+      <h2
+        id="h-flashcards"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
+        2D Retention Heatmap &amp; Intelligent Routing
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
         The Flashcard engine does not cycle cards randomly. It calculates real-time memory stability per topic node and renders a live 2D retention matrix.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <div className="bg-panel border border-border/50 p-5">
-          <p className="font-mono text-[10px] text-primary tracking-widest uppercase font-bold mb-2">RETENTION URGENCY TIERS</p>
-          <div className="space-y-2 font-mono text-xs">
-            <div className="flex items-center gap-3 p-2 bg-[#0d0e11] border-l-4 border-emerald-400">
-              <span className="text-emerald-400 font-bold w-20">MASTERED</span>
-              <span className="text-muted-foreground font-sans">≥ 90% retention. Stability S &gt; 14 days.</span>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div className="ink-frame bg-card rounded-sm p-5 min-w-0">
+          <p className="font-mono text-[10px] text-foreground tracking-[0.18em] uppercase font-bold mb-3">
+            RETENTION URGENCY TIERS
+          </p>
+          <div className="space-y-2.5 font-mono text-xs">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 p-2.5 bg-surface-deep border-2 border-frame border-l-4 border-l-status-success rounded-sm">
+              <span className="inline-flex items-center gap-1.5 text-status-success font-bold w-28 shrink-0">
+                <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                MASTERED
+              </span>
+              <span className="text-muted-foreground font-sans text-xs min-w-0 flex-1">
+                ≥ 90% retention. Stability S &gt; 14 days.
+              </span>
             </div>
-            <div className="flex items-center gap-3 p-2 bg-[#0d0e11] border-l-4 border-amber-400">
-              <span className="text-amber-400 font-bold w-20">STABLE</span>
-              <span className="text-muted-foreground font-sans">75% – 89% retention. Routine maintenance.</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 p-2.5 bg-surface-deep border-2 border-frame border-l-4 border-l-status-info rounded-sm">
+              <span className="inline-flex items-center gap-1.5 text-status-info font-bold w-28 shrink-0">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                STABLE
+              </span>
+              <span className="text-muted-foreground font-sans text-xs min-w-0 flex-1">
+                75% – 89% retention. Routine maintenance.
+              </span>
             </div>
-            <div className="flex items-center gap-3 p-2 bg-[#0d0e11] border-l-4 border-orange-500">
-              <span className="text-orange-400 font-bold w-20">DUE SOON</span>
-              <span className="text-muted-foreground font-sans">50% – 74% retention. Priority retrieval cue.</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 p-2.5 bg-surface-deep border-2 border-frame border-l-4 border-l-status-warning rounded-sm">
+              <span className="inline-flex items-center gap-1.5 text-status-warning font-bold w-28 shrink-0">
+                <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                DUE SOON
+              </span>
+              <span className="text-muted-foreground font-sans text-xs min-w-0 flex-1">
+                50% – 74% retention. Priority retrieval cue.
+              </span>
             </div>
-            <div className="flex items-center gap-3 p-2 bg-[#0d0e11] border-l-4 border-destructive">
-              <span className="text-destructive font-bold w-20">CRITICAL</span>
-              <span className="text-muted-foreground font-sans">&lt; 50% retention. Memory trace in lapse state.</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 p-2.5 bg-surface-deep border-2 border-frame border-l-4 border-l-status-danger rounded-sm">
+              <span className="inline-flex items-center gap-1.5 text-status-danger font-bold w-28 shrink-0">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                CRITICAL
+              </span>
+              <span className="text-muted-foreground font-sans text-xs min-w-0 flex-1">
+                &lt; 50% retention. Memory trace in lapse state.
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="bg-[#0d0e11] border border-border/50 p-5 flex flex-col justify-between">
+        <div className="ink-frame tex-surface-deep rounded-sm p-5 flex flex-col justify-between min-w-0">
           <div>
-            <p className="font-mono text-[10px] text-primary tracking-widest uppercase font-bold mb-2">INTELLIGENT SOCRATIC ROUTING</p>
+            <p className="font-mono text-[10px] text-foreground tracking-[0.18em] uppercase font-bold mb-2">
+              INTELLIGENT SOCRATIC ROUTING
+            </p>
             <p className="text-xs text-muted-foreground font-sans leading-relaxed mb-3">
               When starting a study session, the routing algorithm builds a prioritized queue:
             </p>
-            <ol className="list-decimal list-inside font-mono text-xs text-muted-foreground space-y-1.5">
-              <li><strong className="text-foreground">Critical Lapsed Items:</strong> Cards with R &lt; 50% placed at start of queue.</li>
-              <li><strong className="text-foreground">Due for Review:</strong> Cards whose stability interval expired today.</li>
-              <li><strong className="text-foreground">High-Latency Hesitations:</strong> Cards where decision latency exceeded 7000ms.</li>
-              <li><strong className="text-foreground">New Unencoded Cards:</strong> Fresh syllabus material.</li>
+            <ol className="list-decimal list-inside font-sans text-xs text-muted-foreground space-y-2 leading-relaxed">
+              <li>
+                <strong className="text-foreground font-mono">Critical Lapsed Items:</strong> Cards with R &lt; 50% placed at start of queue.
+              </li>
+              <li>
+                <strong className="text-foreground font-mono">Due for Review:</strong> Cards whose stability interval expired today.
+              </li>
+              <li>
+                <strong className="text-foreground font-mono">High-Latency Hesitations:</strong> Cards where decision latency exceeded 7000ms.
+              </li>
+              <li>
+                <strong className="text-foreground font-mono">New Unencoded Cards:</strong> Fresh syllabus material.
+              </li>
             </ol>
           </div>
         </div>
@@ -366,12 +607,20 @@ export function FlashcardsSection({ register }: SectionProps) {
 
 export function AIImportSection({ register }: SectionProps) {
   return (
-    <section id="ai-import" ref={register("ai-import")} aria-labelledby="h-import" className="scroll-mt-24">
+    <section
+      id="ai-import"
+      ref={register("ai-import")}
+      aria-labelledby="h-import"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="07" title="AI IMPORT WIZARD & DATA SCHEMA" />
-      <h2 id="h-import" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
-        Socratic AI Import Wizard & Data Contracts
+      <h2
+        id="h-import"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
+        Socratic AI Import Wizard &amp; Data Contracts
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
         Generate complete, structured subjects from syllabi, lecture slides, or textbook chapters using ChatGPT, Claude, Gemini, or local models. No API keys required.
       </p>
 
@@ -384,30 +633,53 @@ export function AIImportSection({ register }: SectionProps) {
           { step: "04", title: "COPY SOCRATIC PROMPT", body: "Click COPY PROMPT. The wizard encodes all schema constraints, LaTeX delimiters ($$...$$), and Socratic hint guidelines into the clipboard." },
           { step: "05", title: "PASTE & VALIDATE", body: "Paste the LLM JSON response. FINALIST validates syntax, question options, answers, and achievement criteria in real-time." },
         ].map((s) => (
-          <div key={s.step} className="flex gap-4 p-4 bg-panel border border-border/40 hover:border-primary/30 transition-colors">
-            <span className="font-mono text-xs font-bold text-primary shrink-0 mt-0.5">{s.step}</span>
-            <div>
-              <p className="font-mono text-xs font-bold text-foreground tracking-wider uppercase mb-1">{s.title}</p>
-              <p className="text-xs text-muted-foreground leading-relaxed font-sans">{s.body}</p>
+          <div
+            key={s.step}
+            className="ink-frame-sm bg-card rounded-sm p-4 flex gap-3 sm:gap-4 min-w-0"
+          >
+            <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] h-fit shrink-0 tabular-nums">
+              {s.step}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-xs font-bold text-foreground tracking-wider uppercase mb-1 break-words">
+                {s.title}
+              </p>
+              <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+                {s.body}
+              </p>
             </div>
           </div>
         ))}
       </div>
 
       {/* LaTeX & Mermaid Rules */}
-      <div className="bg-[#0d0e11] border border-border/50 p-5 mb-6">
-        <p className="font-mono text-[10px] text-primary tracking-widest uppercase font-bold mb-3">// MATHEMATICAL & DIAGRAMMATIC STANDARDS</p>
+      <div className="ink-frame tex-surface-deep rounded-sm p-5 mb-6 min-w-0">
+        <p className="font-mono text-[10px] text-foreground tracking-[0.18em] uppercase font-bold mb-3">
+          // MATHEMATICAL &amp; DIAGRAMMATIC STANDARDS
+        </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-xs text-muted-foreground">
-          <div className="p-3 bg-panel border border-border">
+          <div className="p-3.5 bg-card border-2 border-frame rounded-sm min-w-0">
             <span className="text-foreground font-bold">LaTeX Math Formatting:</span>
-            <p className="font-sans text-xs text-muted-foreground mt-1">
-              Use <code className="text-primary font-mono">$$...$$</code> for centered block math and <code className="text-primary font-mono">$...$</code> for inline expressions. Rendered automatically via KaTeX.
+            <p className="font-sans text-xs text-muted-foreground mt-1 leading-relaxed">
+              Use{" "}
+              <code className="bg-surface-deep border border-border px-1 py-0.5 rounded-sm text-foreground font-mono">
+                $$...$$
+              </code>{" "}
+              for centered block math and{" "}
+              <code className="bg-surface-deep border border-border px-1 py-0.5 rounded-sm text-foreground font-mono">
+                $...$
+              </code>{" "}
+              for inline expressions. Rendered automatically via KaTeX.
             </p>
           </div>
-          <div className="p-3 bg-panel border border-border">
+          <div className="p-3.5 bg-card border-2 border-frame rounded-sm min-w-0">
             <span className="text-foreground font-bold">Mermaid Architecture Diagrams:</span>
-            <p className="font-sans text-xs text-muted-foreground mt-1">
-              Include <code className="text-primary font-mono">```mermaid ... ```</code> blocks in question explanations for state machines, parse trees, and circuit diagrams.
+            <p className="font-sans text-xs text-muted-foreground mt-1 leading-relaxed">
+              Include{" "}
+              <code className="bg-surface-deep border border-border px-1 py-0.5 rounded-sm text-foreground font-mono break-all">
+                ```mermaid ... ```
+              </code>{" "}
+              blocks in question explanations for state machines, parse trees, and circuit diagrams.
             </p>
           </div>
         </div>
@@ -418,16 +690,24 @@ export function AIImportSection({ register }: SectionProps) {
 
 export function ShortcutsSection({ register }: SectionProps) {
   return (
-    <section id="shortcuts" ref={register("shortcuts")} aria-labelledby="h-shortcuts" className="scroll-mt-24">
+    <section
+      id="shortcuts"
+      ref={register("shortcuts")}
+      aria-labelledby="h-shortcuts"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="08" title="KEYBOARD SHORTCUTS & ERGONOMICS" />
-      <h2 id="h-shortcuts" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
+      <h2
+        id="h-shortcuts"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
         Rapid Frictionless Hotkeys
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
         Keep your hands on the keyboard for maximum study velocity and zero cognitive disruption.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 font-mono text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-mono text-xs">
         {[
           { key: "1  2  3  4", action: "Select MCQ Option A, B, C, or D", context: "Live Quiz Session" },
           { key: "Enter / Space", action: "Submit Answer / Next Question", context: "Live Quiz Session" },
@@ -439,12 +719,17 @@ export function ShortcutsSection({ register }: SectionProps) {
           { key: "Tab / Shift+Tab", action: "Navigate Accessible Focus Ring", context: "Universal" },
           { key: "Esc", action: "Close Modals / Overlays", context: "Universal" },
         ].map((item) => (
-          <div key={item.key} className="p-4 bg-panel border border-border/50 hover:border-primary/30 transition-colors flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <kbd className="px-2 py-1 bg-[#0d0e11] border border-primary/40 text-primary font-bold text-xs rounded shadow-[0_0_8px_hsla(var(--primary),0.1)]">
+          <div
+            key={item.key}
+            className="ink-frame-sm bg-card rounded-sm p-4 flex flex-col justify-between gap-2 min-w-0"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <kbd className="px-2 py-1 bg-foreground text-background border-2 border-frame font-mono font-bold text-xs rounded-sm">
                 {item.key}
               </kbd>
-              <span className="text-[9px] text-muted-foreground/60 uppercase tracking-widest">{item.context}</span>
+              <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+                {item.context}
+              </span>
             </div>
             <p className="font-sans text-xs text-foreground font-semibold">{item.action}</p>
           </div>
@@ -456,23 +741,38 @@ export function ShortcutsSection({ register }: SectionProps) {
 
 export function TipsSection({ register }: SectionProps) {
   return (
-    <section id="tips" ref={register("tips")} aria-labelledby="h-tips" className="scroll-mt-24">
+    <section
+      id="tips"
+      ref={register("tips")}
+      aria-labelledby="h-tips"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="09" title="TIPS & COGNITIVE HYGIENE" />
-      <h2 id="h-tips" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
+      <h2
+        id="h-tips"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
         Socratic Strategies for Elite Retention
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
         Practical evidence-backed habits to maximize retention velocity and eliminate cognitive fatigue.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {TIPS.map((tip) => (
-          <div key={tip.label} className="p-5 bg-panel border border-border/50 hover:border-primary/30 transition-colors border-glow-on-hover">
+          <div key={tip.label} className="ink-frame-sm bg-card rounded-sm p-5 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="w-1.5 h-1.5 bg-primary rounded-full shrink-0" />
-              <p className="font-mono text-xs font-bold text-primary tracking-[0.15em] uppercase">{tip.label}</p>
+              <span
+                className="w-2 h-2 bg-primary border border-frame rounded-full shrink-0"
+                aria-hidden="true"
+              />
+              <p className="font-mono text-xs font-bold text-foreground tracking-[0.14em] uppercase break-words">
+                {tip.label}
+              </p>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed font-sans">{tip.body}</p>
+            <p className="text-sm text-muted-foreground leading-relaxed font-sans">
+              {tip.body}
+            </p>
           </div>
         ))}
       </div>
@@ -482,16 +782,24 @@ export function TipsSection({ register }: SectionProps) {
 
 export function ProjectLinksSection({ register }: SectionProps) {
   return (
-    <section id="project-links" ref={register("project-links")} aria-labelledby="h-links" className="scroll-mt-24">
+    <section
+      id="project-links"
+      ref={register("project-links")}
+      aria-labelledby="h-links"
+      className="scroll-mt-32 md:scroll-mt-24"
+    >
       <SectionHeader num="10" title="OPEN DATA CONTRACT & REPO" />
-      <h2 id="h-links" className="font-sans text-2xl lg:text-3xl font-semibold text-foreground mb-4 leading-tight tracking-tight">
-        Open Source & Community Ecosystem
+      <h2
+        id="h-links"
+        className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight tracking-tight break-words"
+      >
+        Open Source &amp; Community Ecosystem
       </h2>
-      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6">
+      <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl mb-6 font-sans">
         FINALIST MOLD V2 is built with open data formats, strict TypeScript contracts, and zero lock-in.
       </p>
 
-      <div className="space-y-3 mb-10">
+      <div className="space-y-4 mb-10">
         {[
           {
             label: "GitHub Repository",
@@ -517,21 +825,28 @@ export function ProjectLinksSection({ register }: SectionProps) {
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-start justify-between gap-4 p-5 bg-panel border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-all group"
+            className="ink-frame-sm bg-card hover:bg-secondary rounded-sm p-5 flex items-start justify-between gap-4 transition-colors group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground min-w-0"
           >
-            <div>
-              <p className="font-mono text-xs font-bold text-foreground group-hover:text-primary tracking-wide uppercase mb-1 transition-colors">
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-xs font-bold text-foreground group-hover:underline tracking-wide uppercase mb-1 break-words">
                 {link.label}
               </p>
-              <p className="font-mono text-[10px] text-primary/70 tracking-widest mb-1.5">{link.sub}</p>
-              <p className="text-sm text-muted-foreground leading-relaxed font-sans">{link.desc}</p>
+              <p className="font-mono text-[10px] text-status-info tracking-wider mb-1.5 break-all">
+                {link.sub}
+              </p>
+              <p className="text-sm text-muted-foreground leading-relaxed font-sans">
+                {link.desc}
+              </p>
             </div>
-            <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0 mt-1 transition-colors" aria-hidden="true" />
+            <ExternalLink
+              className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0 mt-1 transition-colors"
+              aria-hidden="true"
+            />
           </a>
         ))}
       </div>
 
-      <div className="pt-8 border-t border-border/30 text-center font-mono text-[10px] text-muted-foreground/50 tracking-[0.2em] uppercase">
+      <div className="pt-8 border-t-2 border-frame/25 text-center font-mono text-[10px] text-muted-foreground tracking-[0.18em] uppercase break-words">
         FINALIST MOLD V2 · OPERATIONAL PROTOCOL · 100% OFFLINE-FIRST · ZERO TRACKING
       </div>
     </section>

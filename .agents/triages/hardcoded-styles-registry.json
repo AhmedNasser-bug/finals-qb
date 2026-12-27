@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T12:28:45Z",
-  "totalRefactorsCompleted": 68,
+  "lastAudit": "2026-12-27T12:36:59Z",
+  "totalRefactorsCompleted": 71,
   "history": [
     {
       "date": "2026-09-18",
@@ -518,6 +518,27 @@
       "component": "lib/subject/subject-sharing.ts",
       "violationsRemoved": 3,
       "tokensApplied": ["--font-serif", "--font-sans", "--font-mono", "--background", "--foreground", "--card", "--surface-deep", "--panel", "--primary", "--primary-foreground", "--border", "--frame-border", "--shadow-ink", "--muted", "--hatch-a", "--hatch-b", "--status-success", "--status-success-fg", "--status-danger", "--status-danger-fg", "--status-warning", "--status-info", "--radius", "diagram-loading", "diagram-error"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "app/guide/page.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["tex-surface", "ink-frame-sm", "bg-card", "border-frame", "border-t-primary", "text-foreground", "rounded-sm", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/guide/guide-page-content.tsx",
+      "violationsRemoved": 15,
+      "tokensApplied": ["tex-surface", "tex-surface-deep", "ink-frame", "ink-btn", "ink-btn-primary", "ink-input", "ink-stamp", "hinge-divider", "bg-card", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "bg-status-success", "text-status-success", "text-status-success-foreground", "border-status-success", "text-status-warning", "border-frame", "border-frame/25", "border-frame/30", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono", "tabular-nums"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/guide/guide-sections.tsx",
+      "violationsRemoved": 25,
+      "tokensApplied": ["tex-surface-deep", "ink-frame", "ink-frame-sm", "ink-stamp", "hinge-divider", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "border-l-primary", "text-status-success", "border-l-status-success", "text-status-info", "border-l-status-info", "text-status-warning", "border-l-status-warning", "text-status-danger", "border-l-status-danger", "gradeColor", "border-frame", "border-frame/25", "border-border", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono", "tabular-nums"],
       "testsPassing": true
     }
   ]

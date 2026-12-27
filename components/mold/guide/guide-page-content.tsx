@@ -4,30 +4,22 @@ import { useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { 
-  TOC_ITEMS, 
-  SectionId, 
-  OverviewSection, 
-  QuickStartSection, 
-  GameModesSection, 
-  ScienceSection, 
-  ScoringSection, 
-  FlashcardsSection, 
-  AIImportSection, 
-  ShortcutsSection, 
-  TipsSection, 
-  ProjectLinksSection 
+import {
+  TOC_ITEMS,
+  SectionId,
+  HingeDivider,
+  OverviewSection,
+  QuickStartSection,
+  GameModesSection,
+  ScienceSection,
+  ScoringSection,
+  FlashcardsSection,
+  AIImportSection,
+  ShortcutsSection,
+  TipsSection,
+  ProjectLinksSection,
 } from "./guide-sections"
-import { 
-  ArrowLeft, 
-  Search, 
-  BookOpen, 
-  ChevronUp, 
-  Terminal, 
-  Github, 
-  Sparkles,
-  Layers
-} from "lucide-react"
+import { ArrowLeft, Search, ChevronUp, Github, Layers } from "lucide-react"
 import { getActiveSubject } from "@/lib/active-subject-store"
 import { loadSubjects } from "@/lib/subject-persistence"
 import { resolveGuideReturnNavigation } from "@/lib/navigation/guide-url"
@@ -40,6 +32,9 @@ const STEPS = [
   { num: "05", label: "MASTER", desc: "Spaced retrieval & heatmap" },
 ] as const
 
+const FOCUS_CLASS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+
 export function GuidePageContent() {
   const searchParams = useSearchParams()
   const [activeSection, setActiveSection] = useState<SectionId>("overview")
@@ -47,7 +42,6 @@ export function GuidePageContent() {
   const [searchQuery, setSearchQuery] = useState("")
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [activeSubjectName, setActiveSubjectName] = useState<string | null>(null)
-  const [activeSubjectId, setActiveSubjectId] = useState<string | null>(null)
 
   const sectionRefs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({})
 
@@ -56,7 +50,6 @@ export function GuidePageContent() {
     try {
       const paramSubjectId = searchParams.get("subject")
       if (paramSubjectId) {
-        setActiveSubjectId(paramSubjectId)
         const allSubjects = loadSubjects()
         const found = allSubjects.find((s) => s.id === paramSubjectId)
         if (found) {
@@ -67,7 +60,6 @@ export function GuidePageContent() {
 
       const current = getActiveSubject()
       if (current) {
-        setActiveSubjectId(current.id)
         setActiveSubjectName(current.name || current.config.title)
       }
     } catch {
@@ -109,7 +101,7 @@ export function GuidePageContent() {
     setActiveSection(id)
     const el = sectionRefs.current[id]
     if (el) {
-      const yOffset = -80
+      const yOffset = window.innerWidth < 768 ? -124 : -84
       const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset
       window.scrollTo({ top: y, behavior: "smooth" })
     }
@@ -140,40 +132,46 @@ export function GuidePageContent() {
   const displaySourceName = nav.sourceName || activeSubjectName
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary selection:text-primary-foreground">
+    <div className="min-h-screen tex-surface text-foreground flex flex-col font-sans selection:bg-primary selection:text-primary-foreground">
       {/* ── TOP STICKY NAVIGATION BAR ───────────────────────────────────────── */}
-      <header className="sticky top-0 z-50 bg-panel/95 backdrop-blur border-b border-border px-4 lg:px-8 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-50 tex-surface-deep border-b-2 border-frame px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Return to Console */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <Link
             href={returnHref}
             title={returnLabel}
             aria-label={returnLabel}
-            className="flex items-center gap-2 px-3 py-1.5 border border-primary/40 bg-primary/10 hover:bg-primary hover:text-primary-foreground text-primary font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200 focus-ring rounded"
+            className={cn(
+              "ink-btn-primary inline-flex items-center gap-2 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm min-w-0 max-w-[240px] sm:max-w-none",
+              FOCUS_CLASS
+            )}
           >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{returnLabel}</span>
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{returnLabel}</span>
           </Link>
 
-          <div className="hidden sm:flex items-center gap-2 border-l border-border pl-4">
-            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" aria-hidden="true" />
-            <span className="font-mono text-xs font-bold text-foreground tracking-widest uppercase">
+          <div className="hidden sm:flex items-center gap-2 border-l-2 border-frame/30 pl-4 min-w-0">
+            <span
+              className="w-2 h-2 rounded-full bg-primary border border-frame shrink-0"
+              aria-hidden="true"
+            />
+            <span className="font-mono text-xs font-bold text-foreground tracking-[0.16em] uppercase whitespace-nowrap">
               FINALIST // USER GUIDE
             </span>
-            <span className="font-mono text-[9px] text-muted-foreground border border-border px-1.5 py-0.5 rounded">
+            <span className="ink-stamp bg-card text-foreground px-1.5 py-0.5 text-[10px] shrink-0">
               v2.0
             </span>
           </div>
         </div>
 
         {/* Right: Active Subject Badge & Shortcuts */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {displaySourceName && (
-            <span 
-              className="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 uppercase tracking-wider rounded"
+            <span
+              className="hidden md:inline-flex items-center gap-1.5 ink-stamp text-[10px] text-status-success border-status-success bg-card px-2.5 py-1"
               title={`Originating Context: ${displaySourceName}`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-status-success shrink-0" aria-hidden="true" />
               <span className="truncate max-w-[160px]">{displaySourceName}</span>
             </span>
           )}
@@ -182,9 +180,12 @@ export function GuidePageContent() {
             href="/subjects"
             title="Switch or import another academic subject"
             aria-label="Switch or import subject"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 border border-border text-muted-foreground hover:text-primary hover:border-primary/40 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors rounded focus-ring"
+            className={cn(
+              "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 ink-btn bg-card hover:bg-secondary text-foreground text-[10px] font-mono font-bold uppercase tracking-[0.12em] rounded-sm",
+              FOCUS_CLASS
+            )}
           >
-            <Layers className="w-3 h-3" aria-hidden="true" />
+            <Layers className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>SUBJECTS</span>
           </Link>
 
@@ -194,7 +195,10 @@ export function GuidePageContent() {
             rel="noopener noreferrer"
             title="Open GitHub Repository"
             aria-label="Open GitHub Repository"
-            className="p-2 border border-border text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors rounded focus-ring"
+            className={cn(
+              "p-2 ink-btn bg-card hover:bg-secondary text-foreground rounded-sm shrink-0",
+              FOCUS_CLASS
+            )}
           >
             <Github className="w-4 h-4" aria-hidden="true" />
           </a>
@@ -202,45 +206,56 @@ export function GuidePageContent() {
       </header>
 
       {/* ── HERO BANNER & PROTOCOL STEPPER ─────────────────────────────────── */}
-      <div className="bg-panel border-b border-border/70 scanlines">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-8 lg:py-10">
+      <div className="tex-surface-deep">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 lg:pt-10 lg:pb-14">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-[10px]">
-                <span className="bg-primary/10 text-primary border border-primary/40 px-2 py-0.5 font-bold uppercase tracking-widest rounded">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <span className="ink-stamp bg-foreground text-background px-2.5 py-0.5 text-[10px]">
                   OPERATIONAL USAGE MANUAL
                 </span>
-                <span className="bg-secondary text-muted-foreground border border-border px-2 py-0.5 uppercase tracking-widest rounded">
+                <span className="ink-stamp bg-card text-foreground px-2.5 py-0.5 text-[10px]">
                   SPACED RETRIEVAL KERNEL
                 </span>
-                <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 uppercase tracking-widest rounded">
+                <span className="ink-stamp bg-status-success text-status-success-foreground px-2.5 py-0.5 text-[10px]">
                   100% OFFLINE
                 </span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground uppercase">
-                MOLD V2 // SYSTEM GUIDE & PEDAGOGICAL SPECIFICATION
+              <h1 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground uppercase leading-[1.04] break-words">
+                MOLD V2 // SYSTEM GUIDE &amp; PEDAGOGICAL SPECIFICATION
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-3xl font-sans leading-relaxed">
+              <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-3xl font-sans leading-relaxed">
                 Complete operational documentation for active retrieval protocols, SuperMemo SM-2 interval progression, 2D retention heatmap analysis, and Socratic AI subject authoring.
               </p>
             </div>
 
             {/* Quick Search Input */}
-            <div className="lg:w-80 shrink-0">
+            <div className="lg:w-80 shrink-0 w-full">
               <div className="relative">
-                <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <Search
+                  className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
                 <input
                   type="text"
                   placeholder="Filter guide topics (e.g. modes, latex, sm-2)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-[#0d0e11] border border-border/80 text-foreground font-mono text-xs pl-9 pr-3 py-2.5 focus:border-primary focus:outline-none transition-colors placeholder:text-muted-foreground/60 rounded"
+                  className={cn(
+                    "ink-input w-full font-mono text-xs pl-9 pr-16 py-2.5 placeholder:text-muted-foreground",
+                    FOCUS_CLASS
+                  )}
                   aria-label="Filter documentation topics"
                 />
                 {searchQuery && (
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground font-mono text-[10px] uppercase"
+                    aria-label="Clear topic filter"
+                    className={cn(
+                      "absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-foreground hover:bg-secondary border border-frame rounded-sm font-mono text-[10px] font-bold uppercase cursor-pointer",
+                      FOCUS_CLASS
+                    )}
                   >
                     CLEAR
                   </button>
@@ -250,100 +265,161 @@ export function GuidePageContent() {
           </div>
 
           {/* 5-Step Protocol Lifecycle Stepper */}
-          <div className="pt-6 border-t border-border/50">
-            <div className="text-[10px] font-mono text-primary/70 uppercase tracking-widest font-bold mb-3">
+          <div className="pt-6 border-t-2 border-frame/25">
+            <div className="text-[10px] font-mono text-foreground uppercase tracking-[0.18em] font-bold mb-3">
               // THE 5-STEP PROTOCOL LIFECYCLE
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {STEPS.map((step, i) => (
-                <button type="button"
-                  key={step.num}
-                  onClick={() => scrollToStep(i)}
-                  className={cn(
-                    "flex flex-col gap-1 p-3 bg-[#0d0e11] border text-left cursor-pointer transition-all duration-200 rounded group focus-ring",
-                    i === activeStep
-                      ? "border-primary bg-primary/5 shadow-[0_0_12px_rgba(254,204,23,0.15)]"
-                      : "border-border/60 hover:border-primary/40 hover:bg-secondary/40"
-                  )}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-primary">{step.num}</span>
-                    <span className="font-mono text-[8px] text-muted-foreground/60 tracking-widest uppercase">STEP</span>
-                  </div>
-                  <span className="font-mono text-[11px] font-bold text-foreground group-hover:text-primary transition-colors tracking-wide uppercase">
-                    {step.label}
-                  </span>
-                  <span className="font-sans text-[10px] text-muted-foreground/80 leading-tight">
-                    {step.desc}
-                  </span>
-                </button>
-              ))}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+              {STEPS.map((step, i) => {
+                const isActive = i === activeStep
+                return (
+                  <button
+                    type="button"
+                    key={step.num}
+                    onClick={() => scrollToStep(i)}
+                    aria-pressed={isActive}
+                    className={cn(
+                      "flex flex-col gap-1 p-3 text-left cursor-pointer min-w-0",
+                      isActive ? "ink-btn-primary" : "ink-btn bg-card hover:bg-secondary text-foreground",
+                      FOCUS_CLASS
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span
+                        className={cn(
+                          "font-mono text-xs font-bold tabular-nums",
+                          isActive ? "text-primary-foreground" : "text-status-warning"
+                        )}
+                      >
+                        {step.num}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-mono text-[10px] tracking-[0.14em] uppercase",
+                          isActive ? "text-primary-foreground" : "text-muted-foreground"
+                        )}
+                      >
+                        STEP
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] font-bold tracking-wide uppercase break-words">
+                      {step.label}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-sans text-[11px] leading-snug",
+                        isActive ? "text-primary-foreground" : "text-muted-foreground"
+                      )}
+                    >
+                      {step.desc}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           </div>
         </div>
       </div>
 
+      {/* Torn-paper seam transitioning from hero cardstock to guide body */}
+      <HingeDivider variant="hero" />
+
       {/* ── MOBILE HORIZONTAL PILL BAR ────────────────────────────────────── */}
-      <div className="md:hidden sticky top-16 z-40 bg-[#0d0e11] border-b border-border/70 px-4 py-2.5 overflow-x-auto flex items-center gap-2 scrollbar-none">
-        {filteredToc.map((item) => (
-          <button type="button"
-            key={item.id}
-            onClick={() => scrollToSection(item.id)}
-            className={cn(
-              "shrink-0 px-3 py-1 font-mono text-[10px] tracking-wider uppercase font-bold transition-all rounded",
-              activeSection === item.id
-                ? "bg-primary text-primary-foreground shadow-[0_0_8px_rgba(254,204,23,0.3)]"
-                : "bg-panel border border-border text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {item.num} {item.label}
-          </button>
-        ))}
-      </div>
+      <nav
+        aria-label="Guide sections"
+        className="md:hidden sticky top-16 z-40 tex-surface-deep border-b-2 border-frame px-3 py-2.5 overflow-x-auto flex items-center gap-2"
+      >
+        {filteredToc.length === 0 ? (
+          <span role="status" className="font-mono text-[10px] text-muted-foreground uppercase py-1">
+            No matching topics
+          </span>
+        ) : (
+          filteredToc.map((item) => {
+            const isActive = activeSection === item.id
+            return (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                aria-current={isActive ? "location" : undefined}
+                className={cn(
+                  "shrink-0 px-3 py-1.5 font-mono text-[10px] tracking-[0.12em] uppercase font-bold border-2 border-frame rounded-sm transition-colors cursor-pointer",
+                  isActive
+                    ? "bg-foreground text-background"
+                    : "bg-card text-foreground hover:bg-secondary",
+                  FOCUS_CLASS
+                )}
+              >
+                {item.num} {item.label}
+              </button>
+            )
+          })
+        )}
+      </nav>
 
       {/* ── MAIN DUAL-COLUMN CONTENT ───────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto w-full px-4 lg:px-8 py-10 flex gap-8 flex-1">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 flex gap-8 flex-1 min-w-0">
         {/* LEFT STICKY TOC SIDEBAR (Desktop) */}
         <aside className="hidden md:block w-64 shrink-0">
-          <div className="sticky top-24 bg-panel border border-border/70 p-4 flex flex-col gap-4 rounded">
-            <div className="flex items-center justify-between border-b border-border/50 pb-2">
-              <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-primary uppercase">
+          <div className="sticky top-24 ink-frame bg-card p-4 flex flex-col gap-4 rounded-sm">
+            <div className="flex items-center justify-between gap-2 border-b-2 border-frame/25 pb-2.5">
+              <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-foreground uppercase">
                 TABLE OF CONTENTS
               </span>
-              <span className="font-mono text-[9px] text-muted-foreground/60">
-                10 SECTIONS
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums shrink-0">
+                {filteredToc.length} {filteredToc.length === 1 ? "SECTION" : "SECTIONS"}
               </span>
             </div>
 
             <nav className="flex flex-col space-y-1" aria-label="Table of contents">
-              {filteredToc.map((item) => (
-                <button type="button"
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={cn(
-                    "flex items-center gap-2.5 px-2.5 py-2 text-left font-mono text-[11px] tracking-wide transition-all rounded cursor-pointer group focus-ring",
-                    activeSection === item.id
-                      ? "bg-primary text-primary-foreground font-bold shadow-[0_0_10px_rgba(254,204,23,0.2)]"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  )}
+              {filteredToc.length === 0 ? (
+                <p
+                  role="status"
+                  className="font-mono text-[10px] text-muted-foreground py-2 uppercase"
                 >
-                  <span className={cn(
-                    "text-[10px] font-bold",
-                    activeSection === item.id ? "text-primary-foreground" : "text-primary/70"
-                  )}>
-                    {item.num}
-                  </span>
-                  <span className="truncate">{item.label}</span>
-                </button>
-              ))}
+                  No matching topics.
+                </p>
+              ) : (
+                filteredToc.map((item) => {
+                  const isActive = activeSection === item.id
+                  return (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => scrollToSection(item.id)}
+                      aria-current={isActive ? "location" : undefined}
+                      className={cn(
+                        "flex items-center gap-2.5 px-2.5 py-2 text-left font-mono text-[11px] tracking-wide transition-colors rounded-sm cursor-pointer border-2 min-w-0",
+                        isActive
+                          ? "bg-foreground text-background border-frame font-bold"
+                          : "text-foreground border-transparent hover:bg-secondary hover:border-frame",
+                        FOCUS_CLASS
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "text-[10px] font-bold tabular-nums shrink-0",
+                          isActive ? "text-background" : "text-muted-foreground"
+                        )}
+                      >
+                        {item.num}
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  )
+                })
+              )}
             </nav>
 
             {/* Quick Actions Card */}
-            <div className="pt-3 border-t border-border/50 flex flex-col gap-2 font-mono text-[10px]">
+            <div className="pt-3 border-t-2 border-frame/25 flex flex-col gap-2 font-mono text-[10px]">
               <Link
                 href={returnHref}
                 title={returnLabel}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 bg-primary/10 hover:bg-primary text-primary hover:text-primary-foreground border border-primary/40 font-bold uppercase tracking-wider transition-colors rounded text-center truncate"
+                className={cn(
+                  "ink-btn-primary flex items-center justify-center gap-1.5 py-2 px-3 font-bold uppercase tracking-[0.12em] rounded-sm text-center min-w-0",
+                  FOCUS_CLASS
+                )}
               >
                 <ArrowLeft className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">{returnLabel.replace("RETURN TO ", "RESUME ")}</span>
@@ -353,27 +429,40 @@ export function GuidePageContent() {
         </aside>
 
         {/* RIGHT DOCUMENTATION CONTENT */}
-        <main className="flex-1 min-w-0 space-y-20 pb-24">
+        <main className="flex-1 min-w-0 pb-24 flex flex-col gap-12 sm:gap-16">
           <OverviewSection register={registerSection} />
+          <HingeDivider variant="section" />
           <QuickStartSection register={registerSection} />
+          <HingeDivider variant="section" />
           <GameModesSection register={registerSection} />
+          <HingeDivider variant="section" />
           <ScienceSection register={registerSection} />
+          <HingeDivider variant="section" />
           <ScoringSection register={registerSection} />
+          <HingeDivider variant="section" />
           <FlashcardsSection register={registerSection} />
+          <HingeDivider variant="section" />
           <AIImportSection register={registerSection} />
+          <HingeDivider variant="section" />
           <ShortcutsSection register={registerSection} />
+          <HingeDivider variant="section" />
           <TipsSection register={registerSection} />
+          <HingeDivider variant="section" />
           <ProjectLinksSection register={registerSection} />
         </main>
       </div>
 
       {/* ── FLOATING BACK TO TOP BUTTON ────────────────────────────────────── */}
       {showBackToTop && (
-        <button type="button"
+        <button
+          type="button"
           onClick={scrollToTop}
           title="Scroll back to top"
           aria-label="Scroll back to top"
-          className="fixed bottom-6 right-6 z-40 p-3 bg-primary text-primary-foreground font-bold shadow-[0_0_16px_rgba(254,204,23,0.4)] hover:bg-primary/90 transition-all rounded focus-ring cursor-pointer animate-fade-in"
+          className={cn(
+            "ink-btn-primary fixed bottom-6 right-6 z-40 p-3 rounded-sm cursor-pointer animate-fade-in",
+            FOCUS_CLASS
+          )}
         >
           <ChevronUp className="w-5 h-5" aria-hidden="true" />
         </button>
