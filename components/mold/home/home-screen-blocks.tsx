@@ -53,9 +53,13 @@ export function MainContentGrid({
 
         {/* Modes Selection Grid */}
         <div className="space-y-4">
-          <div className="border-b border-border pb-2 select-none">
-            <h2 className="font-mono text-[10px] font-bold tracking-[0.2em] text-primary">
-              01 // CHOOSE STUDY REGIME
+          <div className="border-b-2 border-frame pb-2.5 select-none">
+            <h2 className="font-mono text-[11px] font-bold tracking-[0.16em] text-foreground uppercase flex items-center gap-2 flex-wrap">
+              <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] tabular-nums">
+                01
+              </span>
+              <span className="text-muted-foreground" aria-hidden="true">//</span>
+              <span>CHOOSE STUDY REGIME</span>
             </h2>
           </div>
           <ModeSelector
@@ -67,12 +71,16 @@ export function MainContentGrid({
 
         {/* Configuration panel (Setup Panel) */}
         <div className="space-y-4">
-          <div className="border-b border-border pb-2 select-none">
-            <h2 className="font-mono text-[10px] font-bold tracking-[0.2em] text-primary">
-              02 // SPECIFY WORKLOAD PARAMETERS
+          <div className="border-b-2 border-frame pb-2.5 select-none">
+            <h2 className="font-mono text-[11px] font-bold tracking-[0.16em] text-foreground uppercase flex items-center gap-2 flex-wrap">
+              <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] tabular-nums">
+                02
+              </span>
+              <span className="text-muted-foreground" aria-hidden="true">//</span>
+              <span>SPECIFY WORKLOAD PARAMETERS</span>
             </h2>
           </div>
-          <div className="p-6 border border-border bg-panel rounded">
+          <div className="ink-frame tex-surface p-5 sm:p-6 rounded-sm">
             <SetupPanel
               config={config}
               onChange={handleConfigChange}
@@ -85,11 +93,12 @@ export function MainContentGrid({
         </div>
 
         {/* Action initialize CTA */}
-        <button type="button"
+        <button
+          type="button"
           onClick={handleInitialize}
           title="Launch active quiz session (Press Enter)"
           aria-label="Launch active quiz session"
-          className="w-full h-16 bg-primary text-primary-foreground font-headline font-black text-xl tracking-[0.25em] border-none flex items-center justify-center gap-4 shadow-[0_0_20px_hsla(var(--primary),0.1)] hover:shadow-[0_0_30px_hsla(var(--primary),0.25)] hover:-translate-y-0.5 transition-all active:translate-y-0.5 cursor-pointer uppercase select-none rounded focus-ring"
+          className="ink-btn-primary w-full min-h-[64px] px-5 py-3 font-mono font-bold text-base sm:text-lg tracking-[0.16em] sm:tracking-[0.2em] flex items-center justify-center gap-3 cursor-pointer uppercase select-none rounded-sm focus-ring"
         >
           <span>INITIALIZE SESSION</span>
           <Play className="w-5 h-5 fill-current shrink-0" aria-hidden="true" />

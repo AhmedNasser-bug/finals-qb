@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T06:03:40Z",
-  "totalRefactorsCompleted": 17,
+  "lastAudit": "2026-12-27T06:14:00Z",
+  "totalRefactorsCompleted": 22,
   "history": [
     {
       "date": "2026-09-18",
@@ -119,6 +119,41 @@
       "component": "components/mold/home/home-screen-components.tsx",
       "violationsRemoved": 1,
       "tokensApplied": ["tex-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "text-foreground", "hover:bg-secondary", "shadow-ink-sm", "rounded-sm", "focus-ring", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/home-screen.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-stamp", "bg-surface-deep", "text-foreground", "border-frame", "shadow-ink-sm"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/home-screen-blocks.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame", "tex-surface", "ink-btn-primary", "ink-stamp", "border-frame", "bg-foreground", "text-background", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-ring", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/hero-header.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["tex-surface-deep", "border-frame", "bg-card", "ink-stamp", "ink-btn", "ink-btn-primary", "ink-frame-sm", "ink-boil", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "bg-status-success", "text-foreground", "text-muted-foreground", "font-serif", "font-sans", "font-mono", "rounded-sm", "focus-ring"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/header-well.tsx",
+      "violationsRemoved": 3,
+      "tokensApplied": ["ink-frame", "ink-frame-sm", "tex-surface-deep", "ink-stamp", "bg-card", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "text-status-success", "text-status-warning", "text-status-danger", "text-foreground", "text-muted-foreground", "font-serif", "font-sans", "font-mono", "rounded-sm"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/action-hub.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-btn-primary", "ink-stamp", "bg-card", "bg-surface-deep", "bg-foreground", "text-background", "text-foreground", "text-primary-foreground", "text-muted-foreground", "border-frame", "shadow-ink-sm", "font-serif", "font-sans", "font-mono", "rounded-sm", "focus-ring"],
       "testsPassing": true
     }
   ]

@@ -48,46 +48,55 @@ export function ActionHub({
 
   return (
     <div className={cn("w-full flex flex-col gap-2.5", className)}>
-      <button type="button"
+      <button
+        type="button"
         onClick={onInitialize}
         disabled={disabled}
         aria-disabled={disabled}
         title={disabled ? "Action not available" : `Launch ${selectedMode} session (Press Enter)`}
         aria-label={disabled ? "Action not available" : `Launch ${selectedMode} session`}
         className={cn(
-          "relative w-full flex flex-col sm:flex-row items-center justify-between p-5 rounded border transition-all duration-200 focus-ring group min-h-[72px] text-left active:scale-[0.99] active:translate-y-0.5",
+          "relative w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-sm focus-ring min-h-[72px] text-left",
           disabled
-            ? "border-border bg-panel/40 opacity-40 cursor-not-allowed"
-            : "border-primary/80 bg-primary/10 text-foreground hover:bg-primary hover:text-background"
+            ? "border-2 border-frame/40 bg-card text-muted-foreground opacity-65 cursor-not-allowed"
+            : "ink-btn-primary cursor-pointer"
         )}
       >
-        <div className="flex items-start gap-4">
+        <div className="flex items-start gap-3.5 sm:gap-4 min-w-0 flex-1">
           {/* Play/Launch Icon */}
-          <div className={cn(
-            "w-10 h-10 rounded border flex items-center justify-center shrink-0 transition-colors",
-            disabled ? "border-border text-muted-foreground" : "border-primary/30 bg-primary/15 text-primary group-hover:border-background/30 group-hover:bg-background/15 group-hover:text-background"
-          )}>
-            <PlayIcon className="w-4 h-4 fill-current" aria-hidden="true" />
+          <div
+            className={cn(
+              "w-10 h-10 rounded-sm border-2 flex items-center justify-center shrink-0",
+              disabled
+                ? "border-frame/40 bg-surface-deep text-muted-foreground"
+                : "border-frame bg-card text-foreground shadow-ink-sm"
+            )}
+          >
+            <PlayIcon className="w-4 h-4 fill-current" />
           </div>
 
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-display text-base font-black tracking-tight uppercase leading-tight">
+              <span className="font-serif text-base sm:text-lg font-black tracking-tight uppercase leading-tight break-words">
                 {modeLabels[selectedMode]}
               </span>
-              <span className={cn(
-                "font-mono text-[9px] font-bold px-1.5 py-0.5 rounded border tracking-wider uppercase",
-                disabled
-                  ? "border-border text-muted-foreground/50"
-                  : "border-primary/30 bg-primary/10 text-primary group-hover:border-background/40 group-hover:bg-background/20 group-hover:text-background"
-              )}>
+              <span
+                className={cn(
+                  "ink-stamp text-[10px] px-2 py-0.5 tracking-[0.14em] whitespace-nowrap",
+                  disabled
+                    ? "border-frame/40 bg-surface-deep text-muted-foreground"
+                    : "bg-foreground text-background"
+                )}
+              >
                 {modeTags[selectedMode]}
               </span>
             </div>
-            <span className={cn(
-              "text-xs font-sans leading-snug",
-              disabled ? "text-muted-foreground/60" : "text-muted-foreground group-hover:text-background/85"
-            )}>
+            <span
+              className={cn(
+                "text-xs sm:text-sm font-sans leading-snug font-medium",
+                disabled ? "text-muted-foreground" : "text-primary-foreground"
+              )}
+            >
               {modeDescriptions[selectedMode]}
             </span>
           </div>
@@ -95,20 +104,24 @@ export function ActionHub({
 
         {/* Action cue + keyboard shortcut badge */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
-          <kbd className={cn(
-            "font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border tracking-widest transition-colors",
-            disabled
-              ? "border-border text-muted-foreground/40 bg-panel/30"
-              : "border-border/80 bg-panel text-muted-foreground group-hover:border-background/40 group-hover:bg-background/20 group-hover:text-background"
-          )}>
+          <kbd
+            className={cn(
+              "font-mono text-[10px] font-bold px-2 py-1 rounded-sm border-2 tracking-[0.12em] whitespace-nowrap",
+              disabled
+                ? "border-frame/40 bg-surface-deep text-muted-foreground"
+                : "border-frame bg-card text-foreground"
+            )}
+          >
             ↵ ENTER
           </kbd>
-          <span className={cn(
-            "inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-widest uppercase border px-3 py-1 rounded transition-all",
-            disabled
-              ? "border-border text-muted-foreground/40"
-              : "border-primary/20 text-primary group-hover:border-background/30 group-hover:text-background"
-          )}>
+          <span
+            className={cn(
+              "ink-stamp inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 tracking-[0.14em] whitespace-nowrap",
+              disabled
+                ? "border-frame/40 bg-surface-deep text-muted-foreground"
+                : "bg-foreground text-background"
+            )}
+          >
             START QUIZ →
           </span>
         </div>
@@ -119,7 +132,7 @@ export function ActionHub({
 
 function PlayIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <polygon points="5 3 19 12 5 21 5 3" />
     </svg>
   )

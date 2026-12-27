@@ -283,11 +283,11 @@ export function HomeScreen({
 
             {/* Performance runs table list below the main grid split */}
             <div className="flex items-center gap-4 py-8 select-none">
-              <div className="flex-1 h-px bg-border" />
-              <span className="text-[10px] font-mono text-muted-foreground tracking-widest uppercase font-bold">
+              <div className="flex-1 h-[2px] bg-frame/40" aria-hidden="true" />
+              <span className="ink-stamp bg-surface-deep text-foreground border-frame px-3 py-1 text-[10px] tracking-[0.16em] shadow-ink-sm whitespace-nowrap">
                 QUIZ HISTORY
               </span>
-              <div className="flex-1 h-px bg-border" />
+              <div className="flex-1 h-[2px] bg-frame/40" aria-hidden="true" />
             </div>
 
             <PerformanceTable runs={runs} stats={stats} />
