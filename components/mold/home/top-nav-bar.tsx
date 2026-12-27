@@ -192,14 +192,14 @@ export function TopNavBar({
           aria-label={hasAiEntitlement ? "Finalists AI Active" : "Upgrade to Finalists AI"}
           type="button"
           className={cn(
-            "ink-btn flex items-center gap-1 px-2 py-1.5 font-mono text-[9px] font-bold tracking-[0.12em] uppercase rounded-sm focus-ring cursor-pointer min-h-[32px] select-none shrink-0",
+            "ink-btn flex items-center justify-center p-1.5 lg:px-2 lg:gap-1 font-mono text-[9px] font-bold tracking-[0.12em] uppercase rounded-sm focus-ring cursor-pointer min-h-[32px] min-w-[32px] select-none shrink-0",
             hasAiEntitlement
               ? "bg-status-success text-status-success-foreground"
               : "bg-card text-foreground hover:bg-primary hover:text-primary-foreground"
           )}
         >
-          <Sparkles className="w-3 h-3 text-current shrink-0" aria-hidden="true" />
-          <span>AI PASS</span>
+          <Sparkles className="w-4 h-4 lg:w-3 lg:h-3 text-current shrink-0" aria-hidden="true" />
+          <span className="hidden lg:inline">AI PASS</span>
         </button>
 
         {/* Active Subject Badge (extra-large desktop only) */}
@@ -288,29 +288,30 @@ export function TopNavBar({
           </button>
         )}
 
-        {/* Workspace Layout Grid Trigger (laptop/desktop; also in SideNavBar at md) */}
+        {/* Workspace Layout Grid Trigger (tablet/desktop — required across all layouts) */}
         {onShowLayoutModal && (
           <button
             type="button"
             onClick={onShowLayoutModal}
             title="Switch workspace page layout"
             aria-label="Open page layout switcher"
-            className="ink-btn bg-card text-foreground hover:bg-secondary p-1.5 focus-ring cursor-pointer min-h-[32px] min-w-[32px] hidden lg:flex items-center justify-center shrink-0 rounded-sm"
+            className="ink-btn bg-card text-foreground hover:bg-secondary p-1.5 focus-ring cursor-pointer min-h-[32px] min-w-[32px] hidden md:flex items-center justify-center shrink-0 rounded-sm"
           >
             <LayoutGrid className="w-4 h-4 text-foreground" aria-hidden="true" />
           </button>
         )}
 
-        {/* Import Subject JSON Trigger (laptop/desktop; also in SideNavBar at md) */}
+        {/* Import Subject JSON Trigger (tablet/desktop — icon-only at md, text at lg+) */}
         {onImportNew && (
           <button
             type="button"
             onClick={onImportNew}
             title="Import New Subject JSON"
             aria-label="Import new subject from JSON file"
-            className="ink-btn bg-card text-foreground hover:bg-secondary px-1.5 lg:px-2 py-1.5 focus-ring cursor-pointer min-h-[32px] hidden lg:flex items-center justify-center shrink-0 rounded-sm"
+            className="ink-btn bg-card text-foreground hover:bg-secondary p-1.5 lg:px-2 lg:py-1.5 focus-ring cursor-pointer min-h-[32px] min-w-[32px] hidden md:flex items-center justify-center shrink-0 rounded-sm"
           >
-            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.12em]">IMPORT</span>
+            <FolderDown className="w-4 h-4 lg:hidden text-foreground shrink-0" aria-hidden="true" />
+            <span className="hidden lg:inline font-mono text-[9px] font-bold uppercase tracking-[0.12em]">IMPORT</span>
           </button>
         )}
 
@@ -331,9 +332,9 @@ export function TopNavBar({
           rel="noopener noreferrer"
           title="Submit Feedback & Feature Requests (opens Google Form)"
           aria-label="Submit Feedback Form (opens in new tab)"
-          className="ink-btn-primary flex items-center lg:gap-1.5 px-2 lg:px-2.5 py-1.5 font-mono text-[9px] font-bold tracking-[0.14em] uppercase rounded-sm focus-ring cursor-pointer min-h-[32px] min-w-[32px] justify-center select-none shrink-0"
+          className="ink-btn-primary flex items-center lg:gap-1.5 p-1.5 lg:px-2.5 lg:py-1.5 font-mono text-[9px] font-bold tracking-[0.14em] uppercase rounded-sm focus-ring cursor-pointer min-h-[32px] min-w-[32px] justify-center select-none shrink-0"
         >
-          <MessageSquarePlus className="w-3.5 h-3.5 text-current shrink-0" aria-hidden="true" />
+          <MessageSquarePlus className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-current shrink-0" aria-hidden="true" />
           <span className="hidden lg:inline">FEEDBACK</span>
         </a>
 
