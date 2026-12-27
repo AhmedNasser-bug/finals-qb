@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T12:23:03Z",
-  "totalRefactorsCompleted": 66,
+  "lastAudit": "2026-12-27T12:28:45Z",
+  "totalRefactorsCompleted": 68,
   "history": [
     {
       "date": "2026-09-18",
@@ -504,6 +504,20 @@
       "component": "components/mold/home/add-questions-wizard-output.tsx",
       "violationsRemoved": 0,
       "tokensApplied": ["ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-input", "ink-stamp", "bg-card", "bg-surface-deep", "bg-background", "bg-primary", "bg-status-success", "hover:bg-status-success/90", "text-status-success", "text-status-success-foreground", "border-status-success", "bg-status-danger", "text-status-danger", "border-status-danger", "border-l-4", "text-status-warning", "border-status-warning", "bg-status-info", "text-status-info", "text-status-info-foreground", "border-status-info", "border-frame", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/subject/print-layout.tsx",
+      "violationsRemoved": 24,
+      "tokensApplied": ["bg-card", "bg-surface-deep", "text-foreground", "text-muted-foreground", "border-frame", "border-border", "border-status-success", "text-status-success", "border-status-warning", "text-status-warning", "border-status-info", "text-status-info", "rounded-sm", "font-serif", "font-sans", "font-mono", "tabular-nums", "focus-visible:outline-foreground", "print:bg-transparent", "print:border-current", "print:shadow-none"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "lib/subject/subject-sharing.ts",
+      "violationsRemoved": 3,
+      "tokensApplied": ["--font-serif", "--font-sans", "--font-mono", "--background", "--foreground", "--card", "--surface-deep", "--panel", "--primary", "--primary-foreground", "--border", "--frame-border", "--shadow-ink", "--muted", "--hatch-a", "--hatch-b", "--status-success", "--status-success-fg", "--status-danger", "--status-danger-fg", "--status-warning", "--status-info", "--radius", "diagram-loading", "diagram-error"],
       "testsPassing": true
     }
   ]
