@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useId, useState } from "react"
+import React, { useEffect, useId, useRef, useState } from "react"
 
 export function StatChip({ label, value }: { label: string; value: number }) {
   return (
@@ -21,19 +21,75 @@ export function CloseIcon() {
 
 export function InfoToolbox({ content }: { content: string }) {
   const [isOpen, setIsOpen] = useState(false)
+  const isOpenRef = useRef(false)
+  const openedByFocusRef = useRef(false)
   const tooltipId = useId()
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        openedByFocusRef.current = false
+        isOpenRef.current = false
+        setIsOpen(false)
+      }
+    }
+    window.addEventListener("keydown", handleEscape)
+    return () => window.removeEventListener("keydown", handleEscape)
+  }, [isOpen])
+
+  const handleMouseEnter = () => {
+    openedByFocusRef.current = false
+    isOpenRef.current = true
+    setIsOpen(true)
+  }
+
+  const handleMouseLeave = () => {
+    openedByFocusRef.current = false
+    isOpenRef.current = false
+    setIsOpen(false)
+  }
+
+  const handleFocus = () => {
+    if (!isOpenRef.current) {
+      openedByFocusRef.current = true
+      isOpenRef.current = true
+      setIsOpen(true)
+    }
+  }
+
+  const handleBlur = () => {
+    openedByFocusRef.current = false
+    isOpenRef.current = false
+    setIsOpen(false)
+  }
+
+  const handleClick = () => {
+    if (openedByFocusRef.current) {
+      openedByFocusRef.current = false
+      isOpenRef.current = true
+      setIsOpen(true)
+      return
+    }
+    const next = !isOpenRef.current
+    isOpenRef.current = next
+    setIsOpen(next)
+  }
 
   return (
     <span
+      data-info-toolbox-open={isOpen ? "true" : undefined}
       className="relative inline-block ml-2 select-none align-middle"
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        onFocus={() => setIsOpen(true)}
-        onBlur={() => setIsOpen(false)}
+        onClick={handleClick}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
         aria-label="Help information details"
         aria-expanded={isOpen}
         aria-describedby={isOpen ? tooltipId : undefined}

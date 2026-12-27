@@ -412,6 +412,7 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (modalRef.current?.querySelector('[data-info-toolbox-open="true"]')) return
         e.preventDefault()
         e.stopImmediatePropagation()
         onCancel()
