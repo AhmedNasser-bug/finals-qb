@@ -105,6 +105,7 @@
 
     --mode-challenge: var(--status-danger);
     --mode-learning: var(--status-success);
+    --scrim: var(--foreground);
 
     /* Standard scrollbar styling (NEVER animate scrollbar-color) */
     scrollbar-color: var(--scrollbar-thumb) hsl(var(--scrollbar-track));
@@ -120,6 +121,7 @@
     --surface-bright: 40 8% 20%;
     --surface-variant: 40 8% 16%;
     --outline-variant: 42 18% 32%;
+    --scrim: var(--background);
 
     /* Dark thumb uses theme primary accent (>= 4.61:1 on all 8 dark themes) */
     --scrollbar-thumb: hsl(var(--primary));
@@ -177,7 +179,7 @@
   }
 
   .focus-ring:focus-visible {
-    outline: 2px solid hsl(var(--primary)) !important;
+    outline: 2px solid hsl(var(--foreground)) !important;
     outline-offset: 2px !important;
   }
 }
@@ -316,6 +318,15 @@
     box-shadow: 4px 4px 0 hsl(var(--primary));
   }
 
+  .ink-input:focus-visible {
+    outline: 2px solid hsl(var(--foreground));
+    outline-offset: 2px;
+  }
+
+  .ink-modal-backdrop {
+    background-color: hsl(var(--scrim) / 0.78);
+  }
+
   .hinge-divider {
     width: 100%;
     height: 24px;
@@ -378,12 +389,18 @@ html[data-shadows="off"] .ink-btn,
 html[data-shadows="off"] .ink-btn-primary,
 html[data-shadows="off"] .ink-btn-gold,
 html[data-shadows="off"] .ink-btn-inverted,
-html[data-shadows="off"] .ink-btn-dark {
+html[data-shadows="off"] .ink-btn-dark,
+html[data-shadows="off"] .ink-input:focus,
+html[data-shadows="off"] .shadow-ink,
+html[data-shadows="off"] .shadow-ink-sm,
+html[data-shadows="off"] .shadow-ink-accent,
+html[data-shadows="off"] .shadow-ink-hover,
+html[data-shadows="off"] .shadow-ink-press {
   box-shadow: none !important;
 }
 
 html[data-shadows="off"] .ink-input:focus-visible {
-  outline: 2px solid hsl(var(--primary));
+  outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
 }
 
@@ -669,7 +686,7 @@ html[data-boil-tier="static"] .ink-boil-twitch {
     overflow: visible;
   }
 
-  .mermaid-container svg {
+  .mermaid-container > svg {
     max-width: 100%;
     width: 100%;
     height: 100%;

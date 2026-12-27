@@ -49,7 +49,7 @@
 }
 
 .fl-modal-backdrop {
-  background-color: hsl(var(--fold-shadow) / 0.78);
+  background-color: hsl(var(--scrim) / 0.78);
 }
 
 /* ============================================================

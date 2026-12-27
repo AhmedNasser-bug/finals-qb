@@ -303,7 +303,11 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
           </a>
 
           <div className="pointer-events-auto flex items-center gap-2">
-            <div className="hidden md:flex items-center gap-2 bg-foreground text-background border-2 border-frame px-3 py-1.5 rounded-sm font-mono text-[10px] tracking-[0.16em] uppercase">
+            <div
+              className={`hidden md:flex items-center gap-2 bg-foreground text-background border-2 px-3 py-1.5 rounded-sm font-mono text-[10px] tracking-[0.16em] uppercase ${
+                activeScene.inverted ? "border-background/80" : "border-frame"
+              }`}
+            >
               <span id="tempo-dot" className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
               <span id="tempo-readout">{activeScene.label}</span>
             </div>
@@ -336,7 +340,11 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
                 }
                 setModalOpen(true)
               }}
-              className="ink-btn bg-foreground text-background font-mono text-[10px] sm:text-xs font-bold tracking-[0.14em] uppercase px-3.5 py-1.5 rounded-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className={`font-mono text-[10px] sm:text-xs font-bold tracking-[0.14em] uppercase px-3.5 py-1.5 rounded-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                activeScene.inverted
+                  ? "ink-btn-inverted focus-visible:outline-background"
+                  : "ink-btn bg-foreground text-background focus-visible:outline-foreground"
+              }`}
             >
               Launch
             </button>

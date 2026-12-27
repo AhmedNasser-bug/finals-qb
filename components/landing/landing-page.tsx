@@ -421,7 +421,7 @@ export function LandingPage() {
 
                   <div className="ink-frame bg-background p-4 space-y-2 sm:col-span-2 min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-bold tracking-widest uppercase">
-                      <span>10 THEMES · 4 LAYOUTS · A4 PRINT PACKET</span>
+                      <span>12 THEMES · 4 LAYOUTS · A4 PRINT PACKET</span>
                       <span className="text-foreground">INK-FRIENDLY</span>
                     </div>
                     <p className="text-xs sm:text-sm text-muted-foreground m-0">

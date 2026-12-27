@@ -405,7 +405,7 @@ CRITICAL RULES:
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel()
       }}
-      className="fixed inset-0 z-50 bg-foreground/75 backdrop-blur-sm flex flex-col overflow-y-auto p-3 sm:p-4 animate-fade-in outline-none"
+      className="fixed inset-0 z-50 ink-modal-backdrop backdrop-blur-sm flex flex-col overflow-y-auto p-3 sm:p-4 animate-fade-in outline-none"
     >
       <div className="my-auto mx-auto w-full max-w-5xl h-[90vh] max-h-[90vh] min-h-0 flex flex-col gap-0 ink-frame tex-surface rounded-sm animate-slide-up">
 

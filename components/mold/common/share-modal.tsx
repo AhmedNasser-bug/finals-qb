@@ -172,7 +172,7 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-modal-title"
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 bg-foreground/75 backdrop-blur-sm animate-fade-in outline-none"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="my-auto mx-auto w-full max-w-lg ink-frame tex-surface rounded-sm flex flex-col animate-slide-up">

@@ -443,7 +443,7 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
       role="dialog"
       aria-modal="true"
       aria-labelledby="importer-modal-title"
-      className="fixed inset-0 z-50 bg-foreground/75 backdrop-blur-sm flex flex-col overflow-y-auto p-3 sm:p-4 animate-fade-in outline-none"
+      className="fixed inset-0 z-50 ink-modal-backdrop backdrop-blur-sm flex flex-col overflow-y-auto p-3 sm:p-4 animate-fade-in outline-none"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel()
       }}

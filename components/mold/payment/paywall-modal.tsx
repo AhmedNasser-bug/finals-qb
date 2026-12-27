@@ -187,7 +187,7 @@ export function PaywallModal({ isOpen: controlledIsOpen, onClose: controlledOnCl
       role="dialog"
       aria-modal="true"
       aria-labelledby="paywall-title"
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 sm:p-6 bg-foreground/75 backdrop-blur-sm animate-fade-in outline-none"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 sm:p-6 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}

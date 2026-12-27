@@ -39,7 +39,7 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-foreground/75 z-40 animate-fade-in cursor-pointer"
+          className="fixed inset-0 ink-modal-backdrop z-40 animate-fade-in cursor-pointer"
           aria-hidden="true"
         />
       )}

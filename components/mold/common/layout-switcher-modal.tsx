@@ -57,7 +57,7 @@ export function LayoutSwitcherModal({ onClose }: LayoutSwitcherModalProps) {
     <div
       ref={modalRef}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/75 backdrop-blur-sm animate-fade-in outline-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="layout-modal-title"

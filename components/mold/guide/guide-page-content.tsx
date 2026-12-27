@@ -238,11 +238,12 @@ export function GuidePageContent() {
                 />
                 <input
                   type="text"
-                  placeholder="Filter guide topics (e.g. modes, latex, sm-2)..."
+                  placeholder="Filter guide topics..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className={cn(
-                    "ink-input w-full font-mono text-xs pl-9 pr-16 py-2.5 placeholder:text-muted-foreground",
+                    "ink-input w-full font-mono text-xs pl-9 py-2.5 placeholder:text-muted-foreground",
+                    searchQuery ? "pr-16" : "pr-3",
                     FOCUS_CLASS
                   )}
                   aria-label="Filter documentation topics"

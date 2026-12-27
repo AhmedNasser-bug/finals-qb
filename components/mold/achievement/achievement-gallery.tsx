@@ -96,7 +96,7 @@ export function AchievementGallery({ onClose }: { onClose: () => void }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className="fixed inset-0 z-40 flex flex-col overflow-y-auto p-4 bg-foreground/75 backdrop-blur-sm animate-fade-in outline-none"
+      className="fixed inset-0 z-40 flex flex-col overflow-y-auto p-4 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none"
     >
       <div className="my-auto mx-auto w-full max-w-lg ink-frame tex-surface rounded-sm flex flex-col max-h-[90vh]">
         {/* Header */}

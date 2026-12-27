@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/utils"
 import {
   computeLiveLighthouseReport,
+  getInitialLighthouseReport,
   type AuditItem,
   type LighthouseAuditReport,
   type MetricDetail,
@@ -224,7 +225,7 @@ function getEventTypeMeta(type: CognitiveTelemetryEvent["type"]) {
 
 export function AnalyticsDashboard() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("clarity")
-  const [report, setReport] = useState<LighthouseAuditReport>(() => computeLiveLighthouseReport())
+  const [report, setReport] = useState<LighthouseAuditReport>(() => getInitialLighthouseReport())
   const [selectedSubject, setSelectedSubject] = useState<string>("all")
   const [isAuditing, setIsAuditing] = useState(false)
   const [recentEvents, setRecentEvents] = useState<CognitiveTelemetryEvent[]>([])

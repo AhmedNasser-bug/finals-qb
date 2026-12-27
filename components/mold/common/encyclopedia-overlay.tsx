@@ -100,7 +100,7 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
       <div
         ref={overlayRef}
         tabIndex={-1}
-        className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-foreground/75 backdrop-blur-sm p-4 outline-none"
+        className="fixed inset-0 z-50 flex flex-col overflow-y-auto ink-modal-backdrop backdrop-blur-sm p-4 outline-none"
         onClick={onClose}
         aria-modal="true"
         role="dialog"
@@ -137,7 +137,7 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
     <div
       ref={overlayRef}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-foreground/75 backdrop-blur-sm p-4 animate-fade-in outline-none"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto ink-modal-backdrop backdrop-blur-sm p-4 animate-fade-in outline-none"
       onClick={onClose}
       aria-modal="true"
       role="dialog"

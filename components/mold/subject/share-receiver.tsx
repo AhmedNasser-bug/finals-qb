@@ -103,7 +103,7 @@ export function ShareReceiver({ payload, onAccept, onDecline }: ShareReceiverPro
       role="dialog"
       aria-modal="true"
       aria-labelledby="receiver-title"
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 bg-foreground/75 backdrop-blur-sm animate-fade-in outline-none"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none"
     >
       <div className="my-auto mx-auto w-full max-w-md ink-frame tex-surface rounded-sm flex flex-col animate-slide-up">
 

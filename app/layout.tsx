@@ -28,7 +28,7 @@ const clerkAppearance: React.ComponentProps<typeof ClerkProvider>["appearance"] 
     colorBorder: "hsl(var(--frame-border))",
     colorShadow: "hsl(var(--shadow-ink))",
     colorRing: "hsl(var(--foreground))",
-    colorModalBackdrop: "hsl(var(--foreground) / 0.75)",
+    colorModalBackdrop: "hsl(var(--scrim) / 0.78)",
     fontFamily: "var(--font-sans)",
     fontFamilyButtons: "var(--font-mono)",
     fontFamilyMono: "var(--font-mono)",
@@ -55,7 +55,7 @@ const clerkAppearance: React.ComponentProps<typeof ClerkProvider>["appearance"] 
       borderRadius: "2px",
     },
     modalBackdrop: {
-      backgroundColor: "hsl(var(--foreground) / 0.75)",
+      backgroundColor: "hsl(var(--scrim) / 0.78)",
     },
     headerTitle: {
       fontFamily: "var(--font-serif)",

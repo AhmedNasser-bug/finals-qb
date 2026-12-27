@@ -783,7 +783,7 @@ export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
     <div
       ref={modalRef}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/75 backdrop-blur-sm animate-fade-in outline-none overscroll-contain"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-labelledby="theme-modal-title"

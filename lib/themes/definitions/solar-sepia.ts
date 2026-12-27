@@ -5,7 +5,7 @@ export const solarSepiaTheme: ColorThemeSpec = {
   name: 'Solar Sepia',
   label: 'SOLAR / SEPIA',
   mode: 'dark',
-  description: 'Warm archival parchment aesthetic optimized for daylight study ergonomics.',
+  description: 'Deep espresso obsidian cardstock with warm sepia ink and amber highlights for late-night study.',
   preview: {
     accent: '#d97706',
     bg: '#14110d',
@@ -25,7 +25,7 @@ export const solarSepiaTheme: ColorThemeSpec = {
     secondary: '35 20% 14%',
     secondaryForeground: '35 25% 90%',
     muted: '35 18% 10%',
-    mutedForeground: '35 15% 50%',
+    mutedForeground: '35 15% 54%',
     accent: '38 92% 54%',
     accentForeground: '35 40% 5%',
     destructive: '0 72% 51%',
