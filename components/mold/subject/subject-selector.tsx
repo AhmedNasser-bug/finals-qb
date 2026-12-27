@@ -160,7 +160,7 @@ export function SubjectSelector({
 
   return (
     <>
-      <div className="min-h-screen bg-background flex flex-col animate-fade-in pt-16">
+      <div className="min-h-screen tex-surface text-foreground flex flex-col animate-fade-in pt-16">
 
         {/* ── Unified Navbar ── */}
         <TopNavBar
@@ -168,10 +168,10 @@ export function SubjectSelector({
           onImportNew={() => setShowImporter(true)}
         />
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Left Column: Subject Selection Content (8 cols) */}
-          <div className="lg:col-span-8 flex flex-col gap-8">
+          <div className="lg:col-span-8 flex flex-col gap-8 min-w-0">
             {/* Search filter input with hotkey pill */}
             <div className="relative w-full">
               <input
@@ -180,7 +180,10 @@ export function SubjectSelector({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === "Escape" && searchQuery) {
+                    e.preventDefault()
+                    setSearchQuery("")
+                  } else if (e.key === "Enter") {
                     if (filteredSubjects.length === 1) {
                       e.preventDefault()
                       onSelect(filteredSubjects[0])
@@ -192,19 +195,24 @@ export function SubjectSelector({
                 }}
                 placeholder="Search your subjects & example modules (Press Enter to open)..."
                 aria-label="Search subjects and examples (press slash to focus)"
-                className="w-full bg-panel border border-border px-4 py-2.5 text-xs font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded pr-14 transition-colors"
+                className="w-full ink-input px-4 py-3 text-xs sm:text-sm font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground pr-24 rounded-sm transition-shadow"
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
                 {searchQuery ? (
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => setSearchQuery("")}
-                    className="pointer-events-auto text-[10px] font-mono text-muted-foreground hover:text-foreground mr-1"
+                    aria-label="Clear search"
+                    className="pointer-events-auto ink-stamp bg-card text-foreground hover:bg-secondary px-1.5 py-0.5 text-[10px] leading-none rounded-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                     title="Clear search"
                   >
                     ESC
                   </button>
                 ) : null}
-                <span className="text-[10px] font-mono font-bold text-muted-foreground bg-secondary/80 border border-border/80 px-1.5 py-0.5 rounded select-none">
+                <span
+                  aria-hidden="true"
+                  className="ink-stamp bg-surface-deep text-foreground px-1.5 py-0.5 text-[10px] leading-none rounded-sm select-none"
+                >
                   [/]
                 </span>
               </div>
@@ -240,13 +248,14 @@ export function SubjectSelector({
             {/* Import button — shown even without user subjects */}
             {!hasUserSubjects && (
               <div className="flex justify-center pt-2">
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setShowImporter(true)}
                   title="Import a subject via JSON"
-                  className="flex items-center gap-3 px-6 py-3 border border-dashed border-border text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-xs font-mono tracking-wider"
+                  className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                 >
                   <PlusIcon aria-hidden="true" />
-                  Import Your Own Subject
+                  <span>Import Your Own Subject</span>
                 </button>
               </div>
             )}

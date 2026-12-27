@@ -9,9 +9,16 @@ import type { ExampleManifestEntry } from "@/app/actions"
 
 export function WelcomeBanner() {
   return (
-    <div className="border border-primary/20 bg-primary/5 px-5 py-4 flex flex-col gap-1">
-      <p className="text-sm font-semibold text-primary tracking-tight">Welcome to Finalist</p>
-      <p className="text-xs text-muted-foreground leading-relaxed">
+    <div className="ink-frame-sm tex-surface-deep border-l-4 border-l-primary px-5 py-4 flex flex-col gap-2 rounded-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm">
+          {"// WELCOME"}
+        </span>
+      </div>
+      <p className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight tracking-tight">
+        Welcome to Finalist
+      </p>
+      <p className="font-sans text-xs sm:text-sm text-muted-foreground leading-relaxed">
         Load one of the example modules below to get started immediately, or import your own subject file.
       </p>
     </div>
@@ -40,7 +47,7 @@ export function YourSubjectsSection({
   onShowImporter,
 }: YourSubjectsSectionProps) {
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-5 min-w-0">
       <SectionLabel label="YOUR_SUBJECTS" count={subjects.length} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {subjects.map((full) => {
@@ -64,16 +71,17 @@ export function YourSubjectsSection({
         })}
 
         {/* Import card — dynamically spans 2 columns if user subjects count is even to balance grid layout */}
-        <button type="button"
+        <button
+          type="button"
           onClick={onShowImporter}
           title="Import a subject via JSON"
           className={cn(
-            "flex flex-col items-center justify-center gap-3 p-6 border border-dashed border-border text-muted-foreground bg-panel transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background min-h-[140px]",
+            "ink-btn flex flex-col items-center justify-center gap-3 p-6 border-dashed bg-surface-deep text-foreground hover:bg-primary hover:text-primary-foreground rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground min-h-[140px]",
             subjects.length % 2 === 0 && "sm:col-span-2"
           )}
         >
           <PlusIcon aria-hidden="true" />
-          <span className="text-xs font-mono tracking-wider">Import Subject</span>
+          <span>Import Subject</span>
         </button>
       </div>
     </section>
@@ -98,19 +106,29 @@ export function ExampleModulesSection({
   onExampleShare,
 }: ExampleModulesSectionProps) {
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-5 min-w-0">
       <SectionLabel label="EXAMPLE_MODULES" count={examples.length} badge="SERVER" />
 
       {exampleError && (
-        <p className="text-xs font-mono text-destructive border border-destructive/30 bg-destructive/5 px-4 py-2">
-          {exampleError}
+        <p
+          role="status"
+          aria-live="polite"
+          className="ink-frame-sm bg-card border-l-4 border-l-status-danger text-status-danger px-4 py-3 text-xs font-mono font-bold flex items-start gap-2 rounded-sm break-words"
+        >
+          <span aria-hidden="true">!</span>
+          <span className="min-w-0 flex-1">{exampleError}</span>
         </p>
       )}
 
       {examplesLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div role="status" aria-live="polite" className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <span className="sr-only">Loading example modules...</span>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="bg-panel border border-border h-40 animate-pulse" />
+            <div
+              key={i}
+              aria-hidden="true"
+              className="ink-frame-sm bg-surface-deep h-44 rounded-sm animate-pulse"
+            />
           ))}
         </div>
       ) : (
@@ -119,7 +137,7 @@ export function ExampleModulesSection({
             const isLoading = loadingExampleId === entry.id
             const isLastAndOdd = idx === examples.length - 1 && examples.length % 2 !== 0
             return (
-              <div key={entry.id} className={cn(isLastAndOdd && "sm:col-span-2")}>
+              <div key={entry.id} className={cn("min-w-0 flex flex-col", isLastAndOdd && "sm:col-span-2")}>
                 <ExampleModuleCard
                   entry={entry}
                   isLoading={isLoading}

@@ -46,14 +46,19 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
       if (e.key !== "Tab" || !el) return
 
       const focusable = el.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
       if (focusable.length === 0) return
 
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
 
-      if (e.shiftKey && (document.activeElement === first || !el.contains(document.activeElement))) {
+      if (
+        e.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === el ||
+          !el.contains(document.activeElement))
+      ) {
         e.preventDefault()
         last.focus()
       } else if (!e.shiftKey && (document.activeElement === last || !el.contains(document.activeElement))) {
@@ -86,13 +91,17 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
     return () => { cancelled = true }
   }, [subject])
 
-  // ── Escape to close ──────────────────────────────────────────────────────
+  // ── Capture-phase Escape to close without racing parent listeners ────────
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose()
+      if (e.key === "Escape") {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        onClose()
+      }
     }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
+    window.addEventListener("keydown", onKey, { capture: true })
+    return () => window.removeEventListener("keydown", onKey, { capture: true })
   }, [onClose])
 
   const handleCopy = useCallback(async () => {
@@ -134,48 +143,71 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in outline-none"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 bg-foreground/75 backdrop-blur-sm animate-fade-in outline-none"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-lg bg-panel border border-border rounded flex flex-col shadow-xl animate-slide-up">
+      <div className="my-auto mx-auto w-full max-w-lg ink-frame tex-surface rounded-sm flex flex-col animate-slide-up">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <div>
-            <h2 id="share-modal-title" className="text-sm font-semibold text-foreground">
+        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b-2 border-frame bg-surface-deep shrink-0">
+          <div className="min-w-0 flex-1">
+            <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm mb-2">
+              {"// SHARE"}
+            </span>
+            <h2 id="share-modal-title" className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight">
               Share Subject
             </h2>
-            <p className="text-xs text-muted-foreground font-mono mt-0.5">{subject.name}</p>
+            <p className="text-xs text-muted-foreground font-mono mt-1 break-words">{subject.name}</p>
           </div>
-          <button type="button"
+          <button
+            type="button"
             onClick={onClose}
             aria-label="Close share modal"
-            className="text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded p-1"
+            title="Close share modal (Esc)"
+            className="ink-btn bg-card text-foreground hover:bg-secondary px-2.5 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm shrink-0 inline-flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             <CloseIcon aria-hidden="true" />
+            <span>ESC</span>
           </button>
         </div>
 
         {/* Tab bar */}
-        <div className="flex border-b border-border">
-          {(["link", "file"] as Tab[]).map((t) => (
-            <button type="button"
-              key={t}
-              onClick={() => setTab(t)}
-              className={cn(
-                "flex-1 py-2.5 text-xs font-mono tracking-wider uppercase transition-colors focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-ring",
-                tab === t
-                  ? "text-primary border-b-2 border-primary -mb-px"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {t === "link" ? "Share Link" : "Download File"}
-            </button>
-          ))}
+        <div
+          role="tablist"
+          aria-label="Share method"
+          className="flex border-b-2 border-frame bg-surface-deep shrink-0"
+        >
+          {(["link", "file"] as Tab[]).map((t) => {
+            const isActive = tab === t
+            return (
+              <button
+                type="button"
+                id={`share-tab-${t}`}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`share-panel-${t}`}
+                key={t}
+                onClick={() => setTab(t)}
+                className={cn(
+                  "flex-1 py-3 px-3 text-xs font-mono font-bold tracking-[0.14em] uppercase transition-colors border-r-2 last:border-r-0 border-frame focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-foreground hover:bg-secondary"
+                )}
+              >
+                {t === "link" ? "Share Link" : "Download File"}
+              </button>
+            )
+          })}
         </div>
 
         {/* Tab content */}
-        <div className="p-5 flex flex-col gap-4">
+        <div
+          id={`share-panel-${tab}`}
+          role="tabpanel"
+          aria-labelledby={`share-tab-${tab}`}
+          className="p-5 flex flex-col gap-4"
+        >
 
           {tab === "link" && (
             <LinkTabContent

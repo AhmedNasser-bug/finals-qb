@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T11:56:40Z",
-  "totalRefactorsCompleted": 49,
+  "lastAudit": "2026-12-27T12:04:33Z",
+  "totalRefactorsCompleted": 59,
   "history": [
     {
       "date": "2026-09-18",
@@ -385,6 +385,76 @@
       "component": "components/mold/common/mermaid-diagram.tsx",
       "violationsRemoved": 7,
       "tokensApplied": ["bg-card", "bg-surface-deep", "border-frame", "border-border", "border-l-status-danger", "border-status-warning", "ink-frame-sm", "text-foreground", "text-muted-foreground", "text-status-danger", "rounded-sm", "focus-ring", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "app/subjects/page.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["tex-surface", "ink-frame-sm", "bg-card", "bg-primary", "border-frame", "text-foreground", "rounded-sm", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/subject/subject-selector.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["tex-surface", "ink-input", "ink-stamp", "ink-btn", "bg-card", "bg-surface-deep", "hover:bg-primary", "hover:text-primary-foreground", "hover:bg-secondary", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/subject/subject-selector-blocks.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame-sm", "tex-surface-deep", "ink-stamp", "ink-btn", "border-l-primary", "border-l-status-danger", "bg-card", "bg-surface-deep", "bg-foreground", "text-background", "hover:bg-primary", "hover:text-primary-foreground", "text-foreground", "text-muted-foreground", "text-status-danger", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/subject/subject-selector-components.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-stamp", "bg-foreground", "text-background", "bg-card", "bg-surface-deep", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "text-status-warning", "border-border", "rounded-sm", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/subject/user-subject-card.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame-sm", "ink-stamp", "bg-card", "bg-surface-deep", "bg-foreground", "text-background", "hover:bg-primary", "hover:text-primary-foreground", "hover:bg-secondary", "bg-status-danger", "hover:bg-status-danger", "text-status-danger", "text-status-danger-foreground", "hover:text-status-danger-foreground", "border-status-danger", "border-frame", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/subject/example-module-card.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame-sm", "ink-stamp", "bg-card", "bg-surface-deep", "bg-primary", "text-primary-foreground", "hover:bg-primary", "hover:text-primary-foreground", "hover:bg-foreground", "hover:text-background", "bg-muted", "text-status-info", "border-frame", "border-border", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/subject/neural-core-panel.tsx",
+      "violationsRemoved": 3,
+      "tokensApplied": ["ink-frame", "ink-frame-sm", "tex-surface-deep", "ink-stamp", "bg-card", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "bg-status-success", "text-status-success", "text-status-info", "text-status-warning", "border-frame", "border-border", "text-foreground", "text-muted-foreground", "rounded-sm", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/share-modal.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["bg-foreground/75", "ink-frame", "tex-surface", "ink-stamp", "ink-btn", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "border-frame", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/share-modal-blocks.tsx",
+      "violationsRemoved": 16,
+      "tokensApplied": ["ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-input", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-muted", "bg-status-success", "text-status-success", "text-status-success-foreground", "border-status-success", "bg-status-danger", "text-status-danger", "text-status-danger-foreground", "border-l-status-danger", "text-status-warning", "border-l-status-warning", "text-status-info", "border-frame", "border-border", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/subject/share-receiver.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["bg-foreground/75", "ink-frame", "ink-frame-sm", "tex-surface", "ink-stamp", "ink-btn", "ink-btn-primary", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "text-status-danger", "border-l-status-danger", "border-frame", "border-border", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
       "testsPassing": true
     }
   ]
