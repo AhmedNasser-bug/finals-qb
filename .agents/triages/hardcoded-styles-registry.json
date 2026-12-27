@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T05:55:00Z",
-  "totalRefactorsCompleted": 13,
+  "lastAudit": "2026-12-27T06:03:40Z",
+  "totalRefactorsCompleted": 17,
   "history": [
     {
       "date": "2026-09-18",
@@ -91,6 +91,34 @@
       "component": "components/mold/common/theme-switcher-modal.tsx",
       "violationsRemoved": 8,
       "tokensApplied": ["bg-foreground/75", "ink-frame", "tex-surface", "bg-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "bg-foreground", "text-background", "bg-card", "text-status-warning", "border-status-warning", "border-status-info", "text-status-info", "ink-stamp", "ink-btn", "ink-btn-primary", "focus-ring", "font-serif", "font-sans", "font-mono", "rounded-sm", "shadow-ink-sm"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/top-nav-bar.tsx",
+      "violationsRemoved": 26,
+      "tokensApplied": ["tex-surface-deep", "tex-surface", "border-frame", "ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-stamp", "ink-boil", "bg-card", "hover:bg-secondary", "bg-foreground", "text-foreground", "text-muted-foreground", "bg-primary", "text-primary-foreground", "text-primary", "bg-status-success", "text-status-success", "text-status-success-foreground", "border-status-success/70", "text-status-warning", "text-status-info", "shadow-ink", "rounded-sm", "focus-ring", "font-serif", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/side-nav-bar.tsx",
+      "violationsRemoved": 7,
+      "tokensApplied": ["tex-surface-deep", "border-frame", "ink-btn", "ink-btn-primary", "ink-stamp", "bg-card", "hover:bg-secondary", "bg-foreground", "text-foreground", "text-muted-foreground", "bg-primary", "text-primary-foreground", "text-primary", "text-status-info", "border-status-info", "text-status-warning", "border-status-warning", "text-status-success", "border-status-success", "shadow-ink-sm", "rounded-sm", "focus-ring", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/bottom-mobile-nav.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["tex-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "text-foreground", "hover:bg-secondary", "shadow-ink-sm", "rounded-sm", "focus-ring", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/home-screen-components.tsx",
+      "violationsRemoved": 1,
+      "tokensApplied": ["tex-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "text-foreground", "hover:bg-secondary", "shadow-ink-sm", "rounded-sm", "focus-ring", "font-mono"],
       "testsPassing": true
     }
   ]
