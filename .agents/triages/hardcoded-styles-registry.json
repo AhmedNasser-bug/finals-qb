@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T05:49:57Z",
-  "totalRefactorsCompleted": 12,
+  "lastAudit": "2026-12-27T05:55:00Z",
+  "totalRefactorsCompleted": 13,
   "history": [
     {
       "date": "2026-09-18",
@@ -84,6 +84,13 @@
       "component": "components/mold/common/layout-switcher-modal.tsx",
       "violationsRemoved": 1,
       "tokensApplied": ["bg-foreground/75", "ink-frame", "tex-surface", "bg-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "bg-foreground", "text-background", "ink-stamp", "ink-btn", "ink-btn-primary", "focus-ring", "font-serif", "font-sans", "font-mono", "rounded-sm", "shadow-ink-sm"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/theme-switcher-modal.tsx",
+      "violationsRemoved": 8,
+      "tokensApplied": ["bg-foreground/75", "ink-frame", "tex-surface", "bg-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "bg-foreground", "text-background", "bg-card", "text-status-warning", "border-status-warning", "border-status-info", "text-status-info", "ink-stamp", "ink-btn", "ink-btn-primary", "focus-ring", "font-serif", "font-sans", "font-mono", "rounded-sm", "shadow-ink-sm"],
       "testsPassing": true
     }
   ]
