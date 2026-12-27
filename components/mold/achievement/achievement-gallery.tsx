@@ -9,6 +9,20 @@ export function AchievementGallery({ onClose }: { onClose: () => void }) {
   const { achievements, reset } = useAchievements()
 
   const overlayRef = useRef<HTMLDivElement>(null)
+
+  // Capture-phase Escape dismissal prevents parent bubble listeners from racing
+  useEffect(() => {
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        onClose()
+      }
+    }
+    window.addEventListener("keydown", handleEscape, { capture: true })
+    return () => window.removeEventListener("keydown", handleEscape, { capture: true })
+  }, [onClose])
+
   // Trap focus inside overlay
   useEffect(() => {
     const el = overlayRef.current
@@ -18,17 +32,25 @@ export function AchievementGallery({ onClose }: { onClose: () => void }) {
       if (e.key !== "Tab" || !el) return
 
       const focusable = el.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
       if (focusable.length === 0) return
 
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
 
-      if (e.shiftKey && (document.activeElement === first || !el.contains(document.activeElement))) {
+      if (
+        e.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === el ||
+          !el.contains(document.activeElement))
+      ) {
         e.preventDefault()
         last.focus()
-      } else if (!e.shiftKey && (document.activeElement === last || !el.contains(document.activeElement))) {
+      } else if (
+        !e.shiftKey &&
+        (document.activeElement === last || !el.contains(document.activeElement))
+      ) {
         e.preventDefault()
         first.focus()
       }
@@ -62,6 +84,8 @@ export function AchievementGallery({ onClose }: { onClose: () => void }) {
     setConfirmReset(false)
   }
 
+  const progressPct = achievements.length > 0 ? (unlocked.length / achievements.length) * 100 : 0
+
   return (
     <div
       ref={overlayRef}
@@ -69,84 +93,121 @@ export function AchievementGallery({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="gallery-title"
-      className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in outline-none"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+      className="fixed inset-0 z-40 flex flex-col overflow-y-auto p-4 bg-foreground/75 backdrop-blur-sm animate-fade-in outline-none"
     >
-      <div className="w-full max-w-lg bg-panel border border-border rounded flex flex-col max-h-[90vh]">
+      <div className="my-auto mx-auto w-full max-w-lg ink-frame tex-surface rounded-sm flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <div className="flex flex-col gap-0.5">
-            <h2 id="gallery-title" className="text-sm font-mono font-bold text-foreground tracking-wider uppercase">
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-5 py-4 border-b-2 border-frame bg-surface-deep shrink-0">
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
+            <span className="ink-stamp inline-block w-fit bg-foreground text-background px-2 py-0.5 text-[10px] leading-none">
+              {"// ACHIEVEMENT LOG"}
+            </span>
+            <h2
+              id="gallery-title"
+              className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight break-words"
+            >
               Achievement Log
             </h2>
-            <p className="text-xs font-mono text-muted-foreground">
+            <p className="text-xs font-mono tabular-nums text-muted-foreground">
               {unlocked.length} / {achievements.length} unlocked
             </p>
           </div>
-          <button type="button"
+          <button
+            type="button"
             onClick={onClose}
-            className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="ink-btn bg-card text-foreground hover:bg-secondary px-2.5 py-1 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-1 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             aria-label="Close achievement gallery"
+            title="Close achievement gallery (Esc)"
           >
-            <XIcon className="w-4 h-4" />
+            <XIcon className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">ESC</span>
           </button>
         </div>
 
         {/* Progress bar */}
-        <div className="h-1 bg-secondary" role="meter" aria-valuemin={0} aria-valuemax={achievements.length} aria-valuenow={unlocked.length}>
-          <style>{`
-            .ach-gallery-progress {
-              width: ${achievements.length > 0 ? (unlocked.length / achievements.length) * 100 : 0}%;
-            }
-          `}</style>
-          <div className="h-full bg-primary transition-all duration-500 ach-gallery-progress" />
+        <div
+          className="h-2.5 bg-surface-deep border-b-2 border-frame shrink-0"
+          role="meter"
+          aria-label="Achievement unlock progress"
+          aria-valuemin={0}
+          aria-valuemax={achievements.length}
+          aria-valuenow={unlocked.length}
+        >
+          <div
+            className={cn(
+              "h-full bg-primary transition-all duration-500",
+              unlocked.length > 0 && unlocked.length < achievements.length && "border-r-2 border-frame"
+            )}
+            style={{ width: `${progressPct}%` }}
+          />
         </div>
 
         {/* List */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-3">
-          {unlocked.length > 0 && (
-            <Section label="Unlocked" count={unlocked.length}>
-              {unlocked.map((a) => (
-                <AchievementRow key={a.id} achievement={a} />
-              ))}
-            </Section>
-          )}
-          {locked.length > 0 && (
-            <Section label="Locked" count={locked.length}>
-              {locked.map((a) => (
-                <AchievementRow key={a.id} achievement={a} locked />
-              ))}
-            </Section>
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 flex flex-col gap-4 min-h-0">
+          {achievements.length === 0 ? (
+            <p
+              role="status"
+              aria-live="polite"
+              className="font-mono text-xs text-muted-foreground text-center py-6"
+            >
+              No achievements configured for this subject.
+            </p>
+          ) : (
+            <>
+              {unlocked.length > 0 && (
+                <Section label="Unlocked" count={unlocked.length}>
+                  {unlocked.map((a) => (
+                    <AchievementRow key={a.id} achievement={a} />
+                  ))}
+                </Section>
+              )}
+              {locked.length > 0 && (
+                <Section label="Locked" count={locked.length}>
+                  {locked.map((a) => (
+                    <AchievementRow key={a.id} achievement={a} locked />
+                  ))}
+                </Section>
+              )}
+            </>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-border flex items-center justify-between">
-          <span className="text-[10px] font-mono text-muted-foreground">
+        <div className="px-4 sm:px-5 py-3 border-t-2 border-frame bg-surface-deep flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-muted-foreground">
             LOCAL DATA CACHE
           </span>
           {confirmReset ? (
-            <div className="flex items-center gap-2">
-              <button type="button"
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
                 onClick={() => setConfirmReset(false)}
-                className="text-xs font-mono text-muted-foreground hover:text-foreground px-2 py-1 rounded border border-border"
+                className="ink-btn bg-card text-foreground hover:bg-secondary px-2.5 py-1 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.1em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                 aria-label="Cancel achievement reset"
+                title="Cancel achievement reset"
               >
                 CANCEL
               </button>
-              <button type="button"
+              <button
+                type="button"
                 onClick={handleResetClick}
-                className="text-xs font-mono text-destructive bg-destructive/10 border border-destructive/30 hover:bg-destructive hover:text-destructive-foreground transition-colors px-2 py-1 rounded font-bold"
+                className="ink-btn bg-status-danger text-status-danger-foreground px-2.5 py-1 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.1em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                 aria-label="Confirm reset of all achievements"
+                title="Confirm reset of all achievements"
               >
                 CONFIRM RESET ALL?
               </button>
             </div>
           ) : (
-            <button type="button"
+            <button
+              type="button"
               onClick={handleResetClick}
               title="Reset all achievements progress"
               aria-label="Reset all achievements"
-              className="text-xs font-mono text-muted-foreground hover:text-destructive transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded px-1"
+              className="ink-btn bg-card text-foreground hover:bg-status-danger hover:text-status-danger-foreground px-2.5 py-1 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.1em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               RESET ALL
             </button>
@@ -167,8 +228,8 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-[10px] font-mono text-muted-foreground tracking-widest uppercase">
+    <div className="flex flex-col gap-2.5">
+      <p className="text-[10px] font-mono font-bold tabular-nums text-foreground tracking-[0.16em] uppercase border-b border-border pb-1">
         {label} ({count})
       </p>
       {children}
@@ -184,38 +245,56 @@ function AchievementRow({
   locked?: boolean
 }) {
   return (
-    <div className={cn(
-      "flex items-center gap-3 p-3 rounded border transition-colors",
-      locked
-        ? "border-border bg-secondary/30 opacity-50"
-        : "border-primary/20 bg-primary/5"
-    )}>
-      <div className={cn(
-        "shrink-0 w-8 h-8 rounded border flex items-center justify-center",
-        locked ? "border-border bg-secondary" : "border-primary/30 bg-primary/10"
-      )}>
-        {locked
-          ? <LockIcon className="w-4 h-4 text-muted-foreground" />
-          : <TrophyIcon className="w-4 h-4 text-primary" />
-        }
+    <div
+      className={cn(
+        "flex items-start sm:items-center gap-3 p-3 rounded-sm transition-colors",
+        locked
+          ? "border-2 border-border bg-surface-deep"
+          : "ink-frame-sm bg-card"
+      )}
+    >
+      <div
+        className={cn(
+          "shrink-0 w-9 h-9 rounded-sm border-2 flex items-center justify-center",
+          locked
+            ? "border-border bg-card text-muted-foreground"
+            : "border-frame bg-primary text-primary-foreground ink-boil"
+        )}
+      >
+        {locked ? (
+          <LockIcon className="w-4 h-4" />
+        ) : (
+          <TrophyIcon className="w-4 h-4" />
+        )}
       </div>
       <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-        <p className={cn(
-          "text-sm font-semibold truncate",
-          locked ? "text-muted-foreground" : "text-foreground"
-        )}>
+        <p
+          className={cn(
+            "font-sans text-sm leading-tight break-words",
+            locked ? "font-semibold text-foreground" : "font-bold text-foreground"
+          )}
+        >
           {achievement.title}
         </p>
-        <p className="text-xs text-muted-foreground leading-snug line-clamp-1">
+        <p className="font-sans text-xs text-muted-foreground leading-snug break-words">
           {achievement.description}
         </p>
       </div>
-      {!locked && achievement.unlockedAt && (
-        <span className="text-[10px] font-mono text-muted-foreground shrink-0">
-          {new Date(achievement.unlockedAt).toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-          })}
+      {!locked && achievement.unlockedAt ? (
+        <div className="flex flex-col items-end gap-1 shrink-0">
+          <span className="ink-stamp px-1.5 py-0.5 text-[10px] bg-status-success text-status-success-foreground leading-none">
+            ✓ DONE
+          </span>
+          <span className="text-[10px] font-mono tabular-nums text-muted-foreground">
+            {new Date(achievement.unlockedAt).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+            })}
+          </span>
+        </div>
+      ) : (
+        <span className="ink-stamp px-1.5 py-0.5 text-[10px] bg-card text-muted-foreground border-border leading-none shrink-0">
+          LOCKED
         </span>
       )}
     </div>
@@ -233,7 +312,7 @@ function XIcon({ className }: { className?: string }) {
 
 function TrophyIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
       <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
       <path d="M4 22h16" />

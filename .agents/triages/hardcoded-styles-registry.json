@@ -337,6 +337,48 @@
       "violationsRemoved": 9,
       "tokensApplied": ["ink-stamp", "bg-card", "bg-primary", "text-primary-foreground", "text-muted-foreground", "text-status-success", "border-status-success", "text-status-warning", "border-status-warning", "bg-status-danger", "text-status-danger-foreground", "border-frame", "rounded-sm"],
       "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/achievement/achievement-gallery.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["bg-foreground/75", "tex-surface", "ink-frame", "ink-frame-sm", "ink-btn", "ink-stamp", "ink-boil", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "bg-status-success", "text-status-success-foreground", "bg-status-danger", "hover:bg-status-danger", "text-status-danger-foreground", "hover:text-status-danger-foreground", "border-frame", "border-border", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/achievement/achievement-toast.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame-inverted", "tex-surface-inverted", "ink-boil", "bg-foreground", "text-background", "border-primary", "border-background", "bg-primary", "text-primary-foreground", "hover:bg-primary", "hover:text-primary-foreground", "hover:border-primary", "rounded-sm", "focus-visible:outline-background", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/encyclopedia-overlay.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["bg-foreground/75", "tex-surface", "ink-frame", "ink-frame-sm", "ink-btn", "ink-stamp", "ink-input", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "border-frame", "border-border", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/onboarding-screen.tsx",
+      "violationsRemoved": 9,
+      "tokensApplied": ["tex-surface", "ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-stamp", "ink-boil", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "bg-status-danger", "text-status-danger-foreground", "border-l-status-danger", "bg-status-success", "text-status-success-foreground", "border-l-status-success", "border-frame", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/guide-overlay.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": [],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/guide-link.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": [],
+      "testsPassing": true
     }
   ]
 }
