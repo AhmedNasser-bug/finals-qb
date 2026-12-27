@@ -1,10 +1,13 @@
 import React from 'react'
+import { cn } from '@/lib/utils'
 
 interface BasePageWrapperProps {
   children: React.ReactNode
   topNav?: React.ReactNode
   mobileNav?: React.ReactNode
   footer?: React.ReactNode
+  surfaceClassName?: string
+  /** @deprecated Use `surfaceClassName` instead. Kept for backwards compatibility. */
   scanlinesClassName?: string
 }
 
@@ -13,11 +16,15 @@ export function BasePageWrapper({
   topNav,
   mobileNav,
   footer,
-  scanlinesClassName = "opacity-[0.03]",
+  surfaceClassName,
 }: BasePageWrapperProps) {
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20 selection:text-primary animate-fade-in relative">
-      <div className={`scanlines absolute inset-0 pointer-events-none ${scanlinesClassName}`} />
+    <div
+      className={cn(
+        'tex-surface relative flex min-h-screen flex-col font-sans text-foreground animate-fade-in',
+        surfaceClassName
+      )}
+    >
       {topNav}
       {children}
       {mobileNav}

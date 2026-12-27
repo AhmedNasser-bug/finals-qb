@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T05:41:56Z",
-  "totalRefactorsCompleted": 10,
+  "lastAudit": "2026-12-27T05:49:57Z",
+  "totalRefactorsCompleted": 12,
   "history": [
     {
       "date": "2026-09-18",
@@ -70,6 +70,20 @@
       "component": "app/not-found.tsx",
       "violationsRemoved": 1,
       "tokensApplied": ["tex-surface", "ink-frame", "ink-stamp", "ink-btn-primary", "bg-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "text-status-danger", "rounded-sm", "shadow-ink-sm"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/layouts/base-page-wrapper.tsx",
+      "violationsRemoved": 1,
+      "tokensApplied": ["tex-surface", "text-foreground", "font-sans"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/layout-switcher-modal.tsx",
+      "violationsRemoved": 1,
+      "tokensApplied": ["bg-foreground/75", "ink-frame", "tex-surface", "bg-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "bg-foreground", "text-background", "ink-stamp", "ink-btn", "ink-btn-primary", "focus-ring", "font-serif", "font-sans", "font-mono", "rounded-sm", "shadow-ink-sm"],
       "testsPassing": true
     }
   ]
