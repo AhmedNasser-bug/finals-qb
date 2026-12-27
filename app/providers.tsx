@@ -3,6 +3,8 @@
 import type React from "react"
 import { SafeAuthProvider } from "@/lib/user-storage"
 import { ColorThemeProvider } from "@/lib/themes/theme-context"
+import { GraphicsProvider } from "@/lib/graphics/graphics-context"
+import { InkAtmosphereLayer } from "@/components/mold/common/ink-atmosphere-layer"
 import { PageLayoutProvider } from "@/lib/layouts/layout-context"
 import { StatsProvider } from "@/lib/game/stats-context"
 import { PurchasesProvider } from "@/lib/revenuecat/purchases-context"
@@ -17,16 +19,19 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <SafeAuthProvider>
       <ColorThemeProvider>
-        <PageLayoutProvider>
-          <StatsProvider>
-            <PurchasesProvider>
-              <AchievementProvider>
-                {children}
-                <PaywallModal />
-              </AchievementProvider>
-            </PurchasesProvider>
-          </StatsProvider>
-        </PageLayoutProvider>
+        <GraphicsProvider>
+          <PageLayoutProvider>
+            <StatsProvider>
+              <PurchasesProvider>
+                <AchievementProvider>
+                  {children}
+                  <PaywallModal />
+                </AchievementProvider>
+              </PurchasesProvider>
+            </StatsProvider>
+          </PageLayoutProvider>
+          <InkAtmosphereLayer />
+        </GraphicsProvider>
       </ColorThemeProvider>
     </SafeAuthProvider>
   )

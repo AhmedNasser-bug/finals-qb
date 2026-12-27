@@ -3,6 +3,439 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: hsl(var(--primary));
+
+    /* ── Archival Scratchy Ink typography stack ───────────────────────── */
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Space Grotesk', var(--font-geist-sans), system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', var(--font-geist-mono), monospace;
+    --font-display: 'Playfair Display', Georgia, serif;
+
+    /* ── Archival Parchment defaults (light print edition) ─────────────── */
+    --background: 45 36% 93%;
+    --foreground: 60 4% 5%;
+
+    --card: 45 36% 93%;
+    --card-foreground: 60 4% 5%;
+
+    --popover: 45 36% 93%;
+    --popover-foreground: 60 4% 5%;
+
+    --primary: 44 100% 45%;
+    --primary-foreground: 60 4% 5%;
+    --primary-bright: 48 100% 48%;
+
+    --secondary: 43 32% 86%;
+    --secondary-foreground: 60 4% 5%;
+
+    --muted: 43 32% 86%;
+    --muted-foreground: 42 8% 31%;
+
+    --accent: 44 100% 45%;
+    --accent-foreground: 60 4% 5%;
+
+    --destructive: 4 72% 40%;
+    --destructive-foreground: 45 36% 95%;
+
+    --border: 42 18% 72%;
+    --input: 42 18% 72%;
+    --ring: 44 100% 45%;
+
+    /* Tight archival cardstock radius (2px) */
+    --radius: 0.125rem;
+
+    /* ── Surface hierarchy & archival elevation tokens ────────────────── */
+    --panel: 45 36% 93%;
+    --panel-foreground: 60 4% 5%;
+    --panel-border: 60 4% 5%;
+
+    --surface: 45 36% 93%;
+    --surface-deep: 43 32% 86%;
+    --surface-container: 44 34% 90%;
+    --surface-container-low: 45 36% 93%;
+    --surface-container-high: 43 32% 86%;
+    --surface-container-highest: 42 26% 81%;
+    --surface-container-lowest: 45 38% 96%;
+    --surface-bright: 45 40% 97%;
+    --surface-variant: 42 26% 82%;
+    --outline-variant: 42 14% 48%;
+
+    --frame-border: 60 4% 5%;
+    --shadow-ink: 60 4% 5%;
+    --hatch-a: hsl(60 4% 5% / 0.048);
+    --hatch-b: hsl(60 4% 5% / 0.025);
+    --scrollbar-track: 43 32% 86%;
+    /* Light thumb uses muted ink (>= 4.84:1 on all 4 light themes; gold fails WCAG 1.4.11 on parchment) */
+    --scrollbar-thumb: hsl(var(--muted-foreground));
+
+    /* ── Archival print-ink status tokens (WCAG AA >= 4.5:1 on parchment)  */
+    --status-success: 152 55% 28%;
+    --status-success-foreground: 45 36% 95%;
+    --status-danger: 4 72% 40%;
+    --status-danger-foreground: 45 36% 95%;
+    --status-warning: 32 90% 30%;
+    --status-warning-foreground: 45 36% 95%;
+    --status-info: 212 72% 36%;
+    --status-info-foreground: 45 36% 95%;
+
+    /* ── Grade palette (light archival inks, >= 4.77:1 on parchment/deep)  */
+    --grade-s-plus: 36 92% 28%;
+    --grade-s: 42 74% 26%;
+    --grade-a-plus: 152 58% 25%;
+    --grade-a: 152 52% 28%;
+    --grade-b: 212 72% 34%;
+    --grade-c: 26 86% 32%;
+    --grade-d: 4 72% 38%;
+    --grade-f: 352 68% 31%;
+
+    /* ── Category accent inks (light, >= 4.74:1 on all 4 light themes) ──── */
+    --cat-0: 36 92% 28%;
+    --cat-1: 192 78% 27%;
+    --cat-2: 262 48% 40%;
+    --cat-3: 152 55% 27%;
+    --cat-4: 30 88% 30%;
+    --cat-5: 344 66% 36%;
+    --cat-6: 212 72% 35%;
+    --cat-7: 282 46% 37%;
+    --cat-8: 174 70% 25%;
+    --cat-9: 18 82% 32%;
+
+    --mode-challenge: var(--status-danger);
+    --mode-learning: var(--status-success);
+
+    /* Standard scrollbar styling (NEVER animate scrollbar-color) */
+    scrollbar-color: var(--scrollbar-thumb) hsl(var(--scrollbar-track));
+    scrollbar-width: thin;
+  }
+
+  [data-theme-mode="dark"] {
+    color-scheme: dark;
+
+    /* Supplemental dark surface tokens not written inline by ColorThemeProvider */
+    --surface-container-highest: 40 8% 17%;
+    --surface-container-lowest: 60 5% 3.5%;
+    --surface-bright: 40 8% 20%;
+    --surface-variant: 40 8% 16%;
+    --outline-variant: 42 18% 32%;
+
+    /* Dark thumb uses theme primary accent (>= 4.61:1 on all 8 dark themes) */
+    --scrollbar-thumb: hsl(var(--primary));
+
+    /* ── Grade palette (dark archival inks, >= 5.44:1 on all 8 dark themes) */
+    --grade-s-plus: 44 100% 56%;
+    --grade-s: 43 88% 62%;
+    --grade-a-plus: 152 62% 54%;
+    --grade-a: 152 54% 58%;
+    --grade-b: 206 88% 64%;
+    --grade-c: 32 94% 60%;
+    --grade-d: 4 80% 64%;
+    --grade-f: 352 80% 66%;
+
+    /* ── Category accent inks (dark, >= 5.83:1 on all 8 dark themes) ──── */
+    --cat-0: 44 96% 56%;
+    --cat-1: 190 82% 58%;
+    --cat-2: 262 78% 72%;
+    --cat-3: 152 60% 54%;
+    --cat-4: 36 94% 60%;
+    --cat-5: 346 84% 68%;
+    --cat-6: 206 88% 64%;
+    --cat-7: 282 76% 72%;
+    --cat-8: 172 68% 52%;
+    --cat-9: 22 90% 62%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    background-color: hsl(var(--background));
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  .font-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-display {
+    font-family: var(--font-display), var(--font-serif), Georgia, serif;
+  }
+
+  /* Accessible zero-blur focus ring */
+  .focus-ring {
+    outline: none;
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid hsl(var(--primary)) !important;
+    outline-offset: 2px !important;
+  }
+}
+
+/* ── Archival Scratchy Ink Surfaces, Frames, Buttons & Hinges ────────────── */
+@layer components {
+  .tex-surface,
+  .tex-paper {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    background-image:
+      repeating-linear-gradient(-45deg, var(--hatch-a) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(45deg, var(--hatch-b) 0 1px, transparent 1px 11px);
+  }
+
+  .tex-surface-deep,
+  .tex-paper-deep {
+    background-color: hsl(var(--surface-deep));
+    color: hsl(var(--foreground));
+    background-image:
+      repeating-linear-gradient(-45deg, var(--hatch-a) 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(45deg, hsl(var(--primary) / 0.06) 0 1px, transparent 1px 13px);
+  }
+
+  .tex-surface-inverted,
+  .tex-obsidian {
+    background-color: hsl(var(--foreground));
+    color: hsl(var(--background));
+    background-image:
+      repeating-linear-gradient(-45deg, hsl(var(--background) / 0.06) 0 1px, transparent 1px 8px),
+      repeating-linear-gradient(45deg, hsl(var(--primary) / 0.06) 0 1px, transparent 1px 14px);
+  }
+
+  .ink-frame {
+    border: 2.5px solid hsl(var(--frame-border));
+    box-shadow: 7px 7px 0 hsl(var(--shadow-ink));
+    border-radius: var(--radius);
+  }
+
+  .ink-frame-sm {
+    border: 2px solid hsl(var(--frame-border));
+    box-shadow: 4px 4px 0 hsl(var(--shadow-ink));
+    border-radius: var(--radius);
+  }
+
+  .ink-frame-inverted,
+  .ink-frame-dark {
+    border: 2.5px solid hsl(var(--background) / 0.85);
+    box-shadow: 7px 7px 0 hsl(var(--primary));
+    border-radius: var(--radius);
+  }
+
+  .ink-btn {
+    border: 2px solid hsl(var(--frame-border));
+    box-shadow: 4px 4px 0 hsl(var(--shadow-ink));
+    border-radius: var(--radius);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .ink-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 hsl(var(--shadow-ink));
+  }
+
+  .ink-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 hsl(var(--shadow-ink));
+  }
+
+  .ink-btn-primary,
+  .ink-btn-gold {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border: 2px solid hsl(var(--frame-border));
+    box-shadow: 4px 4px 0 hsl(var(--shadow-ink));
+    border-radius: var(--radius);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+
+  .ink-btn-primary:hover,
+  .ink-btn-gold:hover {
+    background-color: hsl(var(--primary-bright));
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 hsl(var(--shadow-ink));
+  }
+
+  .ink-btn-primary:active,
+  .ink-btn-gold:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 hsl(var(--shadow-ink));
+  }
+
+  .ink-btn-inverted,
+  .ink-btn-dark {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    border: 2px solid hsl(var(--background));
+    box-shadow: 5px 5px 0 hsl(var(--primary));
+    border-radius: var(--radius);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+
+  .ink-btn-inverted:hover,
+  .ink-btn-dark:hover {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border-color: hsl(var(--primary));
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 hsl(var(--background));
+  }
+
+  .ink-btn-inverted:active,
+  .ink-btn-dark:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 hsl(var(--primary));
+  }
+
+  .ink-stamp {
+    border: 2px solid hsl(var(--frame-border));
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  .ink-input {
+    border: 2px solid hsl(var(--frame-border));
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+    border-radius: var(--radius);
+  }
+
+  .ink-input:focus {
+    outline: none;
+    box-shadow: 4px 4px 0 hsl(var(--primary));
+  }
+
+  .hinge-divider {
+    width: 100%;
+    height: 24px;
+    display: block;
+    margin-top: -22px;
+    position: relative;
+    z-index: 20;
+  }
+
+  .faq-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-item[data-open="true"] .faq-content {
+    grid-template-rows: 1fr;
+  }
+
+  .faq-inner {
+    overflow: hidden;
+  }
+
+  .faq-item[data-open="true"] .faq-plus {
+    transform: rotate(45deg);
+  }
+
+  /* Scratch canvas defaults kept in @layer components to align with InkAtmosphereLayer utilities */
+  #scratch-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 70;
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+  }
+
+  [data-theme-mode="dark"] #scratch-canvas {
+    mix-blend-mode: screen;
+  }
+}
+
+/* ── Graphics Settings Overrides & Two-Tier Ink-Boil Filter Matrix ───────── */
+html[data-texture="off"] .tex-surface,
+html[data-texture="off"] .tex-paper,
+html[data-texture="off"] .tex-surface-deep,
+html[data-texture="off"] .tex-paper-deep,
+html[data-texture="off"] .tex-surface-inverted,
+html[data-texture="off"] .tex-obsidian {
+  background-image: none;
+}
+
+html[data-shadows="off"] .ink-frame,
+html[data-shadows="off"] .ink-frame-sm,
+html[data-shadows="off"] .ink-frame-inverted,
+html[data-shadows="off"] .ink-frame-dark,
+html[data-shadows="off"] .ink-btn,
+html[data-shadows="off"] .ink-btn-primary,
+html[data-shadows="off"] .ink-btn-gold,
+html[data-shadows="off"] .ink-btn-inverted,
+html[data-shadows="off"] .ink-btn-dark {
+  box-shadow: none !important;
+}
+
+html[data-press="off"] .ink-btn:hover,
+html[data-press="off"] .ink-btn:active,
+html[data-press="off"] .ink-btn-primary:hover,
+html[data-press="off"] .ink-btn-primary:active,
+html[data-press="off"] .ink-btn-gold:hover,
+html[data-press="off"] .ink-btn-gold:active,
+html[data-press="off"] .ink-btn-inverted:hover,
+html[data-press="off"] .ink-btn-inverted:active,
+html[data-press="off"] .ink-btn-dark:hover,
+html[data-press="off"] .ink-btn-dark:active {
+  transform: none !important;
+}
+
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="0"] .ink-boil,
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="0"] .ink-boil {
+  filter: url(#ink-boil-0);
+}
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="1"] .ink-boil,
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="1"] .ink-boil {
+  filter: url(#ink-boil-1);
+}
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="2"] .ink-boil,
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="2"] .ink-boil {
+  filter: url(#ink-boil-2);
+}
+
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="0"] .ink-boil-twitch {
+  filter: url(#ink-twitch-0);
+}
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="1"] .ink-boil-twitch {
+  filter: url(#ink-twitch-1);
+}
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="2"] .ink-boil-twitch {
+  filter: url(#ink-twitch-2);
+}
+
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="0"] .ink-boil-twitch {
+  filter: url(#ink-boil-0);
+}
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="1"] .ink-boil-twitch {
+  filter: url(#ink-boil-1);
+}
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="2"] .ink-boil-twitch {
+  filter: url(#ink-boil-2);
+}
+
+html[data-boil="off"] .ink-boil,
+html[data-boil="off"] .ink-boil-twitch,
+html[data-boil-tier="static"] .ink-boil,
+html[data-boil-tier="static"] .ink-boil-twitch {
+  filter: none !important;
+}
+
+/* ── Utilities & Transitional Motion Keyframes ───────────────────────────── */
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -15,189 +448,11 @@
   .spotlight-primary {
     background: radial-gradient(ellipse at 50% 45%, hsl(var(--primary) / 0.04) 0%, transparent 70%);
   }
-}
 
-@layer base {
-  :root {
-    --font-display: 'Outfit', var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    /* === Extracted Tailwind Custom Tokens === */
-    --tw-hex-4ae176: #4ae176;
-    --tw-hex-4e4632: #4e4632;
-    --tw-hex-930013: #930013;
-    --tw-hex-fecc17: #fecc17;
-    --tw-hex-ffb4ab: #ffb4ab;
-
-    /* ── High-Fidelity Terminal — MOLD V2 Design System ────────────────────
-     *
-     * Surface hierarchy (no-line rule: section boundaries via bg shifts only)
-     *   surface              #131313  → base layer
-     *   surface-container    #201f1f  → main interaction areas
-     *   surface-container-low  #1c1b1b  → sections, lifted containers
-     *   surface-container-high #2a2a2a  → forward-pulled functional areas
-     *   surface-container-highest #353534 → cards, data specimens
-     *   surface-container-lowest  #0e0e0e → recessed input wells
-     *   surface-bright       #3d3c3b  → extreme highlight, active input bg
-     *   surface-variant      #353534  → glass elements (at 60% opacity)
-     *   outline-variant      #4e4632  → ghost borders (at 15% opacity only)
-     * ─────────────────────────────────────────────────────────────────── */
-
-    /* shadcn semantic tokens — mapped to design system values */
-    --background: 220 15% 4.5%; /* Deep Space Black */
-    --foreground: 220 10% 92%;
-
-    --card: 220 10% 8.5%; /* charcoal surface-container-low */
-    --card-foreground: 220 10% 92%;
-
-    --popover: 220 10% 8.5%;
-    --popover-foreground: 220 10% 92%;
-
-    /* Amber — primary phosphor accent */
-    --primary: 43 100% 50%; /* High-contrast saturated amber */
-    --primary-foreground: 220 20% 5%;
-
-    --secondary: 220 10% 12.5%;
-    --secondary-foreground: 220 10% 92%;
-
-    --muted: 220 10% 10%;
-    --muted-foreground: 220 12% 70%; /* High-contrast soft slate grey for accessibility */
-
-    --accent: 43 100% 50%;
-    --accent-foreground: 220 20% 5%;
-
-    --destructive: 0 85% 55%;
-    --destructive-foreground: 220 10% 92%;
-
-    --border: 220 10% 16%;
-    --input: 220 15% 3.5%;
-    --ring: 43 100% 50%;
-
-    /* Zero radius — design system forbids border-radius */
-    --radius: 0rem;
-
-    /* ── Surface hierarchy tokens ─────────────────────────────────────── */
-    --surface: 220 15% 4.5%;
-    --surface-container: 220 10% 9.5%;
-    --surface-container-low: 220 10% 8.5%;
-    --surface-container-high: 220 10% 12.5%;
-    --surface-container-highest: 220 10% 16%;
-    --surface-container-lowest: 220 15% 3.5%;
-    --surface-bright: 220 10% 18%;
-    --surface-variant: 220 10% 16%;
-    --outline-variant: 43 50% 20%;
-
-    /* ── MOLD-specific legacy tokens (kept for compatibility) ────────── */
-    --panel: 220 10% 8.5%;
-    --panel-foreground: 220 10% 92%;
-    --panel-border: 220 10% 16%;
-
-    /* ── Grade palette (phosphor spectrum) ───────────────────────────── */
-    --grade-s-plus: 43 100% 50%;
-    --grade-s: 43 90% 58%;
-    --grade-a-plus: 142 75% 42%;
-    --grade-a: 142 65% 48%;
-    --grade-b: 200 85% 48%;
-    --grade-c: 25 100% 50%;
-    --grade-d: 0 85% 55%;
-    --grade-f: 0 60% 35%;
-
-    --mode-challenge: 0 85% 55%;
-    --mode-learning: 142 75% 42%;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-    border-radius: 0 !important;
-  }
-
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
-    background-color: hsl(var(--background));
-  }
-
-  .font-data {
-    font-family: var(--font-mono);
-  }
-
-  .font-display {
-    font-family: var(--font-display), var(--font-sans), sans-serif;
-  }
-
-  /* Accessible Focus Rings */
-  .focus-ring {
-    outline: none;
-  }
-  .focus-ring:focus-visible {
-    outline: 2px solid hsl(var(--primary)) !important;
-    outline-offset: 2px !important;
-    box-shadow: 0 0 0 4px hsl(var(--background)), 0 0 15px hsl(var(--primary) / 0.5) !important;
-  }
-}
-
-/* ── Scanline overlay — CRT texture for large surfaces ─────────────────── */
-@layer utilities {
-  .scanlines {
-    background-image: repeating-linear-gradient(0deg,
-        transparent,
-        transparent 2px,
-        rgba(0, 0, 0, 0.08) 2px,
-        rgba(0, 0, 0, 0.08) 4px);
-  }
-
-  [data-theme-mode="light"] .scanlines {
-    background-image: repeating-linear-gradient(0deg,
-        transparent,
-        transparent 3px,
-        rgba(0, 0, 0, 0.02) 3px,
-        rgba(0, 0, 0, 0.02) 6px);
-  }
-
-  /* ── Ambient glows — tonal light emission, never box-shadow mud ──────── */
-  .border-glow {
-    box-shadow: 0 0 25px hsl(var(--primary) / 0.15);
-  }
-
-  [data-theme-mode="light"] .border-glow {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.12);
-  }
-
-  .border-glow-danger {
-    box-shadow: 0 0 20px hsl(var(--destructive) / 0.20);
-  }
-
-  .border-glow-success {
-    box-shadow: 0 0 20px hsl(142 71% 45% / 0.20);
-  }
-
-  /* ── Ghost border — accessibility only, felt not seen ───────────────── */
-  .ghost-border {
-    box-shadow: inset 0 0 0 1px hsl(var(--outline-variant) / 0.15);
-  }
-
-  /* ── CTA gradient — "heated metal" primary button fill ──────────────── */
-  .cta-gradient {
-    background: linear-gradient(135deg, #ffedc2 0%, #fecc17 100%);
-    color: #0e0e0e;
-  }
-
-  .cta-gradient:hover {
-    background: linear-gradient(135deg, #fecc17 0%, #e6b800 100%);
-  }
-
-  /* ── Tactile depress — 3D mechanical switch effect on click ──────────── */
   .btn-depress:active {
     transform: translate(2px, 2px);
   }
 
-  /* ── Glass / phosphor HUD surface ───────────────────────────────────── */
-  .glass {
-    background-color: hsl(var(--surface-variant) / 0.6);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-  }
-
-  /* ── Segmented progress bar — 10 discrete blocks ────────────────────── */
   .progress-segmented {
     display: grid;
     gap: 2px;
@@ -207,20 +462,58 @@
     height: 100%;
   }
 
-  /* ── Input bottom-glow focus (HUD input style) ───────────────────────── */
-  .input-hud:focus {
-    background-color: hsl(var(--surface-bright));
-    box-shadow: 0 1px 0 0 hsl(var(--primary));
-    outline: none;
-  }
-
-  /* ── Entrance animations ─────────────────────────────────────────────── */
   .animate-fade-in {
     animation: fade-in 0.3s ease-out both;
   }
 
   .animate-slide-up {
     animation: slide-up 0.3s ease-out both;
+  }
+
+  .animate-pulse-soft {
+    animation: pulse-soft 2s ease-in-out infinite;
+  }
+
+  .animate-card-exit-left {
+    animation: card-exit-left 0.25s ease-out both;
+  }
+
+  .animate-card-enter-right {
+    animation: card-enter-right 0.25s ease-out both;
+  }
+
+  .animate-card-exit-right {
+    animation: card-exit-right 0.25s ease-out both;
+  }
+
+  .animate-card-enter-left {
+    animation: card-enter-left 0.25s ease-out both;
+  }
+
+  .animate-pop-count {
+    animation: pop-count 0.35s ease-out;
+  }
+
+  .animate-flame {
+    animation: flame-flicker 2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  .animate-flame-intense {
+    animation: flame-flicker 0.4s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  .particle-1 {
+    animation: float-up 3s linear infinite;
+  }
+
+  .particle-2 {
+    animation: float-up 4s linear infinite 1s;
+  }
+
+  .particle-3 {
+    animation: float-up 2.5s linear infinite 2s;
   }
 
   @keyframes fade-in {
@@ -245,9 +538,7 @@
     }
   }
 
-  /* ── Terminal Dossier Card animations ─────────────────────────────── */
   @keyframes pulse-soft {
-
     0%,
     100% {
       opacity: 0.5;
@@ -256,10 +547,6 @@
     50% {
       opacity: 1;
     }
-  }
-
-  .animate-pulse-soft {
-    animation: pulse-soft 2s ease-in-out infinite;
   }
 
   @keyframes card-exit-left {
@@ -274,10 +561,6 @@
     }
   }
 
-  .animate-card-exit-left {
-    animation: card-exit-left 0.25s ease-out both;
-  }
-
   @keyframes card-enter-right {
     from {
       transform: translateX(60px) scale(0.96);
@@ -288,10 +571,6 @@
       transform: translateX(0px) scale(1);
       opacity: 1;
     }
-  }
-
-  .animate-card-enter-right {
-    animation: card-enter-right 0.25s ease-out both;
   }
 
   @keyframes card-exit-right {
@@ -306,10 +585,6 @@
     }
   }
 
-  .animate-card-exit-right {
-    animation: card-exit-right 0.25s ease-out both;
-  }
-
   @keyframes card-enter-left {
     from {
       transform: translateX(-60px) scale(0.96);
@@ -320,10 +595,6 @@
       transform: translateX(0px) scale(1);
       opacity: 1;
     }
-  }
-
-  .animate-card-enter-left {
-    animation: card-enter-left 0.25s ease-out both;
   }
 
   @keyframes pop-count {
@@ -340,38 +611,7 @@
     }
   }
 
-  .animate-pop-count {
-    animation: pop-count 0.35s ease-out;
-  }
-
-  @keyframes scanline-sweep {
-    0% {
-      transform: translateY(-100%);
-      opacity: 0;
-    }
-
-    10% {
-      opacity: 0.06;
-    }
-
-    90% {
-      opacity: 0.06;
-    }
-
-    100% {
-      transform: translateY(100%);
-      opacity: 0;
-    }
-  }
-
-  .animate-scanline-sweep {
-    animation: scanline-sweep 3s ease-in-out infinite;
-  }
-}
-
-@layer utilities {
   @keyframes flame-flicker {
-
     0%,
     100% {
       transform: scale(1) rotate(0deg);
@@ -398,16 +638,6 @@
     }
   }
 
-  .animate-flame {
-    animation: flame-flicker 2s ease-in-out infinite;
-    transform-origin: bottom center;
-  }
-
-  .animate-flame-intense {
-    animation: flame-flicker 0.4s ease-in-out infinite;
-    transform-origin: bottom center;
-  }
-
   @keyframes float-up {
     0% {
       transform: translateY(0) translateX(0) scale(1);
@@ -428,22 +658,12 @@
     }
   }
 
-  .particle-1 {
-    animation: float-up 3s linear infinite;
+  /* ── Mermaid Diagram Container (Dynamic Theme Variables) ─────────────── */
+  .mermaid-container {
+    width: 100%;
+    overflow: visible;
   }
 
-  .particle-2 {
-    animation: float-up 4s linear infinite 1s;
-  }
-
-  .particle-3 {
-    animation: float-up 2.5s linear infinite 2s;
-  }
-}
-
-/* ── Mermaid Diagram Container ─────────────────────────────────────────────── */
-@layer utilities {
-  /* SVG fills its container; height is controlled by container or viewBox ratio */
   .mermaid-container svg {
     max-width: 100%;
     width: 100%;
@@ -451,13 +671,6 @@
     display: block;
   }
 
-  /* Default: visible overflow — no scrollbars on desktop */
-  .mermaid-container {
-    width: 100%;
-    overflow: visible;
-  }
-
-  /* Mobile-only: allow horizontal scroll if an extreme diagram overflows */
   @media (max-width: 768px) {
     .mermaid-container {
       overflow-x: auto;
@@ -465,88 +678,126 @@
     }
   }
 
-  /* ── MOLD amber/dark theme overrides for generated SVG ───────────────── */
-  /* Node shapes */
   .mermaid-container .node rect,
   .mermaid-container .node circle,
   .mermaid-container .node ellipse,
   .mermaid-container .node polygon,
   .mermaid-container .node path {
-    stroke: #4e4632 !important;
+    stroke: hsl(var(--frame-border)) !important;
     stroke-width: 1.5px;
   }
 
-  /* Edge paths */
   .mermaid-container .edgePath .path,
   .mermaid-container .flowchart-link {
-    stroke: rgba(254, 204, 23, 0.45) !important;
+    stroke: hsl(var(--frame-border)) !important;
     stroke-width: 1.5px;
   }
 
-  /* Arrow marker fills */
   .mermaid-container .arrowheadPath {
-    fill: rgba(254, 204, 23, 0.45) !important;
+    fill: hsl(var(--frame-border)) !important;
     stroke: none !important;
   }
 
-  /* Edge labels */
   .mermaid-container .edgeLabel rect,
   .mermaid-container .edgeLabel foreignObject {
-    background: #1c1b1b !important;
-    fill: #1c1b1b !important;
+    background: hsl(var(--background)) !important;
+    fill: hsl(var(--background)) !important;
   }
 
-  /* Cluster (subgraph) boxes */
   .mermaid-container .cluster rect {
-    fill: #201f1f !important;
-    stroke: #353534 !important;
+    fill: hsl(var(--surface-deep)) !important;
+    stroke: hsl(var(--border)) !important;
   }
 
-  /* Sequence diagram actors */
   .mermaid-container .actor {
-    stroke: #fecc17 !important;
-    fill: #201f1f !important;
+    stroke: hsl(var(--primary)) !important;
+    fill: hsl(var(--surface-deep)) !important;
   }
 
-  /* State diagram states */
   .mermaid-container .stateGroup circle {
-    fill: #fecc17 !important;
-    stroke: #fecc17 !important;
+    fill: hsl(var(--primary)) !important;
+    stroke: hsl(var(--primary)) !important;
   }
 }
 
-/* ── Custom Scrollbar tailored to MOLD V2 Design System ──────────────── */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* ── High-Contrast Scrollbars & Legacy WebKit Fallback ───────────────────── */
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: hsl(var(--foreground)) !important;
+    --scrollbar-track: var(--background) !important;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: #0e0e0e;
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--scrollbar-track));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 2px solid hsl(var(--frame-border));
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: #2a2a2a;
-  border: 1px solid #1c1b1b;
-  border-radius: 0px !important; /* Design system: strictly 0px radius */
+/* ── Forced Colors Mode (Windows High Contrast) ──────────────────────────── */
+@media (forced-colors: active) {
+  .ink-frame,
+  .ink-frame-sm,
+  .ink-frame-inverted,
+  .ink-frame-dark,
+  .ink-btn,
+  .ink-btn-primary,
+  .ink-btn-gold,
+  .ink-btn-inverted,
+  .ink-btn-dark,
+  .ink-stamp,
+  .ink-input {
+    border-color: CanvasText !important;
+    box-shadow: none !important;
+  }
+
+  .ink-btn,
+  .ink-btn-primary,
+  .ink-btn-gold,
+  .ink-btn-inverted,
+  .ink-btn-dark {
+    color: ButtonText !important;
+    border-color: ButtonText !important;
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #fecc17;
-  box-shadow: 0 0 8px rgba(254, 204, 23, 0.4);
+/* ── Reduced Motion Preferences ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ink-boil,
+  .ink-boil-twitch {
+    filter: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-::-webkit-scrollbar-thumb:active {
-  background: #fecc17;
-}
-
-/* Firefox support */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #2a2a2a #0e0e0e;
-}
-
-/* ── Print Utilities ───────────────────────────────────────────────────────── */
+/* ── Print Utilities (Crisp Ink-Safe A4 Output) ──────────────────────────── */
 @media screen {
   .print-only {
     display: none !important;
@@ -554,22 +805,53 @@
 }
 
 @media print {
+  #scratch-canvas,
+  .ink-filter-bank {
+    display: none !important;
+  }
+
+  .ink-boil,
+  .ink-boil-twitch {
+    filter: none !important;
+  }
+
+  .tex-surface,
+  .tex-surface-deep,
+  .tex-surface-inverted,
+  .tex-paper,
+  .tex-paper-deep,
+  .tex-obsidian {
+    background-image: none !important;
+  }
+
+  .ink-frame,
+  .ink-frame-sm,
+  .ink-frame-inverted,
+  .ink-frame-dark,
+  .ink-btn,
+  .ink-btn-primary,
+  .ink-btn-gold,
+  .ink-btn-inverted,
+  .ink-btn-dark {
+    box-shadow: none !important;
+  }
+
   body {
     background: white !important;
     color: black !important;
   }
-  
+
   /* Hide all normal application elements */
   body * {
     visibility: hidden;
   }
-  
+
   /* Show only the print layout container and its contents */
   .print-only,
   .print-only * {
     visibility: visible;
   }
-  
+
   .print-only {
     position: absolute;
     left: 0;
@@ -588,22 +870,18 @@
     text-shadow: none !important;
   }
 
-  /* Page borders and margins */
   @page {
     margin: 2cm;
     size: A4 portrait;
   }
 
-  /* Page break rules */
   .page-break-before {
     page-break-before: always;
     break-before: page;
   }
-  
+
   .keep-together {
     page-break-inside: avoid;
     break-inside: avoid;
   }
 }
-
-
