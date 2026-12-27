@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T11:44:00Z",
-  "totalRefactorsCompleted": 48,
+  "lastAudit": "2026-12-27T11:56:40Z",
+  "totalRefactorsCompleted": 49,
   "history": [
     {
       "date": "2026-09-18",
@@ -378,6 +378,13 @@
       "component": "components/mold/common/guide-link.tsx",
       "violationsRemoved": 0,
       "tokensApplied": [],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/common/mermaid-diagram.tsx",
+      "violationsRemoved": 7,
+      "tokensApplied": ["bg-card", "bg-surface-deep", "border-frame", "border-border", "border-l-status-danger", "border-status-warning", "ink-frame-sm", "text-foreground", "text-muted-foreground", "text-status-danger", "rounded-sm", "focus-ring", "font-mono"],
       "testsPassing": true
     }
   ]

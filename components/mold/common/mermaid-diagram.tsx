@@ -1,7 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { logger } from "@/lib/logger"
+import { useColorTheme } from "@/lib/themes/theme-context"
+import type { ColorThemeSpec } from "@/lib/themes/theme-types"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -60,62 +62,184 @@ const SECURITY_PATTERNS = [
 
 const RENDER_TIMEOUT_MS = 8000
 
-// ─── Theme config — MOLD V2 amber/dark & daylight/light palettes ─────────────
+let globalRenderSeq = 0
 
-function getMermaidConfig(isLight: boolean) {
+// ─── Theme config — Dynamic Archival Scratchy Ink sync across all 12 themes ──
+
+function rgbChannelToHex(channel: number): string {
+  const clamped = Math.min(1, Math.max(0, channel))
+  return Math.round(clamped * 255).toString(16).padStart(2, "0")
+}
+
+/**
+ * Converts space-separated CSS HSL channels (e.g. "45 36% 93%" or "220 15% 4.5%")
+ * to a 7-char lowercase hex string so Mermaid 11's khroma parser can safely
+ * compute derived base-theme colors across all 12 print editions.
+ */
+function hslChannelsToHex(hsl: string, fallback?: string): string {
+  const safeFallback =
+    fallback ??
+    `#${rgbChannelToHex(0)}${rgbChannelToHex(0)}${rgbChannelToHex(0)}`
+  if (!hsl || typeof hsl !== "string") return safeFallback
+
+  const stripped = hsl.trim().replace(/^hsl\(\s*/i, "").replace(/\s*\)$/, "")
+  const parts = stripped.split(/[\s,/]+/).filter(Boolean)
+  if (parts.length < 3) return safeFallback
+
+  const rawH = Number.parseFloat(parts[0])
+  const rawS = Number.parseFloat(parts[1])
+  const rawL = Number.parseFloat(parts[2])
+  if (!Number.isFinite(rawH) || !Number.isFinite(rawS) || !Number.isFinite(rawL)) {
+    return safeFallback
+  }
+
+  const h = ((rawH % 360) + 360) % 360
+  const s = Math.min(100, Math.max(0, rawS)) / 100
+  const l = Math.min(100, Math.max(0, rawL)) / 100
+
+  const c = (1 - Math.abs(2 * l - 1)) * s
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+  const m = l - c / 2
+
+  let r = 0
+  let g = 0
+  let b = 0
+  if (h < 60) {
+    r = c
+    g = x
+  } else if (h < 120) {
+    r = x
+    g = c
+  } else if (h < 180) {
+    g = c
+    b = x
+  } else if (h < 240) {
+    g = x
+    b = c
+  } else if (h < 300) {
+    r = x
+    b = c
+  } else {
+    r = c
+    b = x
+  }
+
+  return `#${rgbChannelToHex(r + m)}${rgbChannelToHex(g + m)}${rgbChannelToHex(b + m)}`
+}
+
+function getMermaidConfig(theme: ColorThemeSpec) {
+  const { tokens, mode } = theme
+  const background = hslChannelsToHex(tokens.background)
+  const card = hslChannelsToHex(tokens.card, background)
+  const surfaceDeep = hslChannelsToHex(tokens.surfaceDeep, card)
+  const secondary = hslChannelsToHex(tokens.secondary, surfaceDeep)
+  const muted = hslChannelsToHex(tokens.muted, surfaceDeep)
+  const foreground = hslChannelsToHex(tokens.foreground)
+  const mutedForeground = hslChannelsToHex(tokens.mutedForeground, foreground)
+  const secondaryForeground = hslChannelsToHex(tokens.secondaryForeground, foreground)
+  const frameBorder = hslChannelsToHex(tokens.frameBorder, foreground)
+  const border = hslChannelsToHex(tokens.border, frameBorder)
+  const primary = hslChannelsToHex(tokens.primary, foreground)
+  const primaryForeground = hslChannelsToHex(tokens.primaryForeground, background)
+  const statusInfo = hslChannelsToHex(tokens.statusInfo, primary)
+  const statusInfoForeground = hslChannelsToHex(tokens.statusInfoForeground, background)
+  const statusSuccess = hslChannelsToHex(tokens.statusSuccess, primary)
+  const statusWarning = hslChannelsToHex(tokens.statusWarning, primary)
+  const statusDanger = hslChannelsToHex(tokens.statusDanger, primary)
+
   return {
     startOnLoad: false,
     securityLevel: "strict" as const,
-    theme: isLight ? ("base" as const) : ("dark" as const),
-    themeVariables: isLight
-      ? {
-          primaryColor: "#ffffff",
-          primaryTextColor: "#16181d",
-          primaryBorderColor: "#475569",
-          lineColor: "#334155",
-          secondaryColor: "#f8fafc",
-          tertiaryColor: "#f1f5f9",
-          background: "#ffffff",
-          mainBkg: "#ffffff",
-          secondBkg: "#f8fafc",
-          nodeBorder: "#334155",
-          nodeTextColor: "#16181d",
-          clusterBkg: "#f8fafc",
-          clusterBorder: "#94a3b8",
-          edgeLabelBackground: "#ffffff",
-          actorBkg: "#ffffff",
-          actorBorder: "#d97706",
-          actorTextColor: "#16181d",
-          actorLineColor: "#475569",
-          signalColor: "#d97706",
-          signalTextColor: "#16181d",
-          labelTextColor: "#16181d",
-          fontSize: "13px",
-          fontFamily: "ui-monospace, 'Geist Mono', monospace",
-        }
-      : {
-          primaryColor: "#2a2500",
-          primaryTextColor: "#fecc17",
-          primaryBorderColor: "#4e4632",
-          lineColor: "#4e4632",
-          secondaryColor: "#1c1b1b",
-          tertiaryColor: "#131313",
-          background: "#0e0e0e",
-          mainBkg: "#1c1b1b",
-          secondBkg: "#201f1f",
-          nodeBorder: "#4e4632",
-          clusterBkg: "#201f1f",
-          clusterBorder: "#353534",
-          edgeLabelBackground: "#1c1b1b",
-          actorBkg: "#201f1f",
-          actorBorder: "#fecc17",
-          actorTextColor: "#e5e2e1",
-          actorLineColor: "#4e4632",
-          signalColor: "#fecc17",
-          signalTextColor: "#e5e2e1",
-          fontSize: "13px",
-          fontFamily: "ui-monospace, 'Geist Mono', monospace",
-        },
+    theme: "base" as const,
+    themeVariables: {
+      darkMode: mode === "dark",
+      background,
+      mainBkg: card,
+      nodeBkg: card,
+      secondBkg: surfaceDeep,
+      primaryColor: card,
+      primaryTextColor: foreground,
+      primaryBorderColor: frameBorder,
+      secondaryColor: secondary,
+      secondaryTextColor: secondaryForeground,
+      secondaryBorderColor: frameBorder,
+      tertiaryColor: surfaceDeep,
+      tertiaryTextColor: foreground,
+      tertiaryBorderColor: border,
+      lineColor: frameBorder,
+      defaultLinkColor: frameBorder,
+      arrowheadColor: frameBorder,
+      textColor: foreground,
+      titleColor: foreground,
+      nodeBorder: frameBorder,
+      nodeTextColor: foreground,
+      border2: border,
+      clusterBkg: surfaceDeep,
+      clusterBorder: border,
+      edgeLabelBackground: background,
+      labelBackgroundColor: card,
+      labelBoxBkgColor: surfaceDeep,
+      labelBoxBorderColor: frameBorder,
+      labelTextColor: foreground,
+      loopTextColor: foreground,
+      actorBkg: surfaceDeep,
+      actorBorder: primary,
+      actorTextColor: foreground,
+      actorLineColor: frameBorder,
+      signalColor: primary,
+      signalTextColor: foreground,
+      sequenceNumberColor: primaryForeground,
+      noteBkgColor: surfaceDeep,
+      noteTextColor: foreground,
+      noteBorderColor: statusWarning,
+      activationBkgColor: secondary,
+      activationBorderColor: frameBorder,
+      stateBkg: card,
+      stateLabelColor: foreground,
+      compositeBackground: background,
+      compositeTitleBackground: surfaceDeep,
+      compositeBorder: frameBorder,
+      altBackground: surfaceDeep,
+      transitionColor: frameBorder,
+      transitionLabelColor: foreground,
+      taskBkgColor: secondary,
+      taskBorderColor: frameBorder,
+      taskTextColor: foreground,
+      taskTextOutsideColor: foreground,
+      taskTextDarkColor: foreground,
+      taskTextLightColor: foreground,
+      activeTaskBkgColor: surfaceDeep,
+      activeTaskBorderColor: primary,
+      doneTaskBkgColor: muted,
+      doneTaskBorderColor: border,
+      critBkgColor: surfaceDeep,
+      critBorderColor: statusDanger,
+      sectionBkgColor: surfaceDeep,
+      sectionBkgColor2: card,
+      altSectionBkgColor: background,
+      excludeBkgColor: muted,
+      gridColor: border,
+      todayLineColor: statusDanger,
+      vertLineColor: statusInfo,
+      errorBkgColor: surfaceDeep,
+      errorTextColor: statusDanger,
+      rowOdd: card,
+      rowEven: surfaceDeep,
+      attributeBackgroundColorOdd: card,
+      attributeBackgroundColorEven: surfaceDeep,
+      classText: foreground,
+      pie1: statusInfo,
+      pie2: statusSuccess,
+      pie3: statusWarning,
+      pie4: statusDanger,
+      pie5: frameBorder,
+      pie6: mutedForeground,
+      pieTitleTextColor: foreground,
+      pieLegendTextColor: foreground,
+      pieSectionTextColor: statusInfoForeground,
+      fontSize: "13px",
+      fontFamily: "'JetBrains Mono', var(--font-geist-mono), monospace",
+    },
     flowchart: {
       useMaxWidth: true,
       htmlLabels: true,
@@ -158,23 +282,23 @@ function sanitizeChart(raw: string): string {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
+  const { activeTheme, activeThemeId } = useColorTheme()
+  const mermaidConfig = useMemo(() => getMermaidConfig(activeTheme), [activeTheme])
   const containerRef = useRef<HTMLDivElement>(null)
   const [svg, setSvg] = useState<string>("")
   const [error, setError] = useState<DiagramError | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  // Guard against React 18 StrictMode double-invoke and re-renders
-  const abortRef = useRef(false)
-  const renderKey = useRef(`${id}-${Date.now()}`)
-
   useEffect(() => {
-    abortRef.current = false
+    let cancelled = false
     setIsLoading(true)
     setError(null)
     setSvg("")
 
-    // Use a stable key per chart+id combo so rerenders from parent don't flicker
-    renderKey.current = `mld-${id}-${Date.now()}`
+    // Always use a unique sanitized render ID so Mermaid 11 never reuses stale SVG <defs> on theme swaps
+    globalRenderSeq += 1
+    const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "-") || "diagram"
+    const renderId = `mld-${safeId}-${globalRenderSeq}`
 
     let timeoutHandle: ReturnType<typeof setTimeout> | null = null
 
@@ -185,19 +309,23 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
       // ── Error Case 2: Empty chart ────────────────────────────────────────
       const clean = sanitizeChart(chart)
       if (!clean) {
-        setError({ code: "SYNTAX_ERROR", message: "Diagram code is empty." })
-        setIsLoading(false)
+        if (!cancelled) {
+          setError({ code: "SYNTAX_ERROR", message: "Diagram code is empty." })
+          setIsLoading(false)
+        }
         return
       }
 
       // ── Error Case 3: Security scan ──────────────────────────────────────
       if (SECURITY_PATTERNS.some((p) => p.test(clean))) {
-        setError({
-          code: "SECURITY_VIOLATION",
-          message: "Diagram contains disallowed content.",
-          details: "Remove script tags, event handlers, or javascript: URIs.",
-        })
-        setIsLoading(false)
+        if (!cancelled) {
+          setError({
+            code: "SECURITY_VIOLATION",
+            message: "Diagram contains disallowed content.",
+            details: "Remove script tags, event handlers, or javascript: URIs.",
+          })
+          setIsLoading(false)
+        }
         return
       }
 
@@ -207,12 +335,14 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
         firstToken.startsWith(t.toLowerCase())
       )
       if (!supported) {
-        setError({
-          code: "UNSUPPORTED_DIAGRAM",
-          message: `Diagram type "${firstToken}" is not supported.`,
-          details: `Supported: ${SUPPORTED_TYPES.join(", ")}`,
-        })
-        setIsLoading(false)
+        if (!cancelled) {
+          setError({
+            code: "UNSUPPORTED_DIAGRAM",
+            message: `Diagram type "${firstToken}" is not supported.`,
+            details: `Supported: ${SUPPORTED_TYPES.join(", ")}`,
+          })
+          setIsLoading(false)
+        }
         return
       }
 
@@ -222,21 +352,22 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
         const mod = await import("mermaid")
         mermaid = mod.default
       } catch (e) {
-        setError({
-          code: "INITIALIZATION_FAILED",
-          message: "Failed to load Mermaid library.",
-          details: String(e),
-        })
-        setIsLoading(false)
+        if (!cancelled) {
+          setError({
+            code: "INITIALIZATION_FAILED",
+            message: "Failed to load Mermaid library.",
+            details: String(e),
+          })
+          setIsLoading(false)
+        }
         return
       }
 
-      if (abortRef.current) return
+      if (cancelled) return
 
-      // Initialize with dynamic theme based on active DOM mode
+      // Initialize dynamically from activeTheme.tokens (strict securityLevel preserved)
       try {
-        const isLight = document.documentElement.getAttribute("data-theme-mode") === "light"
-        mermaid.initialize(getMermaidConfig(isLight))
+        mermaid.initialize(mermaidConfig)
       } catch (e) {
         // Non-fatal — continue with whatever state mermaid is in
         logger.warn("[MermaidDiagram] initialize warning:", e)
@@ -246,6 +377,7 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
       try {
         await mermaid.parse(clean)
       } catch (parseErr: unknown) {
+        if (cancelled) return
         const msg =
           parseErr instanceof Error ? parseErr.message : String(parseErr)
         setError({
@@ -257,13 +389,13 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
         return
       }
 
-      if (abortRef.current) return
+      if (cancelled) return
 
       // ── Error Case 7: Render timeout ─────────────────────────────────────
       let timedOut = false
       timeoutHandle = setTimeout(() => {
         timedOut = true
-        if (!abortRef.current) {
+        if (!cancelled) {
           setError({
             code: "RENDER_TIMEOUT",
             message: "Diagram took too long to render.",
@@ -275,10 +407,10 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
 
       // ── Render ────────────────────────────────────────────────────────────
       try {
-        const { svg: renderedSvg } = await mermaid.render(renderKey.current, clean)
+        const { svg: renderedSvg } = await mermaid.render(renderId, clean)
 
         if (timeoutHandle) clearTimeout(timeoutHandle)
-        if (timedOut || abortRef.current) return
+        if (timedOut || cancelled) return
 
         // Post-process SVG: remove fixed dimensions, let CSS control sizing
         const processed = renderedSvg
@@ -290,10 +422,10 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
         setError(null)
       } catch (renderErr: unknown) {
         if (timeoutHandle) clearTimeout(timeoutHandle)
-        if (timedOut || abortRef.current) return
+        if (timedOut || cancelled) return
         setError(classifyError(renderErr))
       } finally {
-        if (!timedOut && !abortRef.current) {
+        if (!timedOut && !cancelled) {
           setIsLoading(false)
         }
       }
@@ -302,27 +434,28 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
     run()
 
     return () => {
-      abortRef.current = true
+      cancelled = true
       if (timeoutHandle) clearTimeout(timeoutHandle)
       // Error Case 8: Cleanup on unmount — prevent stale SVG injection
       if (containerRef.current) containerRef.current.innerHTML = ""
     }
-  }, [chart, id])
+  }, [chart, id, activeThemeId, mermaidConfig])
 
   // ── Loading state ──────────────────────────────────────────────────────────
   if (isLoading) {
     return (
       <div
-        className={`mermaid-container flex items-center justify-center min-h-[200px] ${className ?? ""}`}
+        className={`mermaid-container flex items-center justify-center min-h-[200px] bg-card border-2 border-frame ink-frame-sm rounded-sm p-4 ${className ?? ""}`}
         role="status"
+        aria-live="polite"
         aria-label="Loading diagram"
       >
         <div className="text-center space-y-3">
           <div
-            className="mx-auto w-8 h-8 border-2 border-[#fecc17] border-t-transparent rounded-full animate-spin"
+            className="mx-auto w-8 h-8 border-2 border-status-warning border-t-transparent rounded-full animate-spin"
             aria-hidden="true"
           />
-          <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-zinc-500">
+          <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-muted-foreground">
             COMPILING_DIAGRAM...
           </p>
         </div>
@@ -334,23 +467,23 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
   if (error) {
     return (
       <div
-        className={`mermaid-container min-h-[200px] bg-[#1a0c0c] border border-destructive/50 p-4 space-y-3 ${className ?? ""}`}
+        className={`mermaid-container min-h-[200px] bg-card border-2 border-frame border-l-4 border-l-status-danger ink-frame-sm rounded-sm p-4 space-y-3 ${className ?? ""}`}
         role="alert"
         aria-label="Diagram error"
       >
         <div className="flex items-start gap-3">
-          <WarningIcon className="w-5 h-5 text-[#ff4d4d] mt-0.5 shrink-0" />
+          <WarningIcon className="w-5 h-5 text-status-danger mt-0.5 shrink-0" />
           <div className="flex-1 min-w-0 space-y-1">
-            <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-destructive font-bold">
+            <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-status-danger font-bold">
               DIAGRAM_ERR: {error.code.replace(/_/g, " ")}
             </p>
-            <p className="font-mono text-xs text-foreground">{error.message}</p>
+            <p className="font-mono text-xs text-foreground break-words">{error.message}</p>
             {error.details && (
               <details className="mt-2">
-                <summary className="font-mono text-[10px] tracking-widest uppercase text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none">
+                <summary className="font-mono text-[10px] tracking-widest uppercase text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none focus-ring rounded-sm">
                   SHOW_DETAILS
                 </summary>
-                <pre className="mt-2 font-mono text-[11px] bg-muted border border-border p-3 overflow-x-auto text-muted-foreground leading-relaxed">
+                <pre className="mt-2 font-mono text-[11px] bg-surface-deep border border-border rounded-sm p-3 overflow-x-auto text-muted-foreground leading-relaxed">
                   {error.details}
                 </pre>
               </details>
@@ -358,10 +491,10 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
           </div>
         </div>
         <details>
-          <summary className="font-mono text-[10px] tracking-widest uppercase text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none">
+          <summary className="font-mono text-[10px] tracking-widest uppercase text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none focus-ring rounded-sm">
             VIEW_SOURCE
           </summary>
-          <pre className="mt-2 font-mono text-[11px] bg-muted border border-border p-3 overflow-x-auto text-primary/70 leading-relaxed">
+          <pre className="mt-2 font-mono text-[11px] bg-surface-deep border border-border rounded-sm p-3 overflow-x-auto text-foreground leading-relaxed">
             {chart}
           </pre>
         </details>
@@ -373,7 +506,7 @@ export function MermaidDiagram({ chart, id, className }: MermaidDiagramProps) {
   return (
     <div
       ref={containerRef}
-      className={`mermaid-container w-full overflow-visible ${className ?? ""}`}
+      className={`mermaid-container w-full overflow-x-auto rounded-sm ${className ?? ""}`}
       role="img"
       aria-label="Diagram visualization"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: SVG is generated by mermaid with strict security level
