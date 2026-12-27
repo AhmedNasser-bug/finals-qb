@@ -1,21 +1,33 @@
 "use client"
 
 import { useGameEngine } from "@/lib/game-engine"
-import { formatTime, calculateGrade, calculateAccuracy, formatLabel } from "@/lib/mold-types"
+import { formatTime, calculateGrade, calculateAccuracy, formatLabel, gradeColor, gradeBgClass } from "@/lib/mold-types"
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { Check, ClipboardCopy, Zap } from "lucide-react"
 import {
   StatsGrid,
   SequenceMap,
   ModulePerformance,
 } from "@/components/mold/game/results-screen-components"
 
-import type { Question } from "@/lib/mold-types"
+import type { Question, LetterGrade } from "@/lib/mold-types"
 
 export interface ResultsScreenProps {
   onReturnHome: () => void
   onPlayAgain: () => void
   onReDrillMistakes?: (mistakeQuestions: Question[]) => void
+}
+
+function resolveGradeCssVar(g: string): string {
+  if (g === "S+") return "hsl(var(--grade-s-plus))"
+  if (g === "S") return "hsl(var(--grade-s))"
+  if (g === "A+") return "hsl(var(--grade-a-plus))"
+  if (g === "A") return "hsl(var(--grade-a))"
+  if (g === "B+") return "hsl(var(--grade-b))"
+  if (g === "C+") return "hsl(var(--grade-c))"
+  if (g === "D+") return "hsl(var(--grade-d))"
+  return "hsl(var(--grade-f))"
 }
 
 export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: ResultsScreenProps) {
@@ -32,18 +44,6 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
   const grade = calculateGrade(accuracyPct)
 
   const skipCount = answers.filter((a) => a === undefined).length
-
-  // Grade color — must match the LetterGrade values returned by calculateGrade()
-  // ("S+", "S", "A+", "A", "B+", "C+", "D+", "F") not bare "B" / "C".
-  function resolveGradeColor(g: string): string {
-    if (g === "S+" || g === "S") return "#fecc17"
-    if (g === "A+" || g === "A") return "#4ae176"
-    if (g === "B+") return "#67d7f0"
-    if (g === "C+") return "#fb8c00"
-    return "#ffb4ab" // D+, F
-  }
-
-  const gradeHex = resolveGradeColor(grade)
 
   // Accuracy bar: 10 segments, each represents 10% — filled count proportional to accuracy
   const filledSegments = Math.round((accuracyPct / 100) * 10)
@@ -136,88 +136,94 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [onPlayAgain, onReturnHome, onReDrillMistakes, mistakeQuestions])
 
+  const gradeTextClass = gradeColor(grade as LetterGrade)
+  const gradeFillClass = gradeBgClass(grade as LetterGrade)
+
   return (
-    <div className="flex-1 bg-background overflow-y-auto animate-fade-in">
-      <style>{`
-        .grade-text-dynamic {
-          color: ${gradeHex};
-        }
-        .grade-spotlight-dynamic {
-          background-color: ${gradeHex};
-        }
-        .grade-glow-dynamic {
-          box-shadow: 0 0 40px ${gradeHex}20;
-        }
-        .grade-letter-dynamic {
-          font-size: clamp(72px, 10vw, 128px);
-        }
-      `}</style>
-      <div className="max-w-6xl mx-auto p-4 md:p-8 lg:p-12 flex flex-col gap-8 md:gap-12">
+    <div className="flex-1 tex-surface overflow-y-auto animate-fade-in">
+      <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8 lg:p-12 flex flex-col gap-8 md:gap-10">
 
         {/* ── Header ── */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border pb-8">
-          <div className="flex flex-col gap-2 min-w-0 flex-1">
-            <span className="font-mono text-xs tracking-[0.3em] text-emerald-400 uppercase font-bold">
-              QUIZ COMPLETE // {mode.toUpperCase()} // {config.difficulty ?? "STANDARD"}
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-2 border-frame pb-6">
+          <div className="flex flex-col gap-2.5 min-w-0 flex-1">
+            <span className="ink-stamp self-start max-w-full inline-flex items-center gap-1.5 bg-status-success text-status-success-foreground px-2.5 py-1 text-[10px] tracking-[0.14em]">
+              <Check className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 break-words">QUIZ COMPLETE // {mode.toUpperCase()} // {config.difficulty ?? "STANDARD"}</span>
             </span>
-            <h1 className="font-sans font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tighter text-foreground uppercase break-words">
+            <h1 className="font-serif font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight text-foreground uppercase break-words">
               QUIZ RESULTS
             </h1>
           </div>
-          <div className="flex flex-col items-start md:items-end gap-1">
-            <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">FINAL GRADE</span>
+          <div className="flex flex-col items-start md:items-end gap-1 shrink-0">
+            <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+              FINAL GRADE
+            </span>
             <div className="flex items-center gap-4">
-              <span className="font-mono text-6xl md:text-7xl font-black leading-none drop-shadow-[0_0_20px_rgba(254,204,23,0.2)] grade-text-dynamic">
+              <span className={cn("font-mono text-5xl sm:text-6xl md:text-7xl font-black leading-none tabular-nums", gradeTextClass)}>
                 {grade}
               </span>
-              <div className="flex flex-col">
-                <span className="font-mono text-xl text-foreground font-bold">{accuracyPct}%</span>
-                <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">ACCURACY</span>
+              <div className="flex flex-col border-l-2 border-frame pl-3">
+                <span className="font-mono text-xl text-foreground font-black tabular-nums">{accuracyPct}%</span>
+                <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">ACCURACY</span>
               </div>
             </div>
           </div>
         </header>
 
-        {/* ── Result header & Grade spotlight ── */}
+        {/* ── Result header & Hard-ink Grade Stamp ── */}
         <section className="flex flex-col items-center gap-6">
-          <span className="font-mono text-[10px] tracking-[0.4em] text-primary uppercase font-bold">
+          <span className="ink-stamp bg-surface-deep text-foreground px-3 py-1 text-[10px] tracking-[0.18em]">
             PERFORMANCE TELEMETRY
           </span>
 
-          {/* Grade box */}
-          <div className="relative">
+          {/* Hard-ink archival stamp */}
+          <div className="ink-frame bg-card p-3 sm:p-4 -rotate-2 rounded-sm">
             <div
-              className="absolute inset-0 blur-3xl opacity-40 pointer-events-none grade-spotlight-dynamic"
-            />
-            <div className="relative w-48 h-48 md:w-64 md:h-64 bg-panel border border-border flex items-center justify-center overflow-hidden grade-glow-dynamic rounded">
-              <div className="scanlines absolute inset-0 pointer-events-none opacity-20" />
-              <span
-                className="font-sans font-black leading-none tracking-tighter z-10 select-none grade-letter-dynamic grade-text-dynamic"
-              >
+              className={cn(
+                "w-44 h-44 sm:w-48 sm:h-48 md:w-56 md:h-56 border-2 border-dashed border-current flex flex-col items-center justify-center gap-2 rounded-sm bg-surface-deep/50",
+                gradeTextClass
+              )}
+            >
+              <span className="font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                EXAMINER STAMP
+              </span>
+              <span className="font-serif font-black leading-none tracking-tight select-none tabular-nums text-7xl sm:text-8xl md:text-[6.5rem]">
                 {grade}
+              </span>
+              <span className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase border-t border-current pt-1.5 tabular-nums">
+                {accuracyPct}% VERIFIED
               </span>
             </div>
           </div>
 
           {/* Accuracy coefficient + segmented bar */}
           <div className="w-full max-w-2xl space-y-2">
-            <div className="flex justify-between items-end">
-              <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
+            <div className="flex flex-wrap justify-between items-end gap-2">
+              <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
                 ACCURACY RATE
               </span>
-              <span className="font-mono text-2xl font-black grade-text-dynamic">
+              <span className={cn("font-mono text-2xl font-black tabular-nums", gradeTextClass)}>
                 {accuracyPct}%
               </span>
             </div>
-            <div className="flex w-full gap-1 h-4">
+            {/* h-5 (20px) - border-2 (4px) - p-0.5 (4px) = 12px inner fill height */}
+            <div
+              role="progressbar"
+              aria-valuenow={accuracyPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Accuracy rate: ${accuracyPct}%`}
+              className="flex w-full gap-1 h-5 p-0.5 bg-card border-2 border-frame rounded-sm"
+            >
               {Array.from({ length: 10 }).map((_, i) => (
                 <div
                   key={i}
+                  aria-hidden="true"
                   className={cn(
-                    "flex-1 h-full transition-all duration-300 rounded-sm",
+                    "flex-1 h-full transition-colors duration-300 rounded-[1px]",
                     i < filledSegments
-                      ? "bg-emerald-500 shadow-[0_0_8px_rgba(74,225,118,0.3)]"
-                      : "bg-secondary"
+                      ? cn(gradeFillClass, "border border-frame/30")
+                      : "bg-surface-deep border border-frame/15"
                   )}
                 />
               ))}
@@ -226,7 +232,7 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
         </section>
 
         {/* ── Telemetry and Sequence map ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <StatsGrid
             bestStreak={bestStreak}
             elapsedSeconds={elapsedSeconds}
@@ -247,53 +253,64 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
         {/* ── Module performance ── */}
         <ModulePerformance
           modules={modules}
-          resolveGradeColor={resolveGradeColor}
+          resolveGradeColor={resolveGradeCssVar}
         />
 
         {/* ── Bottom action HUD ── */}
-        <footer className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-border">
-          <div className="flex items-center gap-3">
-            <button type="button"
+        <footer className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pt-6 border-t-2 border-frame">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
               onClick={handleCopySummary}
               aria-label="Copy performance summary to clipboard"
               title="Copy formatted results to clipboard"
               className={cn(
-                "px-4 py-2.5 rounded border font-mono text-xs transition-colors focus-ring flex items-center gap-2",
+                "px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 cursor-pointer",
+                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                 copiedSummary
-                  ? "border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold"
-                  : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-border/80"
+                  ? "ink-frame-sm bg-status-success text-status-success-foreground"
+                  : "ink-btn bg-card hover:bg-secondary text-foreground"
               )}
             >
-              <span>{copiedSummary ? "COPIED SUMMARY ✓" : "📋 COPY SUMMARY"}</span>
+              {copiedSummary ? (
+                <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <ClipboardCopy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>{copiedSummary ? "COPIED SUMMARY ✓" : "COPY SUMMARY"}</span>
             </button>
-            <span className="hidden sm:inline font-mono text-[10px] text-muted-foreground">
+            <span className="hidden sm:inline font-mono text-[10px] font-bold text-muted-foreground tracking-[0.08em]">
               {mistakeQuestions.length > 0 ? "[R] Re-drill Mistakes • [↵] Play Again • [ESC] Home" : "[↵ / R] Play Again • [ESC / H] Home"}
             </span>
           </div>
           <div className="flex flex-wrap gap-3 w-full md:w-auto">
             {mistakeQuestions.length > 0 && onReDrillMistakes && (
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => onReDrillMistakes(mistakeQuestions)}
                 aria-label={`Re-drill ${mistakeQuestions.length} mistakes (Press R)`}
                 title="Immediately launch remediation session drilling only missed questions"
-                className="flex-1 md:flex-none px-6 py-3 bg-amber-500/10 hover:bg-amber-500/20 text-primary border border-primary/40 font-mono text-xs font-black tracking-widest uppercase btn-depress focus-ring rounded"
+                className="flex-1 md:flex-none min-w-0 px-5 py-3 ink-btn bg-status-warning text-status-warning-foreground hover:bg-foreground hover:text-background font-mono text-xs font-black tracking-[0.14em] uppercase inline-flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
-                ⚡ RE-DRILL {mistakeQuestions.length} MISTAKES [R]
+                <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>RE-DRILL {mistakeQuestions.length} MISTAKES [R]</span>
               </button>
             )}
-            <button type="button"
+            <button
+              type="button"
               onClick={onReturnHome}
               aria-label="Return home (Esc or H)"
               title="Return to core dashboard (Press Esc or H)"
-              className="flex-1 md:flex-none px-8 py-3 bg-secondary text-foreground font-mono text-xs font-black tracking-widest uppercase btn-depress hover:bg-secondary/80 transition-colors focus-ring rounded"
+              className="flex-1 md:flex-none min-w-0 px-6 sm:px-8 py-3 ink-btn bg-card hover:bg-secondary text-foreground font-mono text-xs font-black tracking-[0.14em] uppercase cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               RETURN TO HOME [ESC]
             </button>
-            <button type="button"
+            <button
+              type="button"
               onClick={onPlayAgain}
               aria-label="Play again (Enter)"
               title="Start a new session in this mode (Press Enter)"
-              className="flex-1 md:flex-none px-10 py-3 cta-gradient font-mono text-xs font-black tracking-widest uppercase btn-depress focus-ring rounded border-glow"
+              className="flex-1 md:flex-none min-w-0 px-8 sm:px-10 py-3 ink-btn-primary font-mono text-xs font-black tracking-[0.14em] uppercase cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               PLAY AGAIN [↵]
             </button>

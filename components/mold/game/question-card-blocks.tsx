@@ -6,18 +6,18 @@ import type { QuestionHeaderProps, QuestionContentProps } from "@/components/mol
 
 export function QuestionHeader({ question, currentIndex, grade, gradeColor }: QuestionHeaderProps) {
   return (
-    <div className="flex justify-between items-start shrink-0">
-      <span className="font-mono text-[10px] tracking-[0.3em] text-zinc-500 uppercase">
+    <div className="flex flex-wrap justify-between items-start shrink-0 gap-3 pb-3 border-b-2 border-frame/20">
+      <span className="ink-stamp inline-block bg-surface-deep text-foreground px-2.5 py-1 text-[10px] tracking-[0.14em] tabular-nums break-words max-w-full min-w-0">
         CHALLENGE_ID: {formatLabel(question.category ?? "")}_{String(currentIndex + 1).padStart(2, "0")}
       </span>
-      <div className="text-right">
+      <div className="inline-flex flex-col items-end shrink-0 border-2 border-frame bg-surface-deep px-2.5 py-1 rounded-sm">
         <span
-          className="font-mono text-4xl font-black tracking-tighter leading-none block"
+          className="font-mono text-3xl sm:text-4xl font-black tracking-tighter leading-none block tabular-nums"
           style={{ color: gradeColor }}
         >
           {grade}
         </span>
-        <span className="font-mono text-[9px] tracking-widest uppercase text-[#4ae176]">
+        <span className="font-mono text-[9px] font-bold tracking-[0.14em] uppercase text-status-success">
           CURRENT_PERFORMANCE
         </span>
       </div>
@@ -38,9 +38,12 @@ export function QuestionContent({
       return (
         <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-4 lg:gap-8 flex-1 min-h-0">
           {/* LEFT: question text + options */}
-          <div className="flex flex-col gap-4 overflow-y-auto min-h-0">
-            <div className="space-y-2 shrink-0">
-              <h2 className="font-sans text-xl md:text-2xl font-bold text-foreground leading-tight tracking-tight text-pretty">
+          <div className="flex flex-col gap-4 overflow-y-auto min-h-0 min-w-0">
+            <div className="space-y-2 shrink-0 min-w-0">
+              <h2
+                dir="auto"
+                className="font-serif text-xl sm:text-2xl font-bold text-foreground leading-snug tracking-tight text-pretty break-words"
+              >
                 <span id={question.id}>
                   {hasDedicatedDiagram ? (
                     <span dangerouslySetInnerHTML={{
@@ -57,7 +60,7 @@ export function QuestionContent({
                   )}
                 </span>
               </h2>
-              <p className="font-mono text-[11px] text-muted-foreground uppercase tracking-widest">
+              <p className="font-mono text-[11px] font-bold text-muted-foreground uppercase tracking-[0.16em]">
                 {question.difficulty} &mdash; {question.type === "TrueFalse" ? "True / False" : "MCQ"}
               </p>
             </div>
@@ -80,9 +83,12 @@ export function QuestionContent({
 
   // Single-column (no diagram or diagram-below)
   return (
-    <div className="flex flex-col gap-4">
-      <div className="space-y-2">
-        <h2 className="font-sans text-2xl md:text-3xl font-bold text-foreground leading-tight tracking-tight text-pretty">
+    <div className="flex flex-col gap-4 min-w-0">
+      <div className="space-y-2 min-w-0">
+        <h2
+          dir="auto"
+          className="font-serif text-2xl sm:text-3xl font-bold text-foreground leading-snug tracking-tight text-pretty break-words"
+        >
           <span id={question.id}>
             {hasDedicatedDiagram ? (
               <span dangerouslySetInnerHTML={{
@@ -99,7 +105,7 @@ export function QuestionContent({
             )}
           </span>
         </h2>
-        <p className="font-sans text-sm text-zinc-400">
+        <p className="font-mono text-[11px] font-bold text-muted-foreground uppercase tracking-[0.16em]">
           {question.difficulty} &mdash; {question.type === "TrueFalse" ? "True / False" : "Multiple Choice"}
         </p>
       </div>

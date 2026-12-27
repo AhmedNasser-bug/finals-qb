@@ -10,18 +10,22 @@ import { X } from "lucide-react"
 
 export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
   const { isOpen, setIsOpen, toggleCheatSheet, entries, clearEntries } = useCheatSheet()
+  void subjectId
 
-  // Ctrl + ` (Backtick) global keyboard toggle (only when active in GameRunner)
+  // Ctrl + ` (Backtick) global keyboard toggle and Escape dismissal when open
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && (e.key === "`" || e.key === "~")) {
         e.preventDefault()
         toggleCheatSheet()
+      } else if (e.key === "Escape" && isOpen) {
+        e.preventDefault()
+        setIsOpen(false)
       }
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [toggleCheatSheet])
+  }, [toggleCheatSheet, isOpen, setIsOpen])
 
   // Reverse entries so the most recently flagged questions appear at the top
   const reversedEntries = [...entries].reverse()
@@ -32,7 +36,7 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 animate-fade-in cursor-pointer"
+          className="fixed inset-0 bg-foreground/75 z-40 animate-fade-in cursor-pointer"
           aria-hidden="true"
         />
       )}
@@ -42,45 +46,46 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
         role="dialog"
         aria-modal="true"
         aria-label="Review Deck Drawer"
+        aria-hidden={!isOpen}
         tabIndex={-1}
         onKeyDown={(e) => e.stopPropagation()} // Stop keyboard propagation to game card
         className={cn(
-          "fixed top-0 right-0 z-50 h-screen w-full max-w-md md:max-w-2xl bg-card border-l border-border shadow-2xl flex flex-col transition-all duration-300 transform select-text",
-          isOpen ? "translate-x-0" : "translate-x-full"
+          "fixed top-0 right-0 z-50 h-screen w-full max-w-md md:max-w-2xl tex-surface border-l-[2.5px] border-frame flex flex-col transition-transform duration-300 transform select-text",
+          isOpen ? "translate-x-0" : "translate-x-full invisible pointer-events-none"
         )}
       >
-        <div className="scanlines absolute inset-0 opacity-[0.03] pointer-events-none z-0" />
-
         {/* Panel Header */}
-        <div className="relative z-10 bg-panel border-b border-border px-4 py-4 shrink-0 flex justify-between items-start font-mono">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs uppercase tracking-wider text-foreground font-bold font-mono">
+        <div className="relative z-10 tex-surface-deep border-b-2 border-frame px-4 py-4 shrink-0 flex flex-wrap justify-between items-start gap-3 font-mono">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-serif text-base sm:text-lg font-black uppercase tracking-tight text-foreground">
                 STUDY DECK // REVIEW PANEL
               </span>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 bg-primary/10 text-primary border border-primary/20 rounded">
+              <span className="ink-stamp text-[10px] px-2 py-0.5 bg-primary text-primary-foreground leading-none tabular-nums">
                 {entries.length} ITEMS
               </span>
             </div>
-            <p className="font-sans text-[11px] text-muted-foreground max-w-md leading-normal">
+            <p className="font-sans text-xs text-muted-foreground max-w-md leading-relaxed">
               Review full explanations for questions where you requested hints or provided incorrect responses.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {entries.length > 0 && (
-              <button type="button"
+              <button
+                type="button"
                 onClick={clearEntries}
                 aria-label="Clear Deck"
-                className="text-muted-foreground hover:text-destructive font-mono text-[10px] uppercase border border-border hover:border-destructive/30 bg-secondary px-2.5 py-1 rounded transition-all cursor-pointer focus-ring"
+                className="ink-btn bg-card hover:bg-status-danger hover:text-status-danger-foreground text-foreground font-mono text-[10px] font-bold uppercase tracking-[0.12em] px-2.5 py-1.5 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 Clear Deck
               </button>
             )}
-            <button type="button"
+            <button
+              type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close study deck review drawer"
-              className="text-muted-foreground hover:text-foreground p-1 border border-border hover:border-primary/50 transition-colors cursor-pointer rounded"
+              className="ink-btn bg-card hover:bg-primary hover:text-primary-foreground text-foreground p-1.5 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -88,10 +93,10 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
         </div>
 
         {/* Panel Body / Scrollable Cards */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 min-w-0">
           {entries.length === 0 ? (
-            <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border/80 rounded p-6 text-center space-y-2">
-              <span className="font-mono text-xl text-muted-foreground">0_ENTRIES</span>
+            <div className="ink-frame-sm bg-card border-dashed h-64 flex flex-col items-center justify-center rounded-sm p-6 text-center space-y-2">
+              <span className="font-mono text-xl font-black text-foreground tabular-nums">0_ENTRIES</span>
               <div className="font-sans text-xs text-muted-foreground max-w-xs leading-relaxed">
                 No mistakes or hint requests recorded yet. Questions you struggle with or use hints on will automatically accumulate in this deck for instant review.
               </div>
@@ -107,39 +112,40 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
                 <div
                   key={entry.id}
                   className={cn(
-                    "bg-panel border border-border p-4 md:p-5 rounded shadow-sm space-y-4 transition-all",
-                    entry.gotWrong 
-                      ? "border-destructive/30" 
-                      : "border-primary/30"
+                    "ink-frame-sm bg-card p-4 md:p-5 rounded-sm border-l-[6px] space-y-4 min-w-0",
+                    entry.gotWrong
+                      ? "border-l-status-danger"
+                      : "border-l-status-warning"
                   )}
                 >
                   {/* Card Meta Header */}
-                  <div className="flex justify-between items-start gap-4">
+                  <div className="flex flex-wrap justify-between items-start gap-2">
                     <div className="flex flex-wrap gap-1.5 items-center">
                       <span className={cn(
-                        "text-[9px] font-mono font-bold tracking-wider px-2 py-0.5 rounded border uppercase leading-none",
-                        entry.gotWrong 
-                          ? "bg-red-950/30 text-red-400 border-red-500/30" 
-                          : "bg-amber-950/30 text-amber-400 border-amber-500/30"
+                        "ink-stamp text-[9px] px-2 py-0.5 leading-none",
+                        entry.gotWrong
+                          ? "bg-status-danger text-status-danger-foreground border-status-danger"
+                          : "bg-status-warning text-status-warning-foreground border-status-warning"
                       )}>
-                        {statusStr}
+                        {entry.gotWrong ? "✕ " : "! "}{statusStr}
                       </span>
-                      <span className="text-[9px] font-mono px-1.5 py-0.5 bg-zinc-900 rounded text-zinc-400 uppercase leading-none">
+                      <span className="ink-stamp text-[9px] px-2 py-0.5 bg-surface-deep text-foreground leading-none">
                         {entry.difficulty}
                       </span>
                     </div>
-                    <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest leading-none">
+                    <span className="font-mono text-[9px] font-bold text-muted-foreground uppercase tracking-[0.14em] leading-none break-words">
                       {formatLabel(entry.category)}
                     </span>
                   </div>
 
                   {/* Question Prompt */}
-                  <div className="space-y-1">
-                    <span className="block font-mono text-[9px] text-zinc-500 uppercase tracking-wider">
+                  <div className="space-y-1 min-w-0">
+                    <span className="block font-mono text-[9px] font-bold text-muted-foreground uppercase tracking-[0.14em]">
                       Question:
                     </span>
                     <p
-                      className="font-sans text-sm font-semibold leading-relaxed text-[#e5e2e1] text-pretty"
+                      dir="auto"
+                      className="font-serif text-sm sm:text-base font-bold leading-snug text-foreground text-pretty break-words"
                       dangerouslySetInnerHTML={{
                         __html: DOMPurify.sanitize(renderMath(entry.question))
                       }}
@@ -148,8 +154,8 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
 
                   {/* Options List */}
                   {entry.options && entry.options.length > 0 && (
-                    <div className="space-y-1.5">
-                      <span className="block font-mono text-[9px] text-zinc-500 uppercase tracking-wider">
+                    <div className="space-y-1.5 min-w-0">
+                      <span className="block font-mono text-[9px] font-bold text-muted-foreground uppercase tracking-[0.14em]">
                         Options:
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -159,18 +165,22 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
                             <div
                               key={opt.label}
                               className={cn(
-                                "p-2 border rounded font-mono flex items-start gap-2",
+                                "p-2.5 border-2 rounded-sm font-mono flex items-start gap-2 min-w-0",
                                 isCorrect
-                                  ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-400"
-                                  : "bg-zinc-900/40 border-zinc-800/80 text-zinc-500"
+                                  ? "bg-status-success/10 border-status-success border-l-4 text-foreground"
+                                  : "bg-surface-deep/60 border-border text-muted-foreground"
                               )}
                             >
+                              {isCorrect && (
+                                <span className="text-status-success font-black shrink-0" aria-hidden="true">✓</span>
+                              )}
                               <span className="font-black shrink-0">{opt.label}:</span>
-                              <span 
-                                className="font-sans shrink-0 max-w-[90%]"
+                              <span
+                                dir="auto"
+                                className="font-sans min-w-0 flex-1 break-words"
                                 dangerouslySetInnerHTML={{
                                   __html: DOMPurify.sanitize(renderMath(opt.text))
-                                }} 
+                                }}
                               />
                             </div>
                           )
@@ -180,13 +190,14 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
                   )}
 
                   {/* Explanation Block */}
-                  <div className="space-y-2 border-t border-zinc-800/80 pt-3">
-                    <span className="block font-mono text-[9px] text-[#4ae176] uppercase tracking-wider">
-                      Explanation:
+                  <div className="space-y-2 border-t-2 border-border pt-3 min-w-0">
+                    <span className="block font-mono text-[10px] font-bold text-status-success uppercase tracking-[0.14em]">
+                      ✓ Explanation:
                     </span>
-                    <div className="border-l-2 border-[#4ae176]/40 bg-emerald-950/[0.04] p-3 rounded-r">
+                    <div className="border-2 border-border border-l-4 border-l-status-success bg-status-success/10 p-3 rounded-sm">
                       <p
-                        className="font-sans text-xs leading-relaxed text-zinc-300 italic text-pretty"
+                        dir="auto"
+                        className="font-sans text-xs sm:text-sm leading-relaxed text-foreground italic text-pretty break-words"
                         dangerouslySetInnerHTML={{
                           __html: DOMPurify.sanitize(renderMath(entry.explanation || ""))
                         }}

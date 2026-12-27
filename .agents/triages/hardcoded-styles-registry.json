@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T06:33:39Z",
-  "totalRefactorsCompleted": 37,
+  "lastAudit": "2026-12-27T06:43:15Z",
+  "totalRefactorsCompleted": 43,
   "history": [
     {
       "date": "2026-09-18",
@@ -259,6 +259,48 @@
       "component": "components/mold/game/game-error-boundary.tsx",
       "violationsRemoved": 0,
       "tokensApplied": ["tex-surface", "ink-frame", "ink-stamp", "ink-btn-primary", "bg-card", "bg-surface-deep", "bg-status-danger", "text-status-danger-foreground", "border-t-status-danger", "text-foreground", "border-frame", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/question-card-builder.tsx",
+      "violationsRemoved": 25,
+      "tokensApplied": ["ink-frame", "ink-frame-sm", "ink-btn", "ink-stamp", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-primary", "bg-primary/15", "text-primary-foreground", "text-foreground", "text-muted-foreground", "bg-status-success/10", "bg-status-success", "text-status-success", "text-status-success-foreground", "border-status-success", "border-l-status-success", "bg-status-danger/10", "bg-status-danger", "text-status-danger", "text-status-danger-foreground", "border-status-danger", "border-t-status-danger", "text-status-warning", "border-t-status-warning", "bg-status-info", "text-status-info", "text-status-info-foreground", "border-status-info", "border-l-status-info", "border-frame", "border-border", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/question-card-blocks.tsx",
+      "violationsRemoved": 3,
+      "tokensApplied": ["ink-stamp", "bg-surface-deep", "text-foreground", "text-muted-foreground", "text-status-success", "border-frame", "rounded-sm", "font-serif", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/question-card-components.tsx",
+      "violationsRemoved": 6,
+      "tokensApplied": ["ink-btn", "ink-stamp", "bg-card", "bg-surface-deep/60", "hover:bg-secondary", "bg-primary", "bg-primary/15", "text-primary-foreground", "text-foreground", "text-muted-foreground", "bg-status-success/10", "bg-status-success", "text-status-success", "text-status-success-foreground", "border-status-success", "bg-status-danger/10", "bg-status-danger", "text-status-danger", "text-status-danger-foreground", "border-status-danger", "border-frame", "border-border", "rounded-sm", "focus-visible:outline-foreground", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/results-screen.tsx",
+      "violationsRemoved": 14,
+      "tokensApplied": ["tex-surface", "ink-frame", "ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-stamp", "bg-card", "bg-surface-deep", "hover:bg-secondary", "hover:bg-foreground", "hover:text-background", "text-foreground", "text-muted-foreground", "bg-status-success", "text-status-success-foreground", "bg-status-warning", "text-status-warning-foreground", "border-frame", "gradeColor", "gradeBgClass", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/results-screen-components.tsx",
+      "violationsRemoved": 11,
+      "tokensApplied": ["ink-frame", "ink-frame-sm", "ink-stamp", "bg-frame", "bg-card", "bg-surface-deep", "text-foreground", "text-muted-foreground", "bg-status-success", "text-status-success", "text-status-success-foreground", "bg-status-danger", "text-status-danger-foreground", "text-status-warning", "border-frame", "gradeColor", "gradeBgClass", "rounded-sm", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/cheat-sheet-terminal.tsx",
+      "violationsRemoved": 25,
+      "tokensApplied": ["bg-foreground/75", "tex-surface", "tex-surface-deep", "ink-frame-sm", "ink-btn", "ink-stamp", "bg-card", "bg-surface-deep", "bg-surface-deep/60", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "bg-status-success/10", "text-status-success", "border-status-success", "border-l-status-success", "bg-status-danger", "hover:bg-status-danger", "hover:text-status-danger-foreground", "text-status-danger-foreground", "border-status-danger", "border-l-status-danger", "bg-status-warning", "text-status-warning-foreground", "border-status-warning", "border-l-status-warning", "border-frame", "border-border", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono"],
       "testsPassing": true
     }
   ]
