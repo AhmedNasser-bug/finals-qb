@@ -7,11 +7,11 @@ interface RevenueCatLogoProps extends React.SVGProps<SVGSVGElement> {
 
 /**
  * Official RevenueCat Brand Mark SVG
- * Signature Brand Coral: #F2545B
+ * Adapts to currentColor / semantic archival ink tokens across all 12 themes.
  */
 export function RevenueCatLogo({
   className = "w-4 h-4",
-  color = "#F2545B",
+  color = "currentColor",
   "aria-hidden": ariaHidden = true,
   ...props
 }: RevenueCatLogoProps) {
@@ -22,7 +22,7 @@ export function RevenueCatLogo({
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden={ariaHidden}
-      fill={color === "currentColor" ? "currentColor" : color}
+      fill={color}
       {...props}
     >
       <title>RevenueCat</title>
@@ -46,11 +46,11 @@ export function RevenueCatBadge({
       href="https://www.revenuecat.com"
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center gap-2 px-3 py-1.5 border border-[#F2545B]/40 bg-[#F2545B]/10 hover:bg-[#F2545B]/20 transition-all rounded font-mono text-[10px] tracking-widest text-[#F2545B] font-bold uppercase shadow-[0_0_12px_rgba(242,84,91,0.18)] group ${className}`}
+      className={`ink-btn bg-card text-foreground hover:bg-secondary inline-flex items-center gap-2 px-3 py-1.5 rounded-sm font-mono text-[10px] font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground max-w-full ${className}`}
       title="RevenueCat In-App Subscriptions and Web Billing"
     >
-      <RevenueCatLogo className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-110" />
-      <span className="group-hover:text-white transition-colors">{label}</span>
+      <RevenueCatLogo className="w-3.5 h-3.5 shrink-0 text-status-danger" aria-hidden={true} />
+      <span className="truncate">{label}</span>
     </a>
   )
 }

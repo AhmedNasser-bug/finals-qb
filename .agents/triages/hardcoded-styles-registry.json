@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T19:28:22Z",
-  "totalRefactorsCompleted": 73,
+  "lastAudit": "2026-12-27T19:35:07Z",
+  "totalRefactorsCompleted": 77,
   "history": [
     {
       "date": "2026-09-18",
@@ -553,6 +553,34 @@
       "component": "components/mold/analytics/analytics-dashboard.tsx",
       "violationsRemoved": 39,
       "tokensApplied": ["tex-surface", "tex-surface-deep", "ink-frame", "ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-input", "ink-stamp", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "border-l-primary", "bg-status-success", "text-status-success", "text-status-success-foreground", "bg-status-warning", "text-status-warning", "text-status-warning-foreground", "hover:border-status-warning", "bg-status-danger", "text-status-danger", "text-status-danger-foreground", "bg-status-info", "text-status-info", "text-status-info-foreground", "text-cat-2", "gradeColor", "border-frame", "border-border", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono", "tabular-nums"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "app/pricing/page.tsx",
+      "violationsRemoved": 24,
+      "tokensApplied": ["tex-surface", "ink-frame", "ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-stamp", "bg-card", "bg-surface-deep", "bg-surface-deep/60", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "bg-primary/15", "text-primary-foreground", "decoration-primary", "border-t-primary", "bg-status-success", "text-status-success", "text-status-success-foreground", "border-l-status-success", "text-status-warning", "hover:text-status-warning", "border-status-danger", "border-l-status-danger", "text-status-danger", "border-frame", "border-frame/25", "border-frame/30", "border-frame/50", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono", "tabular-nums"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/payment/paywall-modal.tsx",
+      "violationsRemoved": 15,
+      "tokensApplied": ["bg-foreground/75", "tex-surface", "ink-frame", "ink-frame-sm", "ink-btn", "ink-btn-primary", "ink-stamp", "bg-card", "bg-surface-deep", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "decoration-primary", "border-t-primary", "bg-status-success", "text-status-success", "text-status-success-foreground", "border-status-success", "border-l-status-success", "text-status-warning", "hover:text-status-warning", "text-status-danger", "border-status-danger", "border-l-status-danger", "text-status-info", "border-frame", "border-frame/25", "border-frame/50", "text-foreground", "text-muted-foreground", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-sans", "font-mono", "tabular-nums"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/payment/revenuecat-logo.tsx",
+      "violationsRemoved": 6,
+      "tokensApplied": ["currentColor", "ink-btn", "bg-card", "hover:bg-secondary", "text-foreground", "text-status-danger", "rounded-sm", "focus-visible:outline-foreground", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "app/layout.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["hsl(var(--primary))", "hsl(var(--primary-foreground))", "hsl(var(--card))", "hsl(var(--foreground))", "hsl(var(--background))", "hsl(var(--muted))", "hsl(var(--muted-foreground))", "hsl(var(--surface-deep))", "hsl(var(--status-danger))", "hsl(var(--status-success))", "hsl(var(--status-warning))", "hsl(var(--frame-border))", "hsl(var(--shadow-ink))", "var(--font-serif)", "var(--font-sans)", "var(--font-mono)"],
       "testsPassing": true
     }
   ]

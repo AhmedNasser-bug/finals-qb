@@ -12,7 +12,6 @@ import {
   ExternalLink,
   Loader2,
   AlertTriangle,
-  HelpCircle,
 } from "lucide-react"
 import { usePurchases } from "@/lib/revenuecat/purchases-context"
 import {
@@ -21,6 +20,22 @@ import {
 } from "@/lib/revenuecat/revenuecat-types"
 import type { Package } from "@revenuecat/purchases-js"
 import { RevenueCatLogo, RevenueCatBadge } from "@/components/mold/payment/revenuecat-logo"
+
+const FOCUS_CLASS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+
+const COMPARISON_ROWS: ReadonlyArray<{
+  capability: string
+  free: string
+  pro: string
+}> = [
+  { capability: "Included Practice Quizzes", free: "Unlimited", pro: "Unlimited" },
+  { capability: "All 7 Game Modes (Speedrun, Survival, Blitz)", free: "Included", pro: "Included" },
+  { capability: "Autonomous AI Subject & Exam Synthesis", free: "—", pro: "Unlimited" },
+  { capability: "LaTeX & Mermaid Diagram Question Builder", free: "—", pro: "Included" },
+  { capability: "Spaced Repetition & Cognitive Insights", free: "—", pro: "Advanced Kernel" },
+  { capability: "RevenueCat Self-Service Management", free: "—", pro: "1-Click Portal" },
+]
 
 export default function PricingPage() {
   const {
@@ -94,14 +109,14 @@ export default function PricingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary selection:text-black">
+    <div className="min-h-screen tex-surface text-foreground flex flex-col selection:bg-primary selection:text-primary-foreground">
       {/* Top Navigation Strip */}
-      <header className="w-full border-b border-border/60 bg-panel/80 backdrop-blur sticky top-0 z-40 px-6 py-3 flex items-center justify-between">
+      <header className="w-full border-b-2 border-frame bg-surface-deep sticky top-0 z-40 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors font-mono text-xs font-semibold uppercase tracking-wider focus-ring"
+          className={`inline-flex items-center gap-2 text-foreground hover:text-status-warning transition-colors font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm ${FOCUS_CLASS}`}
         >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>RETURN TO MASTERY PROTOCOL</span>
         </Link>
 
@@ -110,57 +125,60 @@ export default function PricingPage() {
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 flex flex-col items-center">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-12 flex flex-col items-center">
         {/* Hero Section */}
         <div className="text-center max-w-2xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 border border-primary/40 bg-primary/10 rounded-full font-mono text-[10px] tracking-widest text-primary font-bold uppercase mb-4 shadow-[0_0_15px_hsla(var(--primary),0.15)]">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            FINALISTS AI GENERATION ACCESS
+          <div className="ink-stamp inline-flex items-center gap-2 px-3 py-1 bg-foreground text-background rounded-sm text-[10px] tracking-[0.16em] mb-4">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>FINALISTS AI GENERATION ACCESS</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-mono font-extrabold tracking-tight text-foreground">
-            AUTONOMOUS <span className="text-primary">EXAM SYNTHESIS</span>
+          <h1 className="text-3xl sm:text-5xl font-serif font-black tracking-tight leading-[1.04] text-foreground break-words">
+            Autonomous{" "}
+            <span className="italic underline decoration-primary decoration-4 underline-offset-4">
+              Exam Synthesis
+            </span>
           </h1>
-          <p className="mt-4 text-sm sm:text-base text-muted-foreground leading-relaxed">
+          <p className="mt-4 font-sans text-sm sm:text-base text-muted-foreground leading-relaxed">
             Generate complete subjects, custom question banks, and flashcard decks on demand.
             Integrated with modern cognitive reinforcement and spaced repetition.
           </p>
 
           {/* Prominent "Made with RevenueCat" Recognition Card */}
-          <div className="mt-6 inline-flex items-center gap-3 px-4 py-2.5 border border-[#F2545B]/40 bg-panel/90 shadow-lg rounded-md border-glow">
-            <div className="p-1.5 rounded bg-[#F2545B]/15 border border-[#F2545B]/30 flex items-center justify-center">
-              <RevenueCatLogo className="w-5 h-5 text-[#F2545B] shrink-0" aria-hidden="true" />
+          <div className="mt-6 inline-flex flex-wrap items-center gap-3 px-4 py-3 ink-frame-sm bg-card rounded-sm max-w-full">
+            <div className="p-2 rounded-sm bg-surface-deep border-2 border-frame flex items-center justify-center shrink-0">
+              <RevenueCatLogo className="w-5 h-5 text-status-danger shrink-0" aria-hidden={true} />
             </div>
-            <div className="text-left">
-              <span className="block font-mono text-[11px] tracking-widest text-[#F2545B] font-bold uppercase">
+            <div className="text-left min-w-0">
+              <span className="block font-mono text-[11px] tracking-[0.14em] text-status-danger font-bold uppercase">
                 MADE WITH REVENUECAT
               </span>
-              <span className="block text-[10px] text-muted-foreground font-mono">
-                Official Web Billing SDK & Entitlement Engine
+              <span className="block text-[11px] text-muted-foreground font-mono">
+                Official Web Billing SDK &amp; Entitlement Engine
               </span>
             </div>
             <a
               href="https://www.revenuecat.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-2 p-1 text-muted-foreground hover:text-[#F2545B] transition-colors"
+              className={`ink-btn bg-card text-foreground hover:bg-secondary p-1.5 rounded-sm shrink-0 ${FOCUS_CLASS}`}
               title="Visit RevenueCat"
               aria-label="Visit RevenueCat website"
             >
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
         </div>
 
         {/* Customer Status Banner */}
         {hasAiEntitlement && (
-          <div className="w-full max-w-4xl mb-8 p-4 sm:p-5 border border-emerald-500/40 bg-emerald-500/10 rounded-md flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="w-6 h-6 text-emerald-400 shrink-0" aria-hidden="true" />
-              <div>
-                <p className="font-mono text-sm font-bold text-emerald-400 uppercase tracking-wide">
+          <div className="w-full max-w-5xl mb-8 p-4 sm:p-5 ink-frame-sm bg-card border-l-4 border-l-status-success rounded-sm flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3 min-w-[200px] flex-1">
+              <ShieldCheck className="w-6 h-6 text-status-success shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-mono text-sm font-bold text-status-success uppercase tracking-[0.12em]">
                   FINALISTS AI PASS IS ACTIVE
                 </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p className="font-sans text-xs text-foreground mt-0.5 leading-relaxed">
                   Your account has unlimited access to AI Subject and Question Generation.
                 </p>
               </div>
@@ -168,14 +186,15 @@ export default function PricingPage() {
 
             {customerInfo?.managementURL ? (
               <button
+                type="button"
                 onClick={() => openCustomerCenter()}
-                className="flex items-center gap-2 px-4 py-2 border border-emerald-500/40 hover:border-emerald-400 bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold tracking-wider uppercase rounded transition-colors cursor-pointer focus-ring"
+                className={`ink-btn bg-status-success text-status-success-foreground px-4 py-2 font-mono text-xs font-bold tracking-[0.14em] uppercase rounded-sm inline-flex items-center gap-2 shrink-0 cursor-pointer ${FOCUS_CLASS}`}
               >
                 <span>CUSTOMER CENTER</span>
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </button>
             ) : (
-              <span className="font-mono text-xs text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded">
+              <span className="ink-stamp bg-status-success text-status-success-foreground px-3 py-1 text-[10px] rounded-sm shrink-0">
                 PERPETUAL ACCESS
               </span>
             )}
@@ -186,45 +205,49 @@ export default function PricingPage() {
         {purchaseError && (
           <div
             role="alert"
-            className="w-full max-w-4xl mb-6 p-4 border border-destructive/60 bg-destructive/10 text-destructive text-xs font-mono rounded-md flex items-center gap-3"
+            className="w-full max-w-5xl mb-6 p-4 border-2 border-status-danger border-l-4 bg-card text-status-danger text-xs font-mono font-semibold rounded-sm flex items-start gap-3"
           >
-            <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <span>{purchaseError}</span>
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+            <span className="min-w-0 break-words">{purchaseError}</span>
           </div>
         )}
 
         {purchaseSuccess && (
           <div
             role="status"
-            className="w-full max-w-4xl mb-6 p-4 border border-emerald-500/60 bg-emerald-500/10 text-emerald-400 text-xs font-mono rounded-md flex items-center gap-3"
+            aria-live="polite"
+            className="w-full max-w-5xl mb-6 p-4 border-2 border-status-success border-l-4 bg-card text-status-success text-xs font-mono font-semibold rounded-sm flex items-start gap-3"
           >
-            <Check className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <span>Success! Entitlement verified. Finalists AI features are unlocked!</span>
+            <Check className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+            <span className="min-w-0 break-words">
+              Success! Entitlement verified. Finalists AI features are unlocked!
+            </span>
           </div>
         )}
 
         {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl mb-12 pt-2">
           {FINALISTS_AI_PLANS.map((plan) => {
             const isSelected = selectedPlanId === plan.id
             const isPopular = plan.popular
+            const isPlanBusy = isPurchasing && isSelected
 
             return (
-              <div
+              <article
                 key={plan.id}
                 onClick={() => setSelectedPlanId(plan.id)}
-                className={`relative flex flex-col justify-between p-6 sm:p-7 border rounded-lg cursor-pointer transition-all duration-200 select-none ${
+                className={`relative flex flex-col justify-between p-6 pt-7 rounded-sm cursor-pointer transition-colors ${
                   isSelected
-                    ? "border-primary bg-panel shadow-[0_0_25px_hsla(var(--primary),0.12)] ring-1 ring-primary"
-                    : "border-border/80 bg-panel/50 hover:border-border hover:bg-secondary/40"
+                    ? "ink-frame bg-card border-t-4 border-t-primary"
+                    : "border-2 border-frame/50 bg-surface-deep hover:border-frame hover:bg-card"
                 }`}
               >
                 {plan.badge && (
                   <div
-                    className={`absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 font-mono text-[10px] font-bold tracking-widest uppercase rounded border ${
+                    className={`ink-stamp absolute -top-3 left-5 px-3 py-0.5 text-[10px] leading-none rounded-sm whitespace-nowrap ${
                       isPopular
-                        ? "bg-primary text-black border-primary shadow-[0_0_10px_hsla(var(--primary),0.4)]"
-                        : "bg-secondary text-primary border-primary/40"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-foreground text-background"
                     }`}
                   >
                     {plan.badge}
@@ -232,29 +255,41 @@ export default function PricingPage() {
                 )}
 
                 <div>
-                  <div className="flex items-center justify-between mt-1 mb-2">
-                    <span className="font-mono text-base font-bold tracking-wide text-foreground uppercase">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-1 mb-2">
+                    <span className="font-serif text-xl font-bold tracking-tight text-foreground leading-tight">
                       {plan.title}
                     </span>
-                    {isPopular && <Crown className="w-5 h-5 text-primary" aria-hidden="true" />}
+                    {isPopular && (
+                      <Crown className="w-5 h-5 text-status-warning shrink-0" aria-hidden="true" />
+                    )}
                   </div>
 
-                  <div className="flex items-baseline gap-1 my-4">
-                    <span className="font-mono text-4xl font-extrabold text-foreground">
+                  {isSelected && (
+                    <span className="ink-stamp inline-flex items-center gap-1 bg-foreground text-background px-2 py-0.5 text-[9px] leading-none rounded-sm mb-2">
+                      <Check className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                      <span>SELECTED</span>
+                    </span>
+                  )}
+
+                  <div className="flex flex-wrap items-baseline gap-1.5 my-4">
+                    <span className="font-mono tabular-nums text-4xl font-extrabold text-foreground">
                       {plan.price}
                     </span>
                     <span className="font-mono text-xs text-muted-foreground">{plan.period}</span>
                   </div>
 
-                  <p className="text-xs text-muted-foreground mb-6 leading-relaxed">
+                  <p className="font-sans text-xs text-muted-foreground mb-6 leading-relaxed">
                     {plan.billingSubtext}
                   </p>
 
-                  <div className="border-t border-border/60 pt-4 space-y-3">
+                  <div className="border-t-2 border-frame/25 pt-4 space-y-3">
                     {plan.features.map((feature, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-left">
-                        <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                        <span className="text-xs text-foreground/90 leading-tight">
+                        <Check
+                          className="w-4 h-4 text-status-success shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <span className="font-sans text-xs text-foreground leading-snug">
                           {feature}
                         </span>
                       </div>
@@ -262,129 +297,145 @@ export default function PricingPage() {
                   </div>
                 </div>
 
-                <div className="mt-8 pt-4 border-t border-border/50">
+                <div className="mt-8 pt-4 border-t-2 border-frame/25">
                   <button
                     type="button"
                     disabled={isPurchasing}
+                    aria-busy={isPlanBusy}
+                    aria-pressed={isSelected}
                     onClick={(e) => {
                       e.stopPropagation()
                       setSelectedPlanId(plan.id)
                       handleCheckout(plan)
                     }}
-                    className={`w-full py-3 px-4 font-mono text-xs font-bold tracking-wider uppercase rounded transition-all focus-ring flex items-center justify-center gap-2 cursor-pointer ${
+                    className={`w-full py-3 px-4 font-mono text-xs font-bold tracking-[0.14em] uppercase rounded-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS_CLASS} ${
                       isSelected
-                        ? "bg-primary text-black hover:bg-primary/90 shadow-[0_0_15px_hsla(var(--primary),0.3)]"
-                        : "border border-border text-foreground hover:border-primary/60 hover:text-primary"
+                        ? "ink-btn-primary"
+                        : "ink-btn bg-card text-foreground hover:bg-secondary"
                     }`}
                   >
-                    {isPurchasing && selectedPlanId === plan.id ? (
+                    {isPlanBusy ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
                         <span>PROCESSING...</span>
                       </>
                     ) : (
                       <>
-                        <Zap className="w-4 h-4" aria-hidden="true" />
+                        <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>{plan.id === "lifetime" ? "GET LIFETIME PASS" : "CHOOSE PLAN"}</span>
                       </>
                     )}
                   </button>
                 </div>
-              </div>
+              </article>
             )
           })}
         </div>
 
         {/* Alternative Native Paywall Trigger */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 text-center mb-16">
+        <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 text-center mb-16">
           <span className="font-mono text-xs text-muted-foreground">
             Prefer standard RevenueCat modal checkout?
           </span>
           <button
+            type="button"
             onClick={handleLaunchNativePaywall}
             disabled={isPurchasing}
-            className="font-mono text-xs font-bold text-primary hover:underline underline-offset-4 uppercase tracking-wider transition-colors cursor-pointer"
+            aria-busy={isPurchasing}
+            className={`font-mono text-xs font-bold text-foreground hover:text-status-warning underline underline-offset-4 uppercase tracking-[0.12em] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed rounded-sm ${FOCUS_CLASS}`}
           >
             LAUNCH REVENUECAT HOSTED PAYWALL OVERLAY →
           </button>
         </div>
 
         {/* Feature Comparison Table */}
-        <section className="w-full max-w-4xl border border-border/80 rounded-md bg-panel p-6 sm:p-8 mb-16">
-          <h2 className="font-mono text-xl font-bold tracking-tight text-foreground uppercase mb-6 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-primary" aria-hidden="true" />
-            TIER COMPARISON MATRIX
-          </h2>
+        <section className="w-full max-w-4xl ink-frame bg-card rounded-sm mb-16 overflow-hidden">
+          <div className="px-5 sm:px-6 py-4 border-b-2 border-frame bg-surface-deep flex items-center gap-2.5">
+            <Sparkles className="w-5 h-5 text-status-warning shrink-0" aria-hidden="true" />
+            <h2 className="font-serif text-xl sm:text-2xl font-black tracking-tight text-foreground">
+              Tier Comparison Matrix
+            </h2>
+          </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left font-mono text-xs">
+            <table className="w-full min-w-[520px] text-left font-mono text-xs border-collapse">
               <thead>
-                <tr className="border-b border-border/60 text-muted-foreground uppercase">
-                  <th className="pb-3 font-bold">CAPABILITY</th>
-                  <th className="pb-3 font-bold text-center">CORE (FREE)</th>
-                  <th className="pb-3 font-bold text-center text-primary">FINALISTS AI PASS</th>
+                <tr className="border-b-2 border-frame bg-surface-deep/60 text-foreground uppercase">
+                  <th scope="col" className="py-3 px-4 font-bold">
+                    CAPABILITY
+                  </th>
+                  <th scope="col" className="py-3 px-4 font-bold text-center">
+                    CORE (FREE)
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-3 px-4 font-bold text-center text-foreground bg-primary/15 border-l-2 border-frame/30"
+                  >
+                    FINALISTS AI PASS
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/40 text-foreground">
-                <tr>
-                  <td className="py-3">Included Practice Quizzes</td>
-                  <td className="py-3 text-center">Unlimited</td>
-                  <td className="py-3 text-center text-primary font-bold">Unlimited</td>
-                </tr>
-                <tr>
-                  <td className="py-3">All 7 Game Modes (Speedrun, Survival, Blitz)</td>
-                  <td className="py-3 text-center">Included</td>
-                  <td className="py-3 text-center text-primary font-bold">Included</td>
-                </tr>
-                <tr>
-                  <td className="py-3">Autonomous AI Subject & Exam Synthesis</td>
-                  <td className="py-3 text-center text-muted-foreground">—</td>
-                  <td className="py-3 text-center text-primary font-bold">Unlimited</td>
-                </tr>
-                <tr>
-                  <td className="py-3">LaTeX & Mermaid Diagram Question Builder</td>
-                  <td className="py-3 text-center text-muted-foreground">—</td>
-                  <td className="py-3 text-center text-primary font-bold">Included</td>
-                </tr>
-                <tr>
-                  <td className="py-3">Spaced Repetition & Cognitive Insights</td>
-                  <td className="py-3 text-center text-muted-foreground">—</td>
-                  <td className="py-3 text-center text-primary font-bold">Advanced Kernel</td>
-                </tr>
-                <tr>
-                  <td className="py-3">RevenueCat Self-Service Management</td>
-                  <td className="py-3 text-center text-muted-foreground">—</td>
-                  <td className="py-3 text-center text-primary font-bold">1-Click Portal</td>
-                </tr>
+              <tbody className="divide-y divide-frame/25 text-foreground">
+                {COMPARISON_ROWS.map((row) => (
+                  <tr key={row.capability}>
+                    <td className="py-3 px-4 font-sans text-xs sm:text-sm font-medium text-foreground">
+                      {row.capability}
+                    </td>
+                    <td className="py-3 px-4 text-center text-muted-foreground">
+                      {row.free === "—" ? (
+                        <span aria-label="Not included">—</span>
+                      ) : (
+                        <span className="text-foreground">{row.free}</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-center font-bold text-foreground bg-primary/15 border-l-2 border-frame/30">
+                      <span className="inline-flex items-center justify-center gap-1.5">
+                        <Check
+                          className="w-3.5 h-3.5 text-status-success shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{row.pro}</span>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </section>
 
-        {/* Footer & FAQ */}
-        <footer className="w-full max-w-4xl border-t border-border/60 pt-8 pb-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-muted-foreground">
-          <div className="flex items-center gap-2.5">
-            <RevenueCatLogo className="w-5 h-5 text-[#F2545B]" aria-hidden="true" />
-            <span className="font-semibold text-foreground/90">Built with RevenueCat Web Billing SDK & Stripe</span>
+        {/* Footer */}
+        <footer className="w-full max-w-4xl border-t-2 border-frame pt-6 pb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono text-muted-foreground">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <RevenueCatLogo className="w-5 h-5 text-status-danger shrink-0" aria-hidden={true} />
+            <span className="font-semibold text-foreground break-words">
+              Built with RevenueCat Web Billing SDK &amp; Stripe
+            </span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <Link href="/" className="hover:text-primary transition-colors">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <Link
+              href="/"
+              className={`text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors rounded-sm ${FOCUS_CLASS}`}
+            >
               HOME
             </Link>
-            <span>•</span>
-            <Link href="/guide" className="hover:text-primary transition-colors">
+            <span aria-hidden="true">•</span>
+            <Link
+              href="/guide"
+              className={`text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors rounded-sm ${FOCUS_CLASS}`}
+            >
               USER GUIDE
             </Link>
-            <span>•</span>
+            <span aria-hidden="true">•</span>
             <a
               href="https://www.revenuecat.com/docs/web/web-billing"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-primary transition-colors flex items-center gap-1"
+              className={`text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors inline-flex items-center gap-1 rounded-sm ${FOCUS_CLASS}`}
             >
               <span>REVENUECAT DOCS</span>
-              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
             </a>
           </div>
         </footer>
