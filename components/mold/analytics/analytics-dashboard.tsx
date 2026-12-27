@@ -275,6 +275,7 @@ export function AnalyticsDashboard() {
             >
               <option value="all">All Subjects (Combined)</option>
               <option value="human-computer-interaction">Human Computer Interaction</option>
+              <option value="professional-communication">Professional Communication for CS &amp; AI</option>
               <option value="theory-of-computation">Theory of Computation</option>
               <option value="system-programming">System Programming</option>
             </select>
