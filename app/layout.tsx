@@ -88,9 +88,10 @@ const clerkAppearance: React.ComponentProps<typeof ClerkProvider>["appearance"] 
       border: "2px solid hsl(var(--frame-border))",
       borderRadius: "2px",
       boxShadow: "none",
-      "&:focus": {
+      "&:focus-visible": {
         boxShadow: "4px 4px 0 hsl(var(--primary))",
-        outline: "none",
+        outline: "2px solid hsl(var(--foreground))",
+        outlineOffset: "2px",
       },
     },
     input: {

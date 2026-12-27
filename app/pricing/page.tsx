@@ -383,7 +383,10 @@ export default function PricingPage() {
                     </td>
                     <td className="py-3 px-4 text-center text-muted-foreground">
                       {row.free === "—" ? (
-                        <span aria-label="Not included">—</span>
+                        <>
+                          <span aria-hidden="true">—</span>
+                          <span className="sr-only">Not included</span>
+                        </>
                       ) : (
                         <span className="text-foreground">{row.free}</span>
                       )}
