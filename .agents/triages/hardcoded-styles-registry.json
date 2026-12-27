@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T06:27:00Z",
-  "totalRefactorsCompleted": 32,
+  "lastAudit": "2026-12-27T06:33:39Z",
+  "totalRefactorsCompleted": 37,
   "history": [
     {
       "date": "2026-09-18",
@@ -224,6 +224,41 @@
       "component": "components/mold/home/session-stats-panel.tsx",
       "violationsRemoved": 1,
       "tokensApplied": ["ink-frame", "tex-surface", "text-foreground", "text-muted-foreground", "text-status-info", "text-status-warning", "text-status-success", "border-frame", "rounded-sm", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/game-runner.tsx",
+      "violationsRemoved": 1,
+      "tokensApplied": ["tex-surface", "ink-frame", "ink-frame-sm", "bg-card", "bg-surface-deep", "bg-primary", "text-primary-foreground", "text-foreground", "text-status-warning", "bg-status-danger", "border-frame", "rounded-sm", "focus-visible:outline-foreground", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/game-header.tsx",
+      "violationsRemoved": 37,
+      "tokensApplied": ["tex-surface-deep", "ink-frame-sm", "ink-btn", "ink-stamp", "bg-card", "bg-surface-deep", "hover:bg-secondary", "text-foreground", "text-muted-foreground", "bg-status-success", "text-status-success", "text-status-success-foreground", "bg-status-danger", "text-status-danger", "text-status-danger-foreground", "border-l-status-danger", "bg-status-warning", "text-status-warning", "text-status-warning-foreground", "border-l-status-warning", "bg-status-info", "text-status-info", "text-status-info-foreground", "border-l-status-info", "border-frame", "rounded-sm", "focus-ring", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/game-footer.tsx",
+      "violationsRemoved": 6,
+      "tokensApplied": ["tex-surface-deep", "ink-frame-sm", "ink-btn", "ink-btn-primary", "bg-card", "bg-secondary", "bg-foreground", "text-background", "text-foreground", "text-muted-foreground", "bg-primary", "text-primary-foreground", "bg-status-info", "text-status-info-foreground", "border-frame", "rounded-sm", "focus-ring", "focus-visible:outline-foreground", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/game-stat-cell.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame-sm", "bg-card", "bg-primary/15", "text-foreground", "text-muted-foreground", "rounded-sm", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/game/game-error-boundary.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["tex-surface", "ink-frame", "ink-stamp", "ink-btn-primary", "bg-card", "bg-surface-deep", "bg-status-danger", "text-status-danger-foreground", "border-t-status-danger", "text-foreground", "border-frame", "rounded-sm", "focus-visible:outline-foreground", "font-serif", "font-mono"],
       "testsPassing": true
     }
   ]

@@ -3,6 +3,7 @@
 import { useGameEngine } from "@/lib/game-engine"
 import { formatTime } from "@/lib/mold-types"
 import * as React from "react"
+import { Flame, Shield, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { BoltIcon, HeartIcon } from "@/components/mold/game/game-icons"
 import { useCheatSheet } from "@/lib/game/cheat-sheet-context"
@@ -17,6 +18,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
   } = state
 
   const total = questions.length
+  const aliveLives = isAliveCount(mode, livesRemaining)
   const isTimedGlobal = globalTimeLimit > 0
   const isSurvival = mode === "survival"
   const isCritical = isTimedGlobal && globalTimeRemaining <= 30
@@ -25,8 +27,9 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
   // Segmented progress bar — each segment maps to one question.
   // When there are more than 60 questions the bar would produce hairline-thin
   // blocks, so we bucket them: up to 60 segments, each covering ⌈total/60⌉
-  // questions. A bucket is green if all answered correctly, red if any wrong,
-  // amber if it contains the current unanswered question, dark if untouched.
+  // questions. A bucket is success if all answered correctly, danger if any wrong,
+  // warning if it contains the current unanswered question, info if partially answered,
+  // deep cardstock if untouched.
   const MAX_SEGMENTS = 60
   const answers = state.answers ?? []
   const segmentCount = Math.min(total, MAX_SEGMENTS)
@@ -63,56 +66,71 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
     return "unseen"
   })
 
+  const accuracyLabel =
+    accuracyPct >= 80 ? "EXCELLENT" : accuracyPct >= 50 ? "AVERAGE" : "LOW"
+  const accuracyToneClass =
+    accuracyPct >= 80
+      ? "text-status-success"
+      : accuracyPct >= 50
+        ? "text-status-warning"
+        : "text-status-danger"
+
   return (
-    <header className="bg-panel border-b border-border flex flex-col shadow-sm">
+    <header className="tex-surface-deep border-b-2 border-frame flex flex-col">
       {/* ── SEGMENTED PROGRESS TRACKER (Shared across mobile and desktop) ── */}
-      <div 
-        className="px-6 md:px-10 pt-2.5 pb-0 space-y-0.5"
+      <div
+        className="px-4 sm:px-6 md:px-10 pt-2.5 pb-1.5 space-y-1 border-b border-border/60"
         role="progressbar"
-        aria-valuenow={currentIndex + 1}
+        aria-valuenow={Math.min(currentIndex + 1, Math.max(total, 1))}
         aria-valuemin={1}
-        aria-valuemax={total}
+        aria-valuemax={Math.max(total, 1)}
         aria-label={`Question progress: ${currentIndex + 1} of ${total}`}
       >
-        <div className="flex justify-between items-end">
-          <div className="flex items-center">
-            <span className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase font-bold">
+        <div className="flex flex-wrap justify-between items-end gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10px] tracking-[0.16em] text-foreground uppercase font-bold tabular-nums">
               PROGRESS [{currentIndex}/{total}]{total > MAX_SEGMENTS ? ` — ${segmentCount} SEGMENTS` : ""}
             </span>
             {streak > 0 && (
               <span className={cn(
-                "ml-3 px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 transition-all duration-300",
-                streak >= 12 
-                  ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 shadow-[0_0_15px_rgba(74,225,118,0.4)] animate-pulse"
+                "ink-stamp px-2 py-0.5 text-[9px] inline-flex items-center gap-1 tabular-nums",
+                streak >= 12
+                  ? "bg-status-success text-status-success-foreground"
                   : streak >= 8
-                    ? "bg-destructive/20 text-destructive border border-destructive/40 shadow-[0_0_12px_rgba(239,68,68,0.4)] animate-bounce"
+                    ? "bg-status-danger text-status-danger-foreground"
                     : streak >= 5
-                      ? "bg-orange-500/20 text-orange-500 border border-orange-500/40 shadow-[0_0_10px_rgba(249,115,22,0.3)]"
+                      ? "bg-status-warning text-status-warning-foreground"
                       : streak >= 3
-                        ? "bg-primary/20 text-primary border border-primary/40 shadow-[0_0_8px_rgba(254,204,23,0.2)]"
-                        : "bg-secondary text-muted-foreground border border-border"
+                        ? "bg-status-info text-status-info-foreground"
+                        : "bg-card text-foreground"
               )}>
-                <span className="text-[10px] animate-pulse" aria-hidden="true">🔥</span>
+                <Flame className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>STREAK ×{streak}</span>
               </span>
             )}
           </div>
-          <span className="font-mono text-[10px] tracking-[0.2em] text-emerald-600 dark:text-emerald-400 uppercase font-bold">
-            ACCURACY RATING: {accuracyPct >= 80 ? "EXCELLENT" : accuracyPct >= 50 ? "AVERAGE" : "LOW"}
+          <span className={cn(
+            "font-mono text-[10px] tracking-[0.16em] uppercase font-bold tabular-nums",
+            accuracyToneClass
+          )}>
+            ACCURACY RATING: {accuracyLabel}
           </span>
         </div>
-        <div className="flex w-full gap-[2px]">
+        {/* h-4 (16px) - border-2 (4px) - p-0.5 (4px) = 8px inner fill height */}
+        <div className="flex w-full gap-[2px] h-4 p-0.5 bg-card border-2 border-frame rounded-sm">
           {segments.map((seg, i) => (
             <div
               key={i}
               title={`Segment ${i + 1}: ${seg.toUpperCase()}`}
+              data-status={seg}
+              aria-hidden="true"
               className={cn(
-                "h-1.5 flex-1 transition-colors",
-                seg === "correct" && "bg-emerald-500",
-                seg === "wrong" && "bg-destructive",
-                seg === "current" && "bg-primary/70",
-                seg === "partial" && "bg-primary/30",
-                seg === "unseen" && "bg-secondary",
+                "h-full flex-1 rounded-[1px] transition-colors",
+                seg === "correct" && "bg-status-success",
+                seg === "wrong" && "bg-status-danger",
+                seg === "current" && "bg-status-warning border border-frame",
+                seg === "partial" && "bg-status-info",
+                seg === "unseen" && "bg-surface-deep border border-frame/20",
               )}
             />
           ))}
@@ -120,66 +138,89 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
       </div>
 
       {/* ── RESPONSIVE HUD PANEL ── */}
-      
+
       {/* ── Mobile Layout (under md) ── */}
-      <div className="flex md:hidden items-center justify-between gap-3 px-4 py-3 bg-panel border-b border-border select-none">
-        
+      <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2.5 bg-card select-none">
+
         {/* Left: Streak & Lives */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
           {/* Compact Streak */}
-          <div className={cn(
-            "px-2 py-1 flex items-center gap-1 border-l-2 bg-[#201f1f]",
-            streak >= 10 ? "border-destructive" : streak >= 5 ? "border-orange-500" : "border-primary"
-          )}>
-            <BoltIcon className={cn(
-              "w-3.5 h-3.5 shrink-0",
-              streak >= 10 ? "text-destructive" : streak >= 5 ? "text-orange-400" : "text-primary"
-            )} aria-hidden="true" />
+          <div
+            className={cn(
+              "px-2 py-1 flex items-center gap-1 border-2 border-frame border-l-4 rounded-sm bg-surface-deep",
+              streak >= 10 ? "border-l-status-danger" : streak >= 5 ? "border-l-status-warning" : "border-l-status-info"
+            )}
+            aria-label={`Current streak: ${streak}`}
+          >
+            <span aria-hidden="true" className="inline-flex">
+              <BoltIcon className={cn(
+                "w-3.5 h-3.5 shrink-0",
+                streak >= 10 ? "text-status-danger" : streak >= 5 ? "text-status-warning" : "text-status-info"
+              )} />
+            </span>
             <span className={cn(
-              "font-mono text-sm font-black leading-none",
-              streak >= 10 ? "text-destructive" : streak >= 5 ? "text-orange-400" : "text-primary"
+              "font-mono text-sm font-black tabular-nums leading-none",
+              streak >= 10 ? "text-status-danger" : streak >= 5 ? "text-status-warning" : "text-foreground"
             )}>{streak}</span>
           </div>
 
           {/* Compact Hearts */}
-          <div className="flex items-center gap-0.5 ml-1">
+          <div
+            className="flex items-center gap-0.5 ml-0.5"
+            role="img"
+            aria-label={`Lives remaining: ${aliveLives} of 3`}
+          >
             {Array.from({ length: 3 }).map((_, i) => {
               const alive = isSurvival ? i < livesRemaining : i < 3
               return (
-                <HeartIcon
-                  key={i}
-                  filled={alive}
-                  className={cn("w-3.5 h-3.5", alive ? "text-destructive" : "text-muted-foreground/30")}
-                />
+                <span key={i} aria-hidden="true" className="inline-flex">
+                  <HeartIcon
+                    filled={alive}
+                    className={cn("w-3.5 h-3.5", alive ? "text-status-danger" : "text-muted-foreground/40")}
+                  />
+                </span>
               )
             })}
           </div>
 
           {/* Streak Shield (Mobile) */}
           {streakShieldActive && (
-            <span className="text-[12px] animate-pulse ml-1 text-cyan-400 select-none" title="Streak Shield Active" aria-hidden="true">🛡️</span>
+            <span
+              className="ink-stamp inline-flex items-center px-1.5 py-0.5 bg-status-info text-status-info-foreground text-[9px] ml-0.5"
+              title="Streak Shield Active"
+              role="status"
+              aria-label="Streak shield active"
+            >
+              <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
+            </span>
           )}
           {streakShieldTriggeredThisQuestion && (
-            <span className="text-[12px] animate-bounce ml-1 text-destructive select-none animate-pulse" title="Shield Shattered!" aria-hidden="true">💥</span>
+            <span
+              className="ink-stamp inline-flex items-center px-1.5 py-0.5 bg-status-danger text-status-danger-foreground text-[9px] ml-0.5"
+              title="Shield Shattered!"
+              role="status"
+              aria-label="Shield shattered"
+            >
+              <ShieldAlert className="w-3 h-3 shrink-0" aria-hidden="true" />
+            </span>
           )}
         </div>
 
-        {/* Center: Compact Timer */}
-        <div className="flex items-center justify-center">
+        {/* Center: Compact Static Timer */}
+        <div className="flex items-center justify-center shrink-0">
           <div className={cn(
-            "bg-[#0e0e0e] border-x-2 px-3 py-1 text-center flex items-center gap-1.5",
-            isCritical ? "border-destructive" : "border-destructive/30"
+            "border-2 border-frame border-x-4 px-2.5 py-1 rounded-sm text-center flex items-center gap-1.5",
+            isCritical ? "bg-status-danger text-status-danger-foreground" : "bg-surface-deep text-foreground"
           )}>
             <span className={cn(
-              "font-mono text-[8px] tracking-wider uppercase",
-              isCritical ? "text-destructive font-bold animate-pulse" : "text-muted-foreground/60"
+              "font-mono text-[8px] tracking-[0.12em] uppercase font-bold",
+              isCritical ? "text-status-danger-foreground" : "text-muted-foreground"
             )}>
-              {isTimedGlobal ? "TIME" : "ELAPSED"}
+              {isTimedGlobal ? (isCritical ? "! TIME" : "TIME") : "ELAPSED"}
             </span>
             <span className={cn(
               "font-mono text-sm font-black tabular-nums leading-none",
-              isCritical ? "text-destructive" : "text-primary",
-              isUrgent && "motion-safe:animate-pulse"
+              isCritical ? "text-status-danger-foreground" : "text-foreground"
             )}>
               {formatTime(isTimedGlobal ? globalTimeRemaining : elapsedSeconds)}
             </span>
@@ -187,20 +228,22 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
         </div>
 
         {/* Right: Quit & Review Deck Buttons (Compact for Mobile) */}
-        <div className="flex gap-2">
-          <button type="button"
+        <div className="flex gap-1.5 shrink-0">
+          <button
+            type="button"
             onClick={toggleCheatSheet}
             aria-label="Open Review Deck"
             title="Open Review Deck"
-            className="px-2 border border-border bg-secondary text-primary font-mono text-[9px] font-black tracking-widest uppercase rounded hover:border-primary/40 hover:bg-primary/10 min-h-[32px] cursor-pointer transition-all active:scale-95"
+            className="ink-btn px-2 py-1 bg-card hover:bg-secondary text-foreground font-mono text-[9px] font-bold tracking-[0.12em] uppercase rounded-sm min-h-[36px] cursor-pointer focus-ring"
           >
             [DECK]
           </button>
-          <button type="button"
+          <button
+            type="button"
             onClick={onForfeit}
             aria-label="Quit session"
             title="Quit session"
-            className="px-2.5 py-1.5 border border-destructive/30 bg-destructive/10 text-destructive font-mono text-[9px] font-black tracking-widest uppercase rounded hover:border-destructive hover:bg-destructive/20 min-h-[32px] cursor-pointer transition-all active:scale-95"
+            className="ink-btn px-2.5 py-1 bg-card hover:bg-status-danger hover:text-status-danger-foreground text-status-danger font-mono text-[9px] font-bold tracking-[0.12em] uppercase rounded-sm min-h-[36px] cursor-pointer focus-ring"
           >
             QUIT
           </button>
@@ -214,58 +257,71 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
           <div className="flex items-center gap-4">
             {/* Streak badge */}
             <div className={cn(
-              "bg-secondary border border-border px-2.5 py-1 flex items-center gap-2 border-l-4 rounded",
+              "ink-frame-sm bg-card px-3 py-1.5 flex items-center gap-2 border-l-4 rounded-sm",
               streak >= 10
-                ? "border-l-destructive shadow-[0px_0px_20px_rgba(239,68,68,0.2)]"
+                ? "border-l-status-danger"
                 : streak >= 5
-                  ? "border-l-orange-500 shadow-[0px_0px_15px_rgba(251,146,60,0.2)]"
-                  : "border-l-primary shadow-[0px_0px_15px_rgba(254,204,23,0.15)]"
+                  ? "border-l-status-warning"
+                  : "border-l-status-info"
             )}>
-              <BoltIcon className={cn(
-                "w-3.5 h-3.5 shrink-0",
-                streak >= 10 ? "text-destructive" : streak >= 5 ? "text-orange-500" : "text-primary"
-              )} />
+              <span aria-hidden="true" className="inline-flex">
+                <BoltIcon className={cn(
+                  "w-3.5 h-3.5 shrink-0",
+                  streak >= 10 ? "text-status-danger" : streak >= 5 ? "text-status-warning" : "text-status-info"
+                )} />
+              </span>
               <div>
-                <p className="font-mono text-[8px] text-muted-foreground leading-none mb-0.5 tracking-widest uppercase font-bold">CURRENT STREAK</p>
+                <p className="font-mono text-[8px] text-muted-foreground leading-none mb-0.5 tracking-[0.14em] uppercase font-bold">CURRENT STREAK</p>
                 <p className={cn(
-                  "font-mono text-base font-black leading-none",
-                  streak >= 10 ? "text-destructive" : streak >= 5 ? "text-orange-500" : "text-primary"
+                  "font-mono text-base font-black tabular-nums leading-none",
+                  streak >= 10 ? "text-status-danger" : streak >= 5 ? "text-status-warning" : "text-foreground"
                 )}>{streak}</p>
               </div>
             </div>
             {/* Accuracy — sibling, not inside badge */}
             <div className="hidden md:flex flex-col">
-              <p className="font-mono text-[8px] text-muted-foreground tracking-widest uppercase mb-0.5 font-bold">ACCURACY</p>
-              <p className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">{accuracyPct}%</p>
+              <p className="font-mono text-[8px] text-muted-foreground tracking-[0.14em] uppercase mb-0.5 font-bold">ACCURACY</p>
+              <p className={cn("font-mono text-xs font-bold tabular-nums", accuracyToneClass)}>{accuracyPct}%</p>
             </div>
           </div>
           {/* Lives — always shown, empty hearts when not survival */}
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[8px] text-muted-foreground uppercase font-bold mr-1">LIVES REMAINING:</span>
+          <div
+            className="flex items-center gap-2"
+            role="img"
+            aria-label={`Lives remaining: ${aliveLives} of 3`}
+          >
+            <span className="font-mono text-[8px] text-muted-foreground uppercase font-bold tracking-[0.14em] mr-0.5">LIVES REMAINING:</span>
             {Array.from({ length: 3 }).map((_, i) => {
               const alive = isSurvival ? i < livesRemaining : i < 3
               return (
-                <HeartIcon
-                  key={i}
-                  filled={alive}
-                  className={cn("w-3.5 h-3.5", alive ? "text-destructive" : "text-muted-foreground/30")}
-                />
+                <span key={i} aria-hidden="true" className="inline-flex">
+                  <HeartIcon
+                    filled={alive}
+                    className={cn("w-3.5 h-3.5", alive ? "text-status-danger" : "text-muted-foreground/40")}
+                  />
+                </span>
               )
             })}
           </div>
 
           {/* Streak Shield Indicator (Desktop) */}
           {(streakShieldActive || streakShieldTriggeredThisQuestion) && (
-            <div className="flex items-center gap-2 mt-1 select-none">
+            <div className="flex flex-wrap items-center gap-2 mt-0.5 select-none">
               {streakShieldActive && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 border border-cyan-500/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-mono text-[9px] font-black tracking-widest uppercase rounded shadow-[0_0_12px_rgba(34,211,238,0.3)] animate-pulse">
-                  <span className="text-[10px]">🛡️</span>
+                <div
+                  role="status"
+                  className="ink-stamp inline-flex items-center gap-1.5 px-2.5 py-1 bg-status-info text-status-info-foreground text-[9px]"
+                >
+                  <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
                   <span>STREAK SHIELD ACTIVE</span>
                 </div>
               )}
               {streakShieldTriggeredThisQuestion && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 border border-destructive bg-destructive/20 text-destructive font-mono text-[9px] font-bold tracking-widest uppercase rounded shadow-[0_0_15px_rgba(239,68,68,0.4)] animate-bounce">
-                  <span className="text-[10px]">💥</span>
+                <div
+                  role="status"
+                  className="ink-stamp inline-flex items-center gap-1.5 px-2.5 py-1 bg-status-danger text-status-danger-foreground text-[9px]"
+                >
+                  <ShieldAlert className="w-3 h-3 shrink-0" aria-hidden="true" />
                   <span>SHIELD SHATTERED / BRACED</span>
                 </div>
               )}
@@ -273,72 +329,67 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
           )}
         </div>
 
-        {/* Center — timer */}
+        {/* Center — static readable timer */}
         <div className="flex flex-col items-center justify-center">
           {isTimedGlobal ? (
-            <div className="relative group">
-              <div className={cn(
-                "absolute inset-0 blur-xl animate-pulse transition-opacity duration-500",
-                isCritical ? "bg-destructive/40 opacity-100" : "opacity-0"
-              )} />
-              <div className={cn(
-                "relative bg-panel border border-border border-x-4 px-3 py-1 sm:px-5 sm:py-2 text-center rounded shadow-sm",
-                isCritical ? "border-destructive" : "border-destructive/30"
+            <div className={cn(
+              "ink-frame-sm border-x-4 px-4 py-1.5 sm:px-6 sm:py-2 text-center rounded-sm",
+              isCritical ? "bg-status-danger text-status-danger-foreground" : "bg-card text-foreground"
+            )}>
+              <p className={cn(
+                "font-mono text-[8px] tracking-[0.2em] uppercase mb-0.5 sm:mb-1 font-bold",
+                isCritical ? "text-status-danger-foreground" : "text-muted-foreground"
               )}>
-                <p className={cn(
-                  "font-mono text-[8px] tracking-[0.4em] uppercase mb-0.5 sm:mb-1 font-bold",
-                  isCritical ? "text-destructive" : "text-muted-foreground"
-                )}>TIME REMAINING</p>
-                <p className={cn(
-                  "font-mono text-xl sm:text-2xl md:text-3xl font-black tabular-nums leading-none",
-                  isCritical ? "text-destructive" : "text-primary",
-                  isUrgent && "motion-safe:animate-pulse"
-                )}>
-                  {formatTime(globalTimeRemaining)}
-                </p>
-              </div>
+                {isCritical ? "! TIME REMAINING" : "TIME REMAINING"}
+              </p>
+              <p className={cn(
+                "font-mono text-xl sm:text-2xl md:text-3xl font-black tabular-nums leading-none",
+                isCritical ? "text-status-danger-foreground" : "text-foreground"
+              )}>
+                {formatTime(globalTimeRemaining)}
+              </p>
             </div>
           ) : (
-            <div className="relative group">
-              <div className="relative bg-panel border border-border border-x-4 border-primary/40 px-3 py-1 sm:px-5 sm:py-2 text-center rounded shadow-sm">
-                <p className="font-mono text-[8px] tracking-[0.4em] uppercase mb-0.5 sm:mb-1 text-muted-foreground font-bold">ELAPSED</p>
-                <p className="font-mono text-xl sm:text-2xl md:text-3xl font-black tabular-nums leading-none text-primary">
-                  {formatTime(elapsedSeconds)}
-                </p>
-              </div>
+            <div className="ink-frame-sm bg-card text-foreground border-x-4 px-4 py-1.5 sm:px-6 sm:py-2 text-center rounded-sm">
+              <p className="font-mono text-[8px] tracking-[0.2em] uppercase mb-0.5 sm:mb-1 text-muted-foreground font-bold">ELAPSED</p>
+              <p className="font-mono text-xl sm:text-2xl md:text-3xl font-black tabular-nums leading-none text-foreground">
+                {formatTime(elapsedSeconds)}
+              </p>
             </div>
           )}
         </div>
 
         {/* Right — session metadata + buttons */}
         <div className="hidden md:flex flex-col items-end gap-0.5">
-          <p className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest font-bold">
+          <p className="font-mono text-[9px] text-muted-foreground uppercase tracking-[0.14em] font-bold">
             QUIZ MODE: {mode.toUpperCase()}
           </p>
-          <p className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest font-bold">
+          <p className="font-mono text-[9px] text-muted-foreground uppercase tracking-[0.14em] font-bold">
             DIFFICULTY: {state.config?.difficulty?.toUpperCase() ?? "STANDARD"}
           </p>
           {/* Live indicator dots */}
-          <div className="mt-1.5 flex gap-1.5">
-            <div className="w-1.5 h-1.5 bg-emerald-500 animate-pulse rounded-full" />
-            <div className="w-1.5 h-1.5 bg-emerald-500/40 rounded-full" />
-            <div className="w-1.5 h-1.5 bg-emerald-500/40 rounded-full" />
+          <div className="mt-1.5 flex gap-1.5" aria-hidden="true">
+            <div className="w-1.5 h-1.5 bg-status-success rounded-full" />
+            <div className="w-1.5 h-1.5 bg-status-success/40 rounded-full" />
+            <div className="w-1.5 h-1.5 bg-status-success/40 rounded-full" />
           </div>
           {/* Review Deck & Quit Buttons */}
           <div className="md:mt-1.5 flex gap-2">
-            <button type="button"
+            <button
+              type="button"
               onClick={toggleCheatSheet}
               aria-label="Toggle Review Deck terminal to inspect missed and hinted questions"
-              className="font-mono text-[10px] font-bold px-3 py-1.5 border border-border bg-secondary text-primary hover:border-primary/50 hover:bg-primary/10 uppercase tracking-widest transition-all duration-150 focus-ring min-h-[36px] shrink-0 cursor-pointer rounded shadow-sm"
+              className="ink-btn font-mono text-[10px] font-bold px-3 py-1.5 bg-card text-foreground hover:bg-secondary uppercase tracking-[0.14em] focus-ring min-h-[36px] shrink-0 cursor-pointer rounded-sm"
               title="Toggle Review Deck terminal to inspect missed and hinted questions (Press Esc)"
             >
               [REVIEW DECK]
             </button>
-            <button type="button"
+            <button
+              type="button"
               onClick={onForfeit}
               aria-label="Forfeit active session and view summary results"
               title="Forfeit active session and view summary results"
-              className="font-mono text-[10px] font-bold px-3 py-1.5 border border-border bg-secondary text-muted-foreground hover:border-destructive hover:bg-destructive/10 hover:text-destructive uppercase tracking-widest transition-all duration-150 focus-ring min-h-[36px] shrink-0 cursor-pointer rounded shadow-sm"
+              className="ink-btn font-mono text-[10px] font-bold px-3 py-1.5 bg-card text-status-danger hover:bg-status-danger hover:text-status-danger-foreground uppercase tracking-[0.14em] focus-ring min-h-[36px] shrink-0 cursor-pointer rounded-sm"
             >
               QUIT SESSION
             </button>
@@ -353,4 +404,9 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
       )}
     </header>
   )
+}
+
+function isAliveCount(mode: string, livesRemaining: number): number {
+  if (mode !== "survival") return 3
+  return Math.max(0, Math.min(3, livesRemaining))
 }
