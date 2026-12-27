@@ -366,14 +366,59 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
     ? Array.from(new Set(preview.questions.map((q) => q.category)))
     : []
 
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  // Trap focus inside modal dialog and restore focus on close
+  React.useEffect(() => {
+    const el = modalRef.current
+    const prevFocus = document.activeElement as HTMLElement | null
+    if (el) el.focus()
+
+    function handleTab(e: KeyboardEvent) {
+      if (e.key !== "Tab" || !el) return
+
+      const focusable = Array.from(
+        el.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((node) => node.tabIndex >= 0)
+      if (focusable.length === 0) return
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+
+      if (
+        e.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === el ||
+          !el.contains(document.activeElement))
+      ) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (document.activeElement === last || !el.contains(document.activeElement))) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener("keydown", handleTab)
+    return () => {
+      document.removeEventListener("keydown", handleTab)
+      if (prevFocus?.isConnected) prevFocus.focus()
+    }
+  }, [])
+
+  // Capture-phase Escape so parent listeners do not race modal dismissal
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault()
+        e.stopImmediatePropagation()
         onCancel()
       }
     }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
+    window.addEventListener("keydown", handleKeyDown, { capture: true })
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true })
   }, [onCancel])
 
   // ─── Wizard breadcrumb steps ────────────────────────────────────────────────
@@ -391,73 +436,107 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
     (step === 5 && state !== "valid")
 
   return (
-    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in select-none">
-      <div className="w-full max-w-6xl h-[92vh] flex flex-col gap-0 border border-border bg-background rounded-none overflow-hidden border-glow transition-all duration-300">
+    <div
+      ref={modalRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="importer-modal-title"
+      className="fixed inset-0 z-50 bg-foreground/75 backdrop-blur-sm flex flex-col overflow-y-auto p-3 sm:p-4 animate-fade-in outline-none"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCancel()
+      }}
+    >
+      <div className="my-auto mx-auto w-full max-w-6xl h-[92vh] max-h-[92vh] min-h-0 flex flex-col gap-0 ink-frame tex-surface rounded-sm animate-slide-up">
 
         {/* Modal Main Header */}
-        <div className="flex items-center justify-between px-8 py-5 border-b border-border bg-panel">
-          <div>
-            <h2 className="text-sm font-display font-bold tracking-wider uppercase text-foreground">
+        <div className="flex items-start justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 border-b-2 border-frame bg-surface-deep shrink-0">
+          <div className="min-w-0 flex-1">
+            <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm mb-2">
+              {"// IMPORTER"}
+            </span>
+            <h2 id="importer-modal-title" className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight">
               Import Subject Wizard
             </h2>
-            <p className="text-[11px] font-mono text-muted-foreground mt-0.5 tracking-wider uppercase">
+            <p className="text-[11px] font-mono text-muted-foreground mt-1 tracking-[0.14em] uppercase tabular-nums">
               Step {step} of 5 — {steps[step - 1].label}
             </p>
           </div>
-          <button type="button"
+          <button
+            type="button"
             onClick={onCancel}
-            className="w-8 h-8 flex items-center justify-center border border-border text-muted-foreground hover:text-foreground hover:border-border transition-colors focus-ring cursor-pointer"
+            className="ink-btn bg-card text-foreground hover:bg-secondary px-2.5 py-1.5 min-h-[36px] font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm shrink-0 inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             aria-label="Close wizard"
             title="Cancel and close import wizard"
           >
             <CloseIcon />
+            <span>ESC</span>
           </button>
         </div>
 
         {/* Progress Breadcrumbs Bar */}
-        <div className="px-8 py-4 border-b border-border/50 bg-secondary/30 flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-5 w-full justify-between sm:justify-start">
+        <div className="px-4 py-3 sm:px-8 sm:py-3.5 border-b-2 border-frame bg-card shrink-0 overflow-x-auto">
+          <ol aria-label="Import wizard steps" className="flex items-center gap-2 sm:gap-4 w-full justify-between sm:justify-start min-w-0">
             {steps.map((s, idx) => {
               const isActive = step === s.num
               const isPast = step > s.num
               return (
                 <React.Fragment key={s.num}>
-                  <div className="flex items-center gap-2 select-none">
-                    <span className={cn(
-                      "w-6 h-6 rounded-full flex items-center justify-center font-display text-[11px] font-bold border transition-colors",
-                      isActive
-                        ? "border-primary bg-primary text-primary-foreground border-glow"
-                        : isPast
-                        ? "border-primary/40 bg-primary/10 text-primary"
-                        : "border-border text-muted-foreground/60 bg-transparent"
-                    )}>
-                      {s.num}
+                  <li
+                    aria-current={isActive ? "step" : undefined}
+                    className="flex items-center gap-2 select-none shrink-0"
+                  >
+                    <span
+                      className={cn(
+                        "w-6 h-6 rounded-sm flex items-center justify-center font-mono text-[11px] font-bold tabular-nums border-2 transition-colors shrink-0",
+                        isActive
+                          ? "border-frame bg-primary text-primary-foreground"
+                          : isPast
+                          ? "border-status-success bg-status-success text-status-success-foreground"
+                          : "border-border bg-surface-deep text-muted-foreground"
+                      )}
+                    >
+                      {isPast ? (
+                        <>
+                          <span aria-hidden="true">✓</span>
+                          <span className="sr-only">Completed step {s.num}: </span>
+                        </>
+                      ) : (
+                        s.num
+                      )}
                     </span>
-                    <span className={cn(
-                      "text-[10px] font-display uppercase hidden md:inline-block tracking-wider",
-                      isActive
-                        ? "text-foreground font-bold"
-                        : isPast
-                        ? "text-foreground/80 font-semibold"
-                        : "text-muted-foreground font-medium"
-                    )}>
+                    <span
+                      className={cn(
+                        "text-[11px] font-mono uppercase hidden md:inline-block tracking-[0.12em]",
+                        isActive
+                          ? "text-foreground font-bold"
+                          : isPast
+                          ? "text-foreground font-semibold"
+                          : "text-muted-foreground font-medium"
+                      )}
+                    >
                       {s.label}
                     </span>
-                  </div>
+                  </li>
                   {idx < steps.length - 1 && (
-                    <span className={cn(
-                      "text-xs font-sans select-none hidden md:inline-block",
-                      isPast ? "text-primary/40" : "text-muted-foreground/30"
-                    )}>➔</span>
+                    <li
+                      aria-hidden="true"
+                      className={cn(
+                        "text-xs font-mono font-bold select-none hidden md:inline-block shrink-0",
+                        isPast ? "text-foreground" : "text-muted-foreground"
+                      )}
+                    >
+                      →
+                    </li>
                   )}
                 </React.Fragment>
               )
             })}
-          </div>
+          </ol>
         </div>
 
         {/* Wizard Main Content Pane */}
-        <div className="flex-1 px-8 py-6 sm:px-10 sm:py-7 overflow-y-auto min-h-0 bg-background">
+        <div className="flex-1 px-4 py-5 sm:px-8 sm:py-6 md:px-10 md:py-7 overflow-y-auto min-h-0 bg-background">
 
           {/* STEP 1: Select Preset & Topic */}
           {step === 1 && (
@@ -530,23 +609,25 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
         </div>
 
         {/* Modal Main Action Footer */}
-        <div className="flex items-center justify-between gap-4 px-8 py-5 border-t border-border bg-panel">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 border-t-2 border-frame bg-surface-deep shrink-0">
           {/* Cancel/Back buttons */}
           {step === 1 ? (
-            <button type="button"
+            <button
+              type="button"
               onClick={onCancel}
               aria-label="Cancel subject import"
               title="Cancel import and close"
-              className="text-xs font-mono px-5 py-2.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors focus-ring min-h-[44px] cursor-pointer"
+              className="ink-btn bg-card text-foreground hover:bg-secondary text-xs font-mono font-bold uppercase tracking-[0.14em] px-5 py-2.5 rounded-sm min-h-[44px] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               Cancel
             </button>
           ) : (
-            <button type="button"
+            <button
+              type="button"
               onClick={() => setStep((prev) => prev - 1)}
               aria-label="Go back to previous step"
               title="Back to previous step"
-              className="text-xs font-mono px-5 py-2.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors focus-ring min-h-[44px] cursor-pointer animate-fade-in"
+              className="ink-btn bg-card text-foreground hover:bg-secondary text-xs font-mono font-bold uppercase tracking-[0.14em] px-5 py-2.5 rounded-sm min-h-[44px] cursor-pointer animate-fade-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               ← BACK
             </button>
@@ -554,31 +635,33 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
 
           {/* Continue/Confirm buttons */}
           {step < 5 ? (
-            <button type="button"
+            <button
+              type="button"
               onClick={() => setStep((prev) => prev + 1)}
               disabled={isNextDisabled}
               aria-busy={state === "importing"}
               title={isNextDisabled ? "Please fill required fields to continue" : "Proceed to next step"}
               className={cn(
-                "text-xs font-mono px-6 py-2.5 border font-bold tracking-widest uppercase transition-all duration-150 focus-ring min-h-[44px] cursor-pointer rounded",
+                "text-xs font-mono px-6 py-2.5 font-bold tracking-[0.14em] uppercase min-h-[44px] rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                 isNextDisabled
-                  ? "border-border text-muted-foreground cursor-not-allowed opacity-40"
-                  : "border-primary bg-primary text-primary-foreground hover:bg-primary/95 border-glow"
+                  ? "border-2 border-border bg-muted text-muted-foreground cursor-not-allowed"
+                  : "ink-btn-primary cursor-pointer"
               )}
             >
               CONTINUE →
             </button>
           ) : (
-            <button type="button"
+            <button
+              type="button"
               onClick={handleConfirm}
               disabled={isNextDisabled}
               aria-busy={state === "importing"}
               title={isNextDisabled ? "Subject data must be completely valid to import" : "Load verified subject data"}
               className={cn(
-                "text-xs font-mono px-6 py-2.5 border font-bold tracking-widest uppercase transition-all duration-150 focus-ring min-h-[44px] cursor-pointer rounded",
+                "text-xs font-mono px-6 py-2.5 font-bold tracking-[0.14em] uppercase min-h-[44px] rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                 isNextDisabled
-                  ? "border-border text-muted-foreground cursor-not-allowed opacity-40"
-                  : "border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600 border-glow-success"
+                  ? "border-2 border-border bg-muted text-muted-foreground cursor-not-allowed"
+                  : "ink-btn bg-status-success text-status-success-foreground hover:bg-status-success/90 cursor-pointer"
               )}
             >
               {state === "importing" ? "IMPORTING..." : "ADD SUBJECT"}
