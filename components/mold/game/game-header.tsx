@@ -140,17 +140,16 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
       {/* ── RESPONSIVE HUD PANEL ── */}
 
       {/* ── Mobile Layout (under md) ── */}
-      <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2.5 bg-card select-none">
+      <div className="flex md:hidden flex-wrap items-center justify-between gap-x-1.5 gap-y-2 px-2.5 py-2.5 bg-card select-none">
 
         {/* Left: Streak & Lives */}
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex items-center gap-1 flex-wrap min-w-0">
           {/* Compact Streak */}
           <div
             className={cn(
-              "px-2 py-1 flex items-center gap-1 border-2 border-frame border-l-4 rounded-sm bg-surface-deep",
+              "px-1.5 py-1 flex items-center gap-1 border-2 border-frame border-l-4 rounded-sm bg-surface-deep",
               streak >= 10 ? "border-l-status-danger" : streak >= 5 ? "border-l-status-warning" : "border-l-status-info"
             )}
-            aria-label={`Current streak: ${streak}`}
           >
             <span aria-hidden="true" className="inline-flex">
               <BoltIcon className={cn(
@@ -158,6 +157,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
                 streak >= 10 ? "text-status-danger" : streak >= 5 ? "text-status-warning" : "text-status-info"
               )} />
             </span>
+            <span className="sr-only">Current streak: </span>
             <span className={cn(
               "font-mono text-sm font-black tabular-nums leading-none",
               streak >= 10 ? "text-status-danger" : streak >= 5 ? "text-status-warning" : "text-foreground"
@@ -166,7 +166,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
 
           {/* Compact Hearts */}
           <div
-            className="flex items-center gap-0.5 ml-0.5"
+            className="flex items-center gap-0.5"
             role="img"
             aria-label={`Lives remaining: ${aliveLives} of 3`}
           >
@@ -186,7 +186,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
           {/* Streak Shield (Mobile) */}
           {streakShieldActive && (
             <span
-              className="ink-stamp inline-flex items-center px-1.5 py-0.5 bg-status-info text-status-info-foreground text-[9px] ml-0.5"
+              className="ink-stamp inline-flex items-center px-1 py-0.5 bg-status-info text-status-info-foreground text-[9px]"
               title="Streak Shield Active"
               role="status"
               aria-label="Streak shield active"
@@ -196,7 +196,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
           )}
           {streakShieldTriggeredThisQuestion && (
             <span
-              className="ink-stamp inline-flex items-center px-1.5 py-0.5 bg-status-danger text-status-danger-foreground text-[9px] ml-0.5"
+              className="ink-stamp inline-flex items-center px-1 py-0.5 bg-status-danger text-status-danger-foreground text-[9px]"
               title="Shield Shattered!"
               role="status"
               aria-label="Shield shattered"
@@ -209,11 +209,11 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
         {/* Center: Compact Static Timer */}
         <div className="flex items-center justify-center shrink-0">
           <div className={cn(
-            "border-2 border-frame border-x-4 px-2.5 py-1 rounded-sm text-center flex items-center gap-1.5",
+            "border-2 border-frame border-x-4 px-2 py-1 rounded-sm text-center flex items-center gap-1",
             isCritical ? "bg-status-danger text-status-danger-foreground" : "bg-surface-deep text-foreground"
           )}>
             <span className={cn(
-              "font-mono text-[8px] tracking-[0.12em] uppercase font-bold",
+              "font-mono text-[8px] tracking-[0.06em] uppercase font-bold",
               isCritical ? "text-status-danger-foreground" : "text-muted-foreground"
             )}>
               {isTimedGlobal ? (isCritical ? "! TIME" : "TIME") : "ELAPSED"}
@@ -234,7 +234,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
             onClick={toggleCheatSheet}
             aria-label="Open Review Deck"
             title="Open Review Deck"
-            className="ink-btn px-2 py-1 bg-card hover:bg-secondary text-foreground font-mono text-[9px] font-bold tracking-[0.12em] uppercase rounded-sm min-h-[36px] cursor-pointer focus-ring"
+            className="ink-btn px-1.5 py-1 bg-card hover:bg-secondary text-foreground font-mono text-[9px] font-bold tracking-[0.06em] uppercase rounded-sm min-h-[36px] cursor-pointer focus-ring"
           >
             [DECK]
           </button>
@@ -243,7 +243,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
             onClick={onForfeit}
             aria-label="Quit session"
             title="Quit session"
-            className="ink-btn px-2.5 py-1 bg-card hover:bg-status-danger hover:text-status-danger-foreground text-status-danger font-mono text-[9px] font-bold tracking-[0.12em] uppercase rounded-sm min-h-[36px] cursor-pointer focus-ring"
+            className="ink-btn px-2 py-1 bg-card hover:bg-status-danger hover:text-status-danger-foreground text-status-danger font-mono text-[9px] font-bold tracking-[0.06em] uppercase rounded-sm min-h-[36px] cursor-pointer focus-ring"
           >
             QUIT
           </button>
@@ -251,10 +251,10 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
       </div>
 
       {/* ── Desktop Layout (md and above) ── */}
-      <div className="hidden md:grid grid-cols-3 gap-4 px-6 md:px-10 py-2.5 items-center">
+      <div className="hidden md:grid grid-cols-3 gap-4 px-6 lg:px-10 py-2.5 items-center">
         {/* Left — streak badge + accuracy + lives */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 lg:gap-x-4">
             {/* Streak badge */}
             <div className={cn(
               "ink-frame-sm bg-card px-3 py-1.5 flex items-center gap-2 border-l-4 rounded-sm",
@@ -360,7 +360,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
         </div>
 
         {/* Right — session metadata + buttons */}
-        <div className="hidden md:flex flex-col items-end gap-0.5">
+        <div className="hidden md:flex flex-col items-end gap-0.5 min-w-0">
           <p className="font-mono text-[9px] text-muted-foreground uppercase tracking-[0.14em] font-bold">
             QUIZ MODE: {mode.toUpperCase()}
           </p>
@@ -374,12 +374,12 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
             <div className="w-1.5 h-1.5 bg-status-success/40 rounded-full" />
           </div>
           {/* Review Deck & Quit Buttons */}
-          <div className="md:mt-1.5 flex gap-2">
+          <div className="md:mt-1.5 flex flex-wrap justify-end gap-2">
             <button
               type="button"
               onClick={toggleCheatSheet}
               aria-label="Toggle Review Deck terminal to inspect missed and hinted questions"
-              className="ink-btn font-mono text-[10px] font-bold px-3 py-1.5 bg-card text-foreground hover:bg-secondary uppercase tracking-[0.14em] focus-ring min-h-[36px] shrink-0 cursor-pointer rounded-sm"
+              className="ink-btn font-mono text-[10px] font-bold px-2.5 lg:px-3 py-1.5 bg-card text-foreground hover:bg-secondary uppercase tracking-[0.12em] lg:tracking-[0.14em] focus-ring min-h-[36px] shrink-0 cursor-pointer rounded-sm"
               title="Toggle Review Deck terminal to inspect missed and hinted questions (Press Esc)"
             >
               [REVIEW DECK]
@@ -389,7 +389,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
               onClick={onForfeit}
               aria-label="Forfeit active session and view summary results"
               title="Forfeit active session and view summary results"
-              className="ink-btn font-mono text-[10px] font-bold px-3 py-1.5 bg-card text-status-danger hover:bg-status-danger hover:text-status-danger-foreground uppercase tracking-[0.14em] focus-ring min-h-[36px] shrink-0 cursor-pointer rounded-sm"
+              className="ink-btn font-mono text-[10px] font-bold px-2.5 lg:px-3 py-1.5 bg-card text-status-danger hover:bg-status-danger hover:text-status-danger-foreground uppercase tracking-[0.12em] lg:tracking-[0.14em] focus-ring min-h-[36px] shrink-0 cursor-pointer rounded-sm"
             >
               QUIT SESSION
             </button>
