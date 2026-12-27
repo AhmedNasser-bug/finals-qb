@@ -67,7 +67,7 @@ export function SideNavBar({
       {/* Subject Identity Header */}
       <div className="px-2 pb-3 border-b-2 border-frame/40">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-sm bg-foreground text-primary border-2 border-frame flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-sm bg-foreground text-background border-2 border-frame flex items-center justify-center shrink-0">
             <TerminalIcon className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
@@ -173,7 +173,7 @@ export function SideNavBar({
               <Sparkles className="w-3.5 h-3.5 text-status-warning shrink-0" aria-hidden="true" />
               <span className="truncate">Add questions</span>
             </div>
-            <span className="ink-stamp bg-foreground text-primary px-1.5 py-0.5 text-[8px] shrink-0">
+            <span className="ink-stamp bg-foreground text-background px-1.5 py-0.5 text-[8px] shrink-0">
               AI
             </span>
           </button>

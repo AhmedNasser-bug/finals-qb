@@ -139,7 +139,7 @@ export function TopNavBar({
     <nav className="flex justify-between items-center gap-2 w-full px-3 sm:px-6 h-16 tex-surface-deep fixed top-0 z-50 border-b-[2.5px] border-frame select-none">
       {/* Left branding block */}
       <div className="flex items-center gap-2 shrink-0">
-        <span className="w-8 h-8 rounded-sm bg-foreground text-primary border-2 border-frame flex items-center justify-center shrink-0 ink-boil">
+        <span className="w-8 h-8 rounded-sm bg-foreground text-background border-2 border-frame flex items-center justify-center shrink-0 ink-boil">
           <ProtocolIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
         </span>
         <div>
@@ -160,7 +160,7 @@ export function TopNavBar({
         >
           <div className="flex items-center gap-2 shrink-0">
             <span className="w-2 h-2 bg-primary border border-frame rounded-full shrink-0" aria-hidden="true" />
-            <span className="ink-stamp hidden xl:inline-block bg-foreground text-primary px-2 py-0.5 text-[9px] whitespace-nowrap">
+            <span className="ink-stamp hidden 2xl:inline-block bg-foreground text-background px-2 py-0.5 text-[9px] whitespace-nowrap">
               STUDY TIPS
             </span>
           </div>
@@ -202,10 +202,10 @@ export function TopNavBar({
           <span>AI PASS</span>
         </button>
 
-        {/* Active Subject Badge (large desktop only) */}
+        {/* Active Subject Badge (extra-large desktop only) */}
         {activeSubjectName && (
           <span
-            className="hidden xl:inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-status-success border-2 border-status-success/70 bg-card px-2 py-1 tracking-[0.12em] uppercase truncate max-w-[160px] rounded-sm"
+            className="hidden 2xl:inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-status-success border-2 border-status-success/70 bg-card px-2 py-1 tracking-[0.12em] uppercase truncate max-w-[160px] rounded-sm"
             title={activeSubjectName}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-status-success shrink-0" aria-hidden="true" />
@@ -213,9 +213,9 @@ export function TopNavBar({
           </span>
         )}
 
-        {/* Loaded Subjects Count (large desktop only) */}
+        {/* Loaded Subjects Count (extra-large desktop only) */}
         {loadedSubjectsCount !== undefined && (
-          <span className="hidden xl:inline-flex items-center text-[10px] font-mono font-bold tabular-nums text-foreground border-2 border-frame/70 bg-card px-2 py-1 tracking-[0.12em] uppercase shrink-0 rounded-sm">
+          <span className="hidden 2xl:inline-flex items-center text-[10px] font-mono font-bold tabular-nums text-foreground border-2 border-frame/70 bg-card px-2 py-1 tracking-[0.12em] uppercase shrink-0 rounded-sm">
             {loadedSubjectsCount} SUBJECT{loadedSubjectsCount !== 1 ? "S" : ""} LOADED
           </span>
         )}
@@ -288,27 +288,27 @@ export function TopNavBar({
           </button>
         )}
 
-        {/* Workspace Layout Grid Trigger (desktop) */}
+        {/* Workspace Layout Grid Trigger (laptop/desktop; also in SideNavBar at md) */}
         {onShowLayoutModal && (
           <button
             type="button"
             onClick={onShowLayoutModal}
             title="Switch workspace page layout"
             aria-label="Open page layout switcher"
-            className="ink-btn bg-card text-foreground hover:bg-secondary p-1.5 focus-ring cursor-pointer min-h-[32px] min-w-[32px] hidden md:flex items-center justify-center shrink-0 rounded-sm"
+            className="ink-btn bg-card text-foreground hover:bg-secondary p-1.5 focus-ring cursor-pointer min-h-[32px] min-w-[32px] hidden lg:flex items-center justify-center shrink-0 rounded-sm"
           >
             <LayoutGrid className="w-4 h-4 text-foreground" aria-hidden="true" />
           </button>
         )}
 
-        {/* Import Subject JSON Trigger (desktop) */}
+        {/* Import Subject JSON Trigger (laptop/desktop; also in SideNavBar at md) */}
         {onImportNew && (
           <button
             type="button"
             onClick={onImportNew}
             title="Import New Subject JSON"
             aria-label="Import new subject from JSON file"
-            className="ink-btn bg-card text-foreground hover:bg-secondary px-1.5 lg:px-2 py-1.5 focus-ring cursor-pointer min-h-[32px] hidden md:flex items-center justify-center shrink-0 rounded-sm"
+            className="ink-btn bg-card text-foreground hover:bg-secondary px-1.5 lg:px-2 py-1.5 focus-ring cursor-pointer min-h-[32px] hidden lg:flex items-center justify-center shrink-0 rounded-sm"
           >
             <span className="font-mono text-[9px] font-bold uppercase tracking-[0.12em]">IMPORT</span>
           </button>
@@ -331,10 +331,10 @@ export function TopNavBar({
           rel="noopener noreferrer"
           title="Submit Feedback & Feature Requests (opens Google Form)"
           aria-label="Submit Feedback Form (opens in new tab)"
-          className="ink-btn-primary flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 font-mono text-[9px] font-bold tracking-[0.14em] uppercase rounded-sm focus-ring cursor-pointer min-h-[32px] select-none shrink-0"
+          className="ink-btn-primary flex items-center lg:gap-1.5 px-2 lg:px-2.5 py-1.5 font-mono text-[9px] font-bold tracking-[0.14em] uppercase rounded-sm focus-ring cursor-pointer min-h-[32px] min-w-[32px] justify-center select-none shrink-0"
         >
           <MessageSquarePlus className="w-3.5 h-3.5 text-current shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline">FEEDBACK</span>
+          <span className="hidden lg:inline">FEEDBACK</span>
         </a>
 
         {/* Mobile Menu Drawer Toggle (mobile only) */}
@@ -550,7 +550,7 @@ export function TopNavBar({
                 <BookOpen className="w-4 h-4 text-foreground shrink-0" aria-hidden="true" />
                 <span className="text-[10px] font-bold tracking-[0.14em] uppercase">USER GUIDE & STRATEGIES</span>
               </div>
-              <span className="ink-stamp bg-foreground text-primary px-1.5 py-0.5 text-[9px] shrink-0">READ</span>
+              <span className="ink-stamp bg-foreground text-background px-1.5 py-0.5 text-[9px] shrink-0">READ</span>
             </GuideLink>
 
             {/* Feedback Submission Form */}
