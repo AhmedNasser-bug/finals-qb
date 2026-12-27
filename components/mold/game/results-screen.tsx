@@ -19,17 +19,6 @@ export interface ResultsScreenProps {
   onReDrillMistakes?: (mistakeQuestions: Question[]) => void
 }
 
-function resolveGradeCssVar(g: string): string {
-  if (g === "S+") return "hsl(var(--grade-s-plus))"
-  if (g === "S") return "hsl(var(--grade-s))"
-  if (g === "A+") return "hsl(var(--grade-a-plus))"
-  if (g === "A") return "hsl(var(--grade-a))"
-  if (g === "B+") return "hsl(var(--grade-b))"
-  if (g === "C+") return "hsl(var(--grade-c))"
-  if (g === "D+") return "hsl(var(--grade-d))"
-  return "hsl(var(--grade-f))"
-}
-
 export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: ResultsScreenProps) {
   const { state } = useGameEngine()
   const { score, questions, bestStreak, elapsedSeconds, mode, config, hintsUsedTotal } = state
@@ -251,10 +240,7 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
         </div>
 
         {/* ── Module performance ── */}
-        <ModulePerformance
-          modules={modules}
-          resolveGradeColor={resolveGradeCssVar}
-        />
+        <ModulePerformance modules={modules} />
 
         {/* ── Bottom action HUD ── */}
         <footer className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pt-6 border-t-2 border-frame">

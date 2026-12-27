@@ -137,7 +137,7 @@ export interface ModulePerformanceProps {
     pct: number
     grade: string
   }[]
-  resolveGradeColor: (g: string) => string
+  resolveGradeColor?: (g: string) => string
 }
 
 export function ModulePerformance({ modules }: ModulePerformanceProps) {

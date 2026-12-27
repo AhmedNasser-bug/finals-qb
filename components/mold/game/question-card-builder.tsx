@@ -385,13 +385,23 @@ function OptionButton({
     return `+1 STREAK! 📈`
   }
 
+  const ariaStatusSuffix = !isRevealed
+    ? ""
+    : isCorrect && isSelected
+      ? ", Your answer — Correct"
+      : isCorrect
+        ? ", Correct answer"
+        : isWrong
+          ? ", Your answer — Incorrect"
+          : ""
+
   return (
     <button
       type="button"
       role="radio"
       {...checkedProps}
       disabled={isRevealed}
-      aria-label={`Option ${label}: ${text ?? label}`}
+      aria-label={`Option ${label}: ${text ?? label}${ariaStatusSuffix}`}
       title={`Select Option ${label} (Press ${idx + 1} or ${label})`}
       onClick={onSelect}
       className={cn(
@@ -401,7 +411,7 @@ function OptionButton({
         !isRevealed && isSelected && "ink-btn bg-primary/15 text-foreground border-l-[6px] border-l-primary",
         isRevealed && isCorrect && "bg-status-success/10 text-foreground border-2 border-status-success border-l-[6px] rounded-sm",
         isRevealed && isWrong && "bg-status-danger/10 text-foreground border-2 border-status-danger border-l-[6px] rounded-sm",
-        isDimmed && "bg-surface-deep/60 text-muted-foreground border-2 border-border rounded-sm opacity-80",
+        isDimmed && "bg-surface-deep/60 text-muted-foreground border-2 border-border rounded-sm",
       )}
     >
       <div className="flex flex-col gap-1.5 flex-1 min-w-0">

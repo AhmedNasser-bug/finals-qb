@@ -16,6 +16,16 @@ export function OptionButton({
   isDimmed,
   onSelect,
 }: OptionButtonProps) {
+  const ariaStatusSuffix = !isRevealed
+    ? ""
+    : isCorrect && isSelected
+      ? ", Your answer — Correct"
+      : isCorrect
+        ? ", Correct answer"
+        : isWrong
+          ? ", Your answer — Incorrect"
+          : ""
+
   return (
     <button
       type="button"
@@ -23,7 +33,7 @@ export function OptionButton({
       aria-checked={isSelected}
       aria-disabled={isRevealed}
       disabled={isRevealed}
-      aria-label={`Select Option ${label}`}
+      aria-label={`${isRevealed ? "Option" : "Select Option"} ${label}${ariaStatusSuffix}`}
       title={`Select Option ${label}`}
       onClick={onSelect}
       className={cn(
@@ -33,7 +43,7 @@ export function OptionButton({
         !isRevealed && isSelected && "ink-btn bg-primary/15 text-foreground border-l-[6px] border-l-primary",
         isRevealed && isCorrect && "bg-status-success/10 text-foreground border-2 border-status-success border-l-[6px] rounded-sm",
         isRevealed && isWrong && "bg-status-danger/10 text-foreground border-2 border-status-danger border-l-[6px] rounded-sm",
-        isDimmed && "bg-surface-deep/60 text-muted-foreground border-2 border-border rounded-sm opacity-80",
+        isDimmed && "bg-surface-deep/60 text-muted-foreground border-2 border-border rounded-sm",
       )}
     >
       <div className="flex flex-col gap-1.5 flex-1 min-w-0">

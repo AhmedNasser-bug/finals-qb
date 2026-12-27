@@ -12,7 +12,9 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
   const { isOpen, setIsOpen, toggleCheatSheet, entries, clearEntries } = useCheatSheet()
   void subjectId
 
-  // Ctrl + ` (Backtick) global keyboard toggle and Escape dismissal when open
+  // Ctrl + ` (Backtick) global keyboard toggle and capture-phase Escape dismissal when open
+  // Capture phase + stopImmediatePropagation prevents GameRunner's bubble-phase listener from
+  // immediately toggling the drawer back open and prevents ResultsScreen from navigating home.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && (e.key === "`" || e.key === "~")) {
@@ -20,11 +22,12 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
         toggleCheatSheet()
       } else if (e.key === "Escape" && isOpen) {
         e.preventDefault()
+        e.stopImmediatePropagation()
         setIsOpen(false)
       }
     }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
+    window.addEventListener("keydown", handleKeyDown, { capture: true })
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true })
   }, [toggleCheatSheet, isOpen, setIsOpen])
 
   // Reverse entries so the most recently flagged questions appear at the top
