@@ -70,7 +70,7 @@ export function PrintLayout({ subject }: PrintLayoutProps) {
                   </span>
                   <a
                     href={`#ans-${q.id}`}
-                    className="text-status-info hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground font-bold shrink-0"
+                    className="text-status-info hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground font-bold shrink-0"
                   >
                     [Go to Answer]
                   </a>
@@ -118,7 +118,7 @@ export function PrintLayout({ subject }: PrintLayoutProps) {
                 </span>
                 <a
                   href={`#q-${q.id}`}
-                  className="text-status-info hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground font-bold shrink-0"
+                  className="text-status-info hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground font-bold shrink-0"
                 >
                   [Back to Question]
                 </a>
