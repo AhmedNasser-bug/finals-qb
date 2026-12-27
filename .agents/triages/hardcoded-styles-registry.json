@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T06:18:00Z",
-  "totalRefactorsCompleted": 26,
+  "lastAudit": "2026-12-27T06:27:00Z",
+  "totalRefactorsCompleted": 32,
   "history": [
     {
       "date": "2026-09-18",
@@ -182,6 +182,48 @@
       "component": "components/mold/home/subject-visual-card.tsx",
       "violationsRemoved": 4,
       "tokensApplied": ["ink-frame-sm", "tex-surface-deep", "ink-stamp", "bg-foreground", "text-background", "bg-foreground/5", "border-frame", "rounded-sm"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/performance-table.tsx",
+      "violationsRemoved": 1,
+      "tokensApplied": ["ink-frame", "ink-btn", "ink-stamp", "bg-card", "bg-surface-deep", "bg-frame", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "text-status-warning", "border-t-primary", "border-frame", "gradeBgColor", "rounded-sm", "focus-ring", "font-mono", "font-sans"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/stats-screen.tsx",
+      "violationsRemoved": 25,
+      "tokensApplied": ["ink-frame", "ink-frame-sm", "ink-btn", "ink-stamp", "tex-surface-deep", "bg-card", "bg-surface-deep", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "bg-status-success", "text-status-success", "text-status-success-foreground", "border-t-status-success", "bg-status-warning", "bg-status-warning/15", "text-status-warning", "text-status-warning-foreground", "border-status-warning", "bg-status-danger", "bg-status-danger/10", "text-status-danger", "text-status-danger-foreground", "border-status-danger", "bg-status-info", "text-status-info", "text-status-info-foreground", "border-frame", "gradeBgColor", "rounded-sm", "focus-ring", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/streak-ascent.tsx",
+      "violationsRemoved": 26,
+      "tokensApplied": ["ink-frame", "ink-frame-sm", "ink-stamp", "tex-surface", "bg-card", "bg-surface-deep", "text-foreground", "text-muted-foreground", "bg-primary/15", "bg-primary", "text-status-warning", "bg-status-warning", "bg-status-warning/15", "border-status-warning", "text-status-danger", "bg-status-danger", "bg-status-danger/15", "border-status-danger", "text-status-danger-foreground", "text-status-success", "bg-status-success", "bg-status-success/15", "border-status-success", "text-grade-c-plus", "bg-grade-c-plus", "bg-grade-c-plus/15", "border-grade-c-plus", "text-grade-f", "bg-grade-f", "bg-grade-f/15", "border-grade-f", "text-grade-b-plus", "bg-grade-b-plus", "bg-grade-b-plus/15", "border-grade-b-plus", "text-grade-s-plus", "border-grade-s-plus", "border-frame", "rounded-sm", "font-serif", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/telemetry-panel.tsx",
+      "violationsRemoved": 4,
+      "tokensApplied": ["ink-frame", "ink-stamp", "tex-surface", "bg-card", "bg-surface-deep", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "bg-status-success", "text-status-success", "text-status-warning", "bg-status-warning", "text-status-info", "bg-status-info", "text-status-danger", "text-grade-s-plus", "border-frame", "rounded-sm", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/achievements-panel.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame", "ink-frame-sm", "ink-btn", "ink-stamp", "tex-surface", "bg-card", "bg-surface-deep", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "text-status-warning", "border-frame", "rounded-sm", "focus-ring", "font-serif", "font-sans", "font-mono"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/mold/home/session-stats-panel.tsx",
+      "violationsRemoved": 1,
+      "tokensApplied": ["ink-frame", "tex-surface", "text-foreground", "text-muted-foreground", "text-status-info", "text-status-warning", "text-status-success", "border-frame", "rounded-sm", "font-mono"],
       "testsPassing": true
     }
   ]
