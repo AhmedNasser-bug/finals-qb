@@ -11,10 +11,17 @@ export default function AnalyticsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-8">
-          <div className="flex flex-col items-center gap-3 font-mono text-xs">
-            <div className="w-8 h-8 border-2 border-primary border-t-transparent animate-spin rounded-full" />
-            <span className="text-primary tracking-widest uppercase font-bold">
+        <div className="min-h-screen tex-surface text-foreground flex items-center justify-center p-8">
+          <div
+            role="status"
+            aria-live="polite"
+            className="ink-frame-sm bg-card px-6 py-4 flex flex-col items-center gap-3 font-mono text-xs rounded-sm"
+          >
+            <div
+              className="w-7 h-7 border-2 border-frame border-t-primary motion-safe:animate-spin rounded-full"
+              aria-hidden="true"
+            />
+            <span className="text-foreground tracking-[0.18em] uppercase font-bold">
               INITIALIZING TELEMETRY LAB...
             </span>
           </div>
