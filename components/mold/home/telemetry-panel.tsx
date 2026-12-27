@@ -51,7 +51,7 @@ export function TelemetryPanel() {
             </div>
 
             <div
-              className="h-4 bg-surface-deep border-2 border-frame flex gap-1 p-1 rounded-sm"
+              className="h-5 bg-surface-deep border-2 border-frame flex gap-1 p-0.5 rounded-sm"
               role="meter"
               aria-label={`Average accuracy is ${roundedAccuracy}%`}
               aria-valuemin={0}
@@ -152,7 +152,7 @@ export function TelemetryPanel() {
             </div>
 
             <div
-              className="h-4 bg-surface-deep border-2 border-frame flex gap-1 p-1 rounded-sm"
+              className="h-5 bg-surface-deep border-2 border-frame flex gap-1 p-0.5 rounded-sm"
               role="meter"
               aria-label={`Average response time is ${averageResponseTimeMs} milliseconds`}
               aria-valuemin={0}
