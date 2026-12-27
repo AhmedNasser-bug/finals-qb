@@ -78,7 +78,13 @@ export function LinkTabContent({
             <button
               type="button"
               onClick={onCopy}
-              aria-label="Copy share link"
+              aria-label={
+                copyState === "copied"
+                  ? "Share link copied"
+                  : copyState === "error"
+                  ? "Failed to copy share link"
+                  : "Copy share link"
+              }
               className={cn(
                 "shrink-0 px-3.5 py-2 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                 copyState === "copied"
@@ -133,8 +139,19 @@ export function LinkTabContent({
                 <button
                   type="button"
                   onClick={onCopyShortUrl}
-                  aria-label="Copy shortened link"
-                  className="ink-btn bg-status-success text-status-success-foreground shrink-0 px-3.5 py-2 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  aria-label={
+                    copyState === "copied"
+                      ? "Shortened link copied"
+                      : copyState === "error"
+                      ? "Failed to copy shortened link"
+                      : "Copy shortened link"
+                  }
+                  className={cn(
+                    "ink-btn shrink-0 px-3.5 py-2 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+                    copyState === "error"
+                      ? "bg-status-danger text-status-danger-foreground"
+                      : "bg-status-success text-status-success-foreground"
+                  )}
                 >
                   <span aria-live="polite">
                     {copyState === "copied" ? "✓ Copied!" : copyState === "error" ? "✕ Failed" : "Copy"}

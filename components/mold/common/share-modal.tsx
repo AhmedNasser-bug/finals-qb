@@ -37,6 +37,10 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
   const [shortenError, setShortenError] = useState<string | null>(null)
 
   const overlayRef = useRef<HTMLDivElement>(null)
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({
+    link: null,
+    file: null,
+  })
   // Trap focus inside overlay
   useEffect(() => {
     const el = overlayRef.current
@@ -45,9 +49,11 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
     function handleTab(e: KeyboardEvent) {
       if (e.key !== "Tab" || !el) return
 
-      const focusable = el.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )
+      const focusable = Array.from(
+        el.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((node) => node.tabIndex >= 0)
       if (focusable.length === 0) return
 
       const first = focusable[0]
@@ -133,6 +139,29 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
     }
   }, [shareUrl, shortenState])
 
+  const selectTab = useCallback((nextTab: Tab, focus = false) => {
+    setTab(nextTab)
+    if (focus) {
+      tabRefs.current[nextTab]?.focus()
+    }
+  }, [])
+
+  const handleTabListKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault()
+        selectTab(tab === "link" ? "file" : "link", true)
+      } else if (e.key === "Home") {
+        e.preventDefault()
+        selectTab("link", true)
+      } else if (e.key === "End") {
+        e.preventDefault()
+        selectTab("file", true)
+      }
+    },
+    [tab, selectTab]
+  )
+
   const sizeKb       = (sizeBytes / 1024).toFixed(1)
   const isSizeLarge  = sizeBytes > SHARE_SIZE_WARN_BYTES
 
@@ -175,19 +204,24 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
         <div
           role="tablist"
           aria-label="Share method"
+          onKeyDown={handleTabListKeyDown}
           className="flex border-b-2 border-frame bg-surface-deep shrink-0"
         >
           {(["link", "file"] as Tab[]).map((t) => {
             const isActive = tab === t
             return (
               <button
+                ref={(node) => {
+                  tabRefs.current[t] = node
+                }}
                 type="button"
                 id={`share-tab-${t}`}
                 role="tab"
                 aria-selected={isActive}
                 aria-controls={`share-panel-${t}`}
+                tabIndex={isActive ? 0 : -1}
                 key={t}
-                onClick={() => setTab(t)}
+                onClick={() => selectTab(t)}
                 className={cn(
                   "flex-1 py-3 px-3 text-xs font-mono font-bold tracking-[0.14em] uppercase transition-colors border-r-2 last:border-r-0 border-frame focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
                   isActive
