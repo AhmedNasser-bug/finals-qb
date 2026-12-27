@@ -33,7 +33,7 @@ Every theme inherits the exact Archival Scratchy Ink grammar: crosshatched cards
 | `--status-warning` | Burnt Ochre — streaks, review needed, hints, caution | `32 90% 30%` (fg `45 36% 95%`, 5.45:1 on parchment) | `38 95% 58%` (fg `60 4% 5%`, 10.38:1 on obsidian) |
 | `--status-info` | Blueprint Cobalt — streak shield, HTML export, telemetry | `212 72% 36%` (fg `45 36% 95%`, 6.35:1 on parchment) | `206 88% 64%` (fg `60 4% 5%`, 8.06:1 on obsidian) |
 
-All light status inks meet `>= 4.5:1` contrast against `#F4F1E8` parchment (`success` 5.41:1, `danger` 5.90:1, `info` 6.35:1, `warning` 5.45:1). For highlighter gold (`#E5A900`), raw gold on parchment is only 1.85:1 — so on light surfaces always render gold as a **fill** (`bg-primary text-primary-foreground`, 9.22:1), paired inside an inverted stamp (`bg-foreground text-primary`, 9.22:1), or as a **decorative stroke/border/underline**, and use `text-status-warning` / `text-foreground` (with a gold underline/highlight bar) for readable accent text. Always pair status colors with an icon or text label (WCAG 1.4.1).
+All light status inks meet `>= 4.5:1` contrast against `#F4F1E8` parchment (`success` 5.41:1, `danger` 5.90:1, `info` 6.35:1, `warning` 5.45:1). For highlighter gold (`#E5A900`), raw gold on parchment is only 1.85:1 — so on light surfaces always render gold as a **fill** (`bg-primary text-primary-foreground`, 9.22:1), paired inside an inverted stamp (`bg-foreground text-background`, 15.09–17.34:1 across all 12 themes), or as a **decorative stroke/border/underline**, and use `text-status-warning` / `text-foreground` (with a gold underline/highlight bar) for readable accent text. Always pair status colors with an icon or text label (WCAG 1.4.1).
 
 ## 4. Grade & Category Accent Tokens
 

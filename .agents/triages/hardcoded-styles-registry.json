@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T19:42:59Z",
-  "totalRefactorsCompleted": 83,
+  "lastAudit": "2026-12-27T20:00:38Z",
+  "totalRefactorsCompleted": 90,
   "history": [
     {
       "date": "2026-09-18",
@@ -623,6 +623,13 @@
       "component": "components/landing/workspace-copy-action.tsx",
       "violationsRemoved": 0,
       "tokensApplied": ["ink-frame", "ink-btn-gold", "bg-background", "border-frame", "text-foreground", "focus-visible:outline-foreground", "rounded-sm"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "Task 25 final gate — whole-branch archival-ink verification (0 violations across repo)",
+      "violationsRemoved": 0,
+      "tokensApplied": ["--scrim", "ink-modal-backdrop", "ink-btn-inverted", "focus-ring", "ink-input:focus-visible", "border-background/80", "nordic-glacier", "solar-parchment", "solar-sepia"],
       "testsPassing": true
     }
   ]

@@ -37,7 +37,7 @@ Always pass `type="button"` on non-submit buttons and include `focus-ring`.
 ```tsx
 {/* Standard archival card */}
 <div className="ink-frame bg-card text-foreground rounded-sm p-5 sm:p-6">
-  <span className="ink-stamp inline-block bg-foreground text-primary px-2.5 py-0.5 text-[10px]">
+  <span className="ink-stamp inline-block bg-foreground text-background px-2.5 py-0.5 text-[10px]">
     // SECTION 01
   </span>
   <h2 className="font-serif font-black text-2xl sm:text-3xl leading-tight mt-3">
@@ -85,7 +85,7 @@ Preserve `role="dialog"`, `aria-modal="true"`, `tabIndex={-1}`, mount focus, Esc
   role="dialog"
   aria-modal="true"
   aria-labelledby="modal-title"
-  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/75 backdrop-blur-sm outline-none"
+  className="fixed inset-0 z-50 flex items-center justify-center p-4 ink-modal-backdrop backdrop-blur-sm outline-none"
 >
   <div className="ink-frame tex-surface w-full max-w-lg rounded-sm p-6">
     <div className="flex items-start justify-between gap-4 border-b-2 border-frame pb-3">
