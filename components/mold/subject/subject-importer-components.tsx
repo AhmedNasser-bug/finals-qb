@@ -36,8 +36,8 @@ export function InfoToolbox({ content }: { content: string }) {
         setIsOpen(false)
       }
     }
-    window.addEventListener("keydown", handleEscape)
-    return () => window.removeEventListener("keydown", handleEscape)
+    window.addEventListener("keydown", handleEscape, { capture: true })
+    return () => window.removeEventListener("keydown", handleEscape, { capture: true })
   }, [isOpen])
 
   const handleMouseEnter = () => {
