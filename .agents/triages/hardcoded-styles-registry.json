@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-09-18T18:20:00Z",
-  "totalRefactorsCompleted": 9,
+  "lastAudit": "2026-12-27T05:41:56Z",
+  "totalRefactorsCompleted": 10,
   "history": [
     {
       "date": "2026-09-18",
@@ -63,6 +63,13 @@
       "component": "components/mold/home/achievements-panel.tsx",
       "violationsRemoved": 11,
       "tokensApplied": ["bg-panel", "text-foreground/80", "bg-secondary/40", "text-foreground/10", "bg-card", "text-foreground", "border-border", "text-muted-foreground", "bg-secondary/50"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "app/not-found.tsx",
+      "violationsRemoved": 1,
+      "tokensApplied": ["tex-surface", "ink-frame", "ink-stamp", "ink-btn-primary", "bg-surface-deep", "border-frame", "bg-primary", "text-primary-foreground", "text-status-danger", "rounded-sm", "shadow-ink-sm"],
       "testsPassing": true
     }
   ]

@@ -16,48 +16,51 @@ export default function ErrorBoundary({
   }, [error])
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-foreground">
-      <div className="border border-destructive/40 bg-destructive/5 rounded p-8 max-w-lg w-full text-center space-y-6 shadow-2xl" role="alert">
-        <div className="inline-flex p-3 rounded-full bg-destructive/10 border border-destructive/20 text-destructive mb-2">
-          <AlertTriangle className="w-8 h-8" aria-hidden="true" />
+    <div className="tex-surface flex min-h-screen flex-col items-center justify-center p-4 text-foreground sm:p-6">
+      <div
+        className="ink-frame w-full max-w-lg space-y-6 rounded-sm border-status-danger bg-card p-6 text-center sm:p-8"
+        role="alert"
+      >
+        <div className="inline-flex rounded-sm border-2 border-status-danger bg-status-danger/10 p-3 text-status-danger shadow-ink-sm">
+          <AlertTriangle className="h-8 w-8" aria-hidden="true" />
         </div>
-        <div className="space-y-2">
-          <p className="text-xs font-mono text-destructive tracking-widest uppercase font-bold">
+        <div className="space-y-3">
+          <p className="ink-stamp inline-block border-status-danger bg-status-danger px-2.5 py-0.5 text-[10px] text-status-danger-foreground">
             RUNTIME EXCEPTION // PROTOCOL INTERRUPT
           </p>
-          <h1 className="text-xl font-mono font-bold text-foreground">
+          <h1 className="font-serif text-xl font-black leading-tight text-foreground sm:text-2xl md:text-3xl">
             SYSTEM ANOMALY DETECTED
           </h1>
-          <p className="text-xs font-mono text-muted-foreground">
+          <p className="font-sans text-sm leading-relaxed text-muted-foreground">
             An unexpected error interrupted the execution environment.
           </p>
         </div>
         {error.message && (
-          <div className="p-3 bg-panel border border-border rounded text-left overflow-hidden">
-            <p className="text-[11px] font-mono text-muted-foreground break-all">
+          <div className="overflow-hidden rounded-sm border-2 border-frame/40 bg-surface-deep p-3.5 text-left">
+            <p className="break-all font-mono text-xs text-foreground">
               {error.message}
             </p>
             {error.digest && (
-              <p className="text-[10px] font-mono text-muted-foreground/60 mt-1">
+              <p className="mt-1.5 font-mono text-[11px] tabular-nums text-muted-foreground">
                 DIGEST: {error.digest}
               </p>
             )}
           </div>
         )}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
           <button
             type="button"
             onClick={() => reset()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-mono font-bold tracking-widest uppercase border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
+            className="ink-btn-primary focus-ring inline-flex w-full items-center justify-center gap-2 rounded-sm px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] sm:w-auto"
           >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             RETRY EXECUTION
           </button>
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-mono font-bold tracking-widest uppercase border border-border text-foreground hover:bg-muted transition-all rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="ink-btn focus-ring inline-flex w-full items-center justify-center gap-2 rounded-sm bg-card px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-foreground hover:bg-secondary sm:w-auto"
           >
-            <Home className="w-3.5 h-3.5" aria-hidden="true" />
+            <Home className="h-3.5 w-3.5" aria-hidden="true" />
             SYSTEM ROOT
           </Link>
         </div>

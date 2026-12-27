@@ -3,37 +3,37 @@ import { Terminal, Home } from "lucide-react"
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-foreground scanlines">
-      <div className="border border-border bg-card/80 backdrop-blur-sm rounded p-8 max-w-lg w-full text-center space-y-6 shadow-2xl">
-        <div className="inline-flex p-3 rounded-full bg-primary/10 border border-primary/20 text-primary mb-2">
-          <Terminal className="w-8 h-8" aria-hidden="true" />
+    <div className="tex-surface flex min-h-screen flex-col items-center justify-center p-4 text-foreground sm:p-6">
+      <div className="ink-frame w-full max-w-lg space-y-6 rounded-sm bg-card p-6 text-center sm:p-8">
+        <div className="inline-flex rounded-sm border-2 border-frame bg-primary p-3 text-primary-foreground shadow-ink-sm">
+          <Terminal className="h-8 w-8" aria-hidden="true" />
         </div>
-        <div className="space-y-2">
-          <p className="text-xs font-mono text-primary tracking-widest uppercase font-bold">
+        <div className="space-y-3">
+          <p className="ink-stamp inline-block bg-foreground px-2.5 py-0.5 text-[10px] text-background">
             ERROR 404 // NULL_POINTER
           </p>
-          <h1 className="text-2xl font-mono font-bold text-foreground">
+          <h1 className="font-serif text-2xl font-black leading-tight text-foreground sm:text-3xl">
             SECTOR NOT FOUND
           </h1>
-          <p className="text-xs font-mono text-muted-foreground">
+          <p className="font-sans text-sm leading-relaxed text-muted-foreground">
             The requested protocol address or resource coordinates do not exist in the active matrix.
           </p>
         </div>
-        <div className="p-3 bg-panel/60 border border-border rounded text-left">
-          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-            <span className="text-destructive font-bold">ERR:</span>
-            <span>RESOURCE_NOT_RESOLVED</span>
+        <div className="rounded-sm border-2 border-frame/40 bg-surface-deep p-3.5 text-left">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-foreground">
+            <span className="font-bold text-status-danger">ERR:</span>
+            <span className="break-all font-bold">RESOURCE_NOT_RESOLVED</span>
           </div>
-          <p className="text-[11px] font-mono text-muted-foreground/80 mt-1">
+          <p className="mt-1.5 font-mono text-[11px] tabular-nums text-muted-foreground">
             Status: 404 (Not Found) // Origin: AppRouter
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-mono font-bold tracking-widest uppercase border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
+            className="ink-btn-primary focus-ring inline-flex w-full items-center justify-center gap-2 rounded-sm px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] sm:w-auto"
           >
-            <Home className="w-3.5 h-3.5" aria-hidden="true" />
+            <Home className="h-3.5 w-3.5" aria-hidden="true" />
             RETURN TO ROOT
           </Link>
         </div>
