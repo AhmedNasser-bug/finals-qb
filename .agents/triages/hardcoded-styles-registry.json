@@ -1,6 +1,6 @@
 {
-  "lastAudit": "2026-12-27T19:35:07Z",
-  "totalRefactorsCompleted": 77,
+  "lastAudit": "2026-12-27T19:42:59Z",
+  "totalRefactorsCompleted": 83,
   "history": [
     {
       "date": "2026-09-18",
@@ -581,6 +581,48 @@
       "component": "app/layout.tsx",
       "violationsRemoved": 0,
       "tokensApplied": ["hsl(var(--primary))", "hsl(var(--primary-foreground))", "hsl(var(--card))", "hsl(var(--foreground))", "hsl(var(--background))", "hsl(var(--muted))", "hsl(var(--muted-foreground))", "hsl(var(--surface-deep))", "hsl(var(--status-danger))", "hsl(var(--status-success))", "hsl(var(--status-warning))", "hsl(var(--frame-border))", "hsl(var(--shadow-ink))", "var(--font-serif)", "var(--font-sans)", "var(--font-mono)"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/landing/landing.css",
+      "violationsRemoved": 0,
+      "tokensApplied": ["hsl(var(--background))", "hsl(var(--surface-deep))", "hsl(var(--foreground))", "hsl(var(--muted-foreground))", "hsl(var(--primary))", "hsl(var(--primary-bright))", "hsl(var(--primary-foreground))", "hsl(var(--frame-border))", "hsl(var(--shadow-ink))", "--fold-shadow", "var(--font-serif)", "var(--font-sans)", "var(--font-mono)", "var(--radius)", "html[data-shadows=\"off\"]"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/landing/fold-engine.tsx",
+      "violationsRemoved": 1,
+      "tokensApplied": ["useGraphics", "resolveBoilActive", "ink-frame", "ink-frame-sm", "ink-btn", "ink-btn-gold", "tex-paper", "bg-background", "bg-background/85", "bg-background/95", "hover:bg-secondary", "bg-foreground", "text-background", "bg-primary", "text-primary-foreground", "text-foreground", "text-muted-foreground", "border-frame", "border-frame/20", "fl-modal-backdrop", "selection:bg-primary", "selection:text-primary-foreground", "focus-visible:outline-foreground", "rounded-sm", "rounded-[2px]", "ink-boil"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/landing/landing-page.tsx",
+      "violationsRemoved": 57,
+      "tokensApplied": ["tex-paper", "tex-paper-deep", "tex-obsidian", "ink-frame", "ink-frame-dark", "ink-btn", "ink-btn-gold", "ink-btn-inverted", "ink-boil", "ink-boil-twitch", "fill-background", "fill-surface-deep", "fill-foreground", "currentColor", "hsl(var(--primary))", "hsl(var(--background))", "hsl(var(--foreground))", "bg-background", "bg-foreground", "bg-primary", "text-background", "text-background/65", "text-background/70", "text-background/75", "text-background/85", "text-background/[0.04]", "text-foreground", "text-foreground/[0.04]", "text-foreground/[0.045]", "text-muted-foreground", "text-primary-foreground", "border-frame", "border-foreground", "border-primary", "border-background/20", "border-background/25", "divide-background/20", "decoration-primary", "focus-visible:outline-foreground", "focus-visible:outline-background", "rounded-sm", "rounded-[2px]"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/landing/faq-accordion.tsx",
+      "violationsRemoved": 3,
+      "tokensApplied": ["border-background/25", "border-background/20", "border-primary", "text-background", "text-background/75", "decoration-primary", "focus-visible:outline-background"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/landing/hero-actions.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-btn-gold", "ink-btn", "bg-background", "text-foreground", "focus-visible:outline-foreground", "focus-visible:outline-background", "rounded-sm"],
+      "testsPassing": true
+    },
+    {
+      "date": "2026-12-27",
+      "component": "components/landing/workspace-copy-action.tsx",
+      "violationsRemoved": 0,
+      "tokensApplied": ["ink-frame", "ink-btn-gold", "bg-background", "border-frame", "text-foreground", "focus-visible:outline-foreground", "rounded-sm"],
       "testsPassing": true
     }
   ]
