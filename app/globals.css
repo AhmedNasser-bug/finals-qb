@@ -382,6 +382,11 @@ html[data-shadows="off"] .ink-btn-dark {
   box-shadow: none !important;
 }
 
+html[data-shadows="off"] .ink-input:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
 html[data-press="off"] .ink-btn:hover,
 html[data-press="off"] .ink-btn:active,
 html[data-press="off"] .ink-btn-primary:hover,
@@ -774,7 +779,8 @@ html[data-boil-tier="static"] .ink-boil-twitch {
     border-color: ButtonText !important;
   }
 
-  .focus-ring:focus-visible {
+  .focus-ring:focus-visible,
+  .ink-input:focus-visible {
     outline: 2px solid Highlight !important;
     outline-offset: 2px !important;
   }
