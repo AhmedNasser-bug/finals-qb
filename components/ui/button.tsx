@@ -15,7 +15,7 @@ const buttonVariants = cva(
         outline:
           "ink-btn bg-card text-foreground hover:bg-secondary",
         secondary:
-          "ink-btn bg-secondary text-secondary-foreground hover:bg-surface-deep",
+          "ink-btn bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
           "hover:bg-secondary hover:text-foreground transition-colors",
         link: "text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground transition-colors",
