@@ -435,44 +435,46 @@ export function ScoringSection({ register }: SectionProps) {
         . Unanswered/skipped questions do not penalize your accuracy ratio.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <div className="ink-frame bg-card rounded-sm overflow-x-auto min-w-0">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+        <div className="ink-frame bg-card rounded-sm min-w-0">
           <div className="px-5 py-3 border-b-2 border-frame bg-foreground text-background">
             <p className="font-mono text-[10px] text-background tracking-[0.18em] uppercase font-bold">
               LETTER GRADE CALIBRATION MATRIX
             </p>
           </div>
-          <table className="w-full min-w-[360px] text-left border-collapse" role="table">
-            <thead>
-              <tr className="border-b-2 border-frame text-[10px] font-mono font-bold text-foreground uppercase tracking-[0.12em] bg-surface-deep">
-                <th className="py-2.5 px-4">GRADE</th>
-                <th className="py-2.5 px-4">MIN ACCURACY</th>
-                <th className="py-2.5 px-4">COMPETENCY LEVEL</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border font-mono text-xs">
-              {GRADES.map((g) => (
-                <tr key={g.grade} className="hover:bg-secondary transition-colors">
-                  <td className="py-2.5 px-4">
-                    <span
-                      className={cn(
-                        "text-base font-bold tabular-nums",
-                        gradeColor(g.grade as LetterGrade)
-                      )}
-                    >
-                      {g.grade}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-4 text-foreground tabular-nums whitespace-nowrap">
-                    {g.min}
-                  </td>
-                  <td className="py-2.5 px-4 font-sans text-xs text-muted-foreground">
-                    {g.desc}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[360px] text-left border-collapse" role="table">
+              <thead>
+                <tr className="border-b-2 border-frame text-[10px] font-mono font-bold text-foreground uppercase tracking-[0.12em] bg-surface-deep">
+                  <th className="py-2.5 px-4">GRADE</th>
+                  <th className="py-2.5 px-4">MIN ACCURACY</th>
+                  <th className="py-2.5 px-4">COMPETENCY LEVEL</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-border font-mono text-xs">
+                {GRADES.map((g) => (
+                  <tr key={g.grade} className="hover:bg-secondary transition-colors">
+                    <td className="py-2.5 px-4">
+                      <span
+                        className={cn(
+                          "text-base font-bold tabular-nums",
+                          gradeColor(g.grade as LetterGrade)
+                        )}
+                      >
+                        {g.grade}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-4 text-foreground tabular-nums whitespace-nowrap">
+                      {g.min}
+                    </td>
+                    <td className="py-2.5 px-4 font-sans text-xs text-muted-foreground">
+                      {g.desc}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="ink-frame tex-surface-deep rounded-sm p-5 flex flex-col justify-between min-w-0">
@@ -531,7 +533,7 @@ export function FlashcardsSection({ register }: SectionProps) {
         The Flashcard engine does not cycle cards randomly. It calculates real-time memory stability per topic node and renders a live 2D retention matrix.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
         <div className="ink-frame bg-card rounded-sm p-5 min-w-0">
           <p className="font-mono text-[10px] text-foreground tracking-[0.18em] uppercase font-bold mb-3">
             RETENTION URGENCY TIERS
@@ -542,7 +544,7 @@ export function FlashcardsSection({ register }: SectionProps) {
                 <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 MASTERED
               </span>
-              <span className="text-muted-foreground font-sans text-xs min-w-0 flex-1">
+              <span className="text-muted-foreground font-sans text-xs min-w-[160px] flex-1">
                 ≥ 90% retention. Stability S &gt; 14 days.
               </span>
             </div>
@@ -551,7 +553,7 @@ export function FlashcardsSection({ register }: SectionProps) {
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 STABLE
               </span>
-              <span className="text-muted-foreground font-sans text-xs min-w-0 flex-1">
+              <span className="text-muted-foreground font-sans text-xs min-w-[160px] flex-1">
                 75% – 89% retention. Routine maintenance.
               </span>
             </div>
@@ -560,7 +562,7 @@ export function FlashcardsSection({ register }: SectionProps) {
                 <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 DUE SOON
               </span>
-              <span className="text-muted-foreground font-sans text-xs min-w-0 flex-1">
+              <span className="text-muted-foreground font-sans text-xs min-w-[160px] flex-1">
                 50% – 74% retention. Priority retrieval cue.
               </span>
             </div>
@@ -569,7 +571,7 @@ export function FlashcardsSection({ register }: SectionProps) {
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 CRITICAL
               </span>
-              <span className="text-muted-foreground font-sans text-xs min-w-0 flex-1">
+              <span className="text-muted-foreground font-sans text-xs min-w-[160px] flex-1">
                 &lt; 50% retention. Memory trace in lapse state.
               </span>
             </div>
