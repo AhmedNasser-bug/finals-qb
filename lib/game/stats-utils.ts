@@ -49,7 +49,7 @@ export function evaluateDailyMissions(runs: RunRecord[], referenceDate: Date = n
 
     if (runDateStr === todayStr) {
         runsCount++;
-        questionsAnswered += (r.totalQuestions || 0);
+        questionsAnswered += (r.answeredQuestions ?? r.totalQuestions ?? 0);
         if (r.score >= 85) hasHighAccuracy = true;
     }
   }

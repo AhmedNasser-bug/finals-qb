@@ -16,7 +16,7 @@ export function HeaderWell({
   runCount,
   visualAccuracyPct,
 }: HeaderWellProps) {
-  const accuracyValue = runCount > 0 ? visualAccuracyPct : 100
+  const accuracyValue = runCount > 0 ? visualAccuracyPct : 0
   const statusTone =
     runCount === 0
       ? {
@@ -74,7 +74,7 @@ export function HeaderWell({
               )}
             >
               <StatusIcon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" aria-hidden="true" />
-              <span>{accuracyValue.toFixed(1)}%</span>
+              <span>{runCount > 0 ? `${accuracyValue.toFixed(1)}%` : "—"}</span>
             </div>
             <div className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em] tabular-nums">
               {statusTone.label}

@@ -134,7 +134,7 @@ export function StreakAscent({ currentStreak, bestStreak, isAtRisk = false, clas
                       </svg>
                     </div>
                     <div className="mt-1 text-[10px] font-mono font-bold text-foreground tabular-nums">
-                      ✓ {tier.min} DAYS · {tier.label}
+                      ✓ {tier.min} {tier.min === 1 ? "DAY" : "DAYS"} · {tier.label}
                     </div>
                   </div>
                 )
@@ -151,7 +151,7 @@ export function StreakAscent({ currentStreak, bestStreak, isAtRisk = false, clas
           HIGHEST ASCENT
         </span>
         <span className="ink-stamp bg-surface-deep text-foreground px-2 py-0.5 text-[10px] tabular-nums">
-          {bestStreak} DAYS
+          {bestStreak} {bestStreak === 1 ? "DAY" : "DAYS"}
         </span>
       </div>
     </div>
