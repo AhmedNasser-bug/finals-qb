@@ -123,7 +123,7 @@ export function LandingPage() {
             </div>
 
             <div className="absolute bottom-7 inset-x-0 px-4 text-center font-mono text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
-              9 SUBJECTS · 693 PRACTICE QUESTIONS · WORKS OFFLINE
+              10 SUBJECTS · 768 PRACTICE QUESTIONS · WORKS OFFLINE
             </div>
           </section>
         </div>
@@ -548,14 +548,14 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Right: 9 Preloaded Subjects */}
+                {/* Right: 10 Preloaded Subjects */}
                 <div className="lg:col-span-7 min-w-0 ink-frame-dark bg-foreground p-5 sm:p-6 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-background border-b border-background/20 pb-2.5">
                     <span className="inline-flex items-center gap-2">
                       <span className="w-1.5 h-1.5 bg-primary shrink-0" aria-hidden="true" />
-                      <span>9 PRELOADED COURSES</span>
+                      <span>10 PRELOADED COURSES</span>
                     </span>
-                    <span className="text-background/70">693 QS · 239 CARDS</span>
+                    <span className="text-background/70">768 QS · 284 CARDS</span>
                   </div>
                   <div className="divide-y divide-background/20">
                     {PRELOADED_COURSES.map((c) => (
