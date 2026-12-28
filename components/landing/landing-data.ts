@@ -110,7 +110,7 @@ export const LANDING_FAQS: LandingFaqItem[] = [
     id: "faq-free",
     question: "How does pricing work?",
     answer:
-      "The core Finalist engine is free forever with zero account wall. All 7 game modes, all 10 preloaded courses (768 questions and 284 flashcards), SM-2 flashcards, and unlimited BYO JSON imports cost $0. Finalists AI Pass is strictly optional for one-click server-side AI syllabus generation.",
+      "The core Finalist engine is free forever with zero account wall. All 7 game modes, all 10 preloaded courses (768 questions and 284 flashcards), SM-2 flashcards, and unlimited BYO JSON imports cost $0. Finalist AI Pass is strictly optional for one-click server-side AI syllabus generation.",
   },
   {
     id: "faq-start",
@@ -134,6 +134,6 @@ export const LANDING_FAQS: LandingFaqItem[] = [
     id: "faq-share",
     question: "Can I share a generated bank with classmates?",
     answer:
-      "Yes. Export any course as a compressed #share= URL or scannable QR code. Anyone who opens the link imports the exact deck in one click without signing up.",
+      "Yes. Export any course as a compressed #share= URL or downloadable JSON file. Anyone who opens the link imports the exact deck in one click without signing up.",
   },
 ]
