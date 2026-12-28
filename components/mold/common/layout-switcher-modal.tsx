@@ -39,7 +39,7 @@ export function LayoutSwitcherModal({ onClose }: LayoutSwitcherModalProps) {
         const first = focusable[0]
         const last = focusable[focusable.length - 1]
 
-        if (e.shiftKey && (document.activeElement === first || !modalRef.current.contains(document.activeElement))) {
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === modalRef.current || !modalRef.current.contains(document.activeElement))) {
           e.preventDefault()
           last.focus()
         } else if (!e.shiftKey && (document.activeElement === last || !modalRef.current.contains(document.activeElement))) {
@@ -57,7 +57,7 @@ export function LayoutSwitcherModal({ onClose }: LayoutSwitcherModalProps) {
     <div
       ref={modalRef}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in outline-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="layout-modal-title"
@@ -65,38 +65,42 @@ export function LayoutSwitcherModal({ onClose }: LayoutSwitcherModalProps) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div
-        className="w-full max-w-xl bg-card border border-border rounded-lg shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
-      >
+      <div className="ink-frame tex-surface w-full max-w-xl rounded-sm overflow-hidden flex flex-col max-h-[85vh] animate-ink-snap">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-panel/50">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded bg-primary/10 border border-primary/20 text-primary">
+        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b-2 border-frame bg-surface-deep">
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <div className="p-2 rounded-sm border-2 border-frame bg-primary text-primary-foreground shadow-ink-sm shrink-0">
               <LayoutGrid className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
+              <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] mb-1">
+                {'// WORKSPACE LAYOUTS'}
+              </span>
               <h2
                 id="layout-modal-title"
-                className="text-xs font-mono font-bold uppercase tracking-wider text-foreground"
+                className="font-serif font-black text-xl sm:text-2xl leading-tight text-foreground break-words"
               >
                 Page Layout Architecture
               </h2>
-              <p className="text-[11px] text-muted-foreground font-mono mt-0.5">
+              <p className="font-sans text-xs sm:text-sm text-muted-foreground mt-0.5 leading-snug">
                 Switch workspace ergonomics and structural presentation modes
               </p>
             </div>
           </div>
-          <button type="button"
+          <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors"
+            className="ink-btn bg-card text-foreground hover:bg-secondary px-2.5 py-1 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-1 shrink-0 focus-ring"
             aria-label="Close layout selector"
+            title="Close layout selector (Esc)"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">ESC</span>
           </button>
         </div>
 
         {/* Layouts Grid */}
-        <div className="p-6 overflow-y-auto space-y-3">
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-3">
           {availableLayouts.map((layout) => {
             const isSelected = layout.id === activeLayoutId
             return (
@@ -107,40 +111,46 @@ export function LayoutSwitcherModal({ onClose }: LayoutSwitcherModalProps) {
                 aria-pressed={isSelected}
                 title={`Apply layout: ${layout.name}`}
                 aria-label={`Select layout ${layout.name}`}
-                className={`w-full text-left p-4 rounded-lg border transition-all flex items-center justify-between group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${
+                className={`w-full text-left p-4 rounded-sm border-2 transition-[background-color,border-color,box-shadow] flex items-center justify-between gap-3 group focus-ring ${
                   isSelected
-                    ? 'border-primary bg-primary/5 shadow-sm'
-                    : 'border-border bg-card/60 hover:bg-muted/40 hover:border-border/80'
+                    ? 'border-frame bg-primary/20 text-foreground shadow-ink-sm'
+                    : 'border-frame/40 bg-card text-foreground hover:border-frame hover:bg-secondary'
                 }`}
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded border border-border bg-panel flex items-center justify-center text-primary shrink-0">
+                <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                  <div
+                    className={`w-11 h-11 sm:w-12 sm:h-12 rounded-sm border-2 flex items-center justify-center shrink-0 transition-colors ${
+                      isSelected
+                        ? 'border-frame bg-primary text-primary-foreground'
+                        : 'border-frame/50 bg-surface-deep text-foreground group-hover:border-frame'
+                    }`}
+                  >
                     {getLayoutIcon(layout.iconName)}
                   </div>
 
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold tracking-wider text-foreground">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-sans text-sm font-bold text-foreground break-words">
                         {layout.name}
                       </span>
-                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                      <span className="ink-stamp inline-block border-frame/60 bg-surface-deep px-1.5 py-0.5 text-[10px] text-foreground">
                         {layout.label}
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground mt-1 max-w-sm line-clamp-1">
+                    <p className="font-sans text-xs text-muted-foreground mt-1 max-w-sm leading-snug break-words">
                       {layout.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="shrink-0 ml-4">
+                <div className="shrink-0">
                   {isSelected ? (
-                    <div className="flex items-center gap-1 px-2.5 py-1 rounded bg-primary text-primary-foreground text-[10px] font-mono font-bold">
+                    <span className="ink-stamp inline-flex items-center gap-1 px-2.5 py-1 bg-primary text-primary-foreground text-[10px]">
                       <Check className="w-3 h-3" aria-hidden="true" />
                       ACTIVE
-                    </div>
+                    </span>
                   ) : (
-                    <span className="text-[11px] font-mono text-muted-foreground group-hover:text-foreground transition-colors">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground group-hover:text-foreground transition-colors">
                       Select →
                     </span>
                   )}
@@ -151,13 +161,16 @@ export function LayoutSwitcherModal({ onClose }: LayoutSwitcherModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 border-t border-border bg-panel/30 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-          <span>Active: {activeLayoutId}</span>
-          <button type="button"
+        <div className="px-5 sm:px-6 py-3.5 border-t-2 border-frame bg-surface-deep flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground break-all min-w-0">
+            Active: <span className="text-foreground">{activeLayoutId}</span>
+          </span>
+          <button
+            type="button"
             onClick={onClose}
             title="Apply and close (Esc)"
             aria-label="Apply layout and close modal"
-            className="px-3 py-1.5 rounded border border-border bg-card hover:bg-muted text-foreground text-[11px] font-mono font-bold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="ink-btn-primary rounded-sm px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.14em] focus-ring"
           >
             Done
           </button>

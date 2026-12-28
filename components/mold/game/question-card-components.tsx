@@ -16,53 +16,83 @@ export function OptionButton({
   isDimmed,
   onSelect,
 }: OptionButtonProps) {
+  const ariaStatusSuffix = !isRevealed
+    ? ""
+    : isCorrect && isSelected
+      ? ", Your answer — Correct"
+      : isCorrect
+        ? ", Correct answer"
+        : isWrong
+          ? ", Your answer — Incorrect"
+          : ""
+
   return (
-    <button type="button"
+    <button
+      type="button"
       role="radio"
       aria-checked={isSelected}
       aria-disabled={isRevealed}
       disabled={isRevealed}
-      aria-label={`Select Option ${label}`}
+      aria-label={`${isRevealed ? "Option" : "Select Option"} ${label}${ariaStatusSuffix}`}
       title={`Select Option ${label}`}
       onClick={onSelect}
       className={cn(
-        "relative flex items-start justify-between p-4 text-left transition-all duration-100 btn-depress group border border-border/50",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-        !isRevealed && !isSelected && "bg-secondary/70 hover:bg-secondary border-l-4 border-l-transparent hover:border-l-primary/50",
-        !isRevealed && isSelected && "bg-secondary border-l-4 border-l-primary glow-primary",
-        isRevealed && isCorrect && "bg-emerald-500/10 border-l-4 border-l-emerald-500",
-        isRevealed && isWrong && "bg-destructive/10 border-l-4 border-l-destructive",
-        isDimmed && "bg-muted border-l-4 border-l-transparent opacity-40",
+        "relative flex items-start justify-between gap-3 p-3.5 sm:p-4 text-start w-full min-w-0 group cursor-pointer disabled:cursor-default",
+        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+        !isRevealed && !isSelected && "ink-btn bg-card hover:bg-secondary text-foreground border-l-4 border-l-frame",
+        !isRevealed && isSelected && "ink-btn bg-primary/15 text-foreground border-l-[6px] border-l-primary",
+        isRevealed && isCorrect && "bg-status-success/10 text-foreground border-2 border-status-success border-l-[6px] rounded-sm animate-ink-correct",
+        isRevealed && isWrong && "bg-status-danger/10 text-foreground border-2 border-status-danger border-l-[6px] rounded-sm animate-ink-wrong",
+        isDimmed && "bg-surface-deep/60 text-muted-foreground border-2 border-border rounded-sm",
       )}
     >
       <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-        <span className={cn(
-          "font-mono text-[10px] tracking-widest uppercase",
-          !isRevealed && isSelected ? "text-primary font-bold" :
-            isRevealed && isCorrect ? "text-emerald-500 font-bold" :
-              isRevealed && isWrong ? "text-destructive font-bold" :
-                "text-muted-foreground"
-        )}>
-          OPTION_{String(idx + 1).padStart(2, "0")}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cn(
+            "font-mono text-[10px] tracking-[0.14em] uppercase font-bold",
+            !isRevealed && isSelected ? "text-foreground" :
+              isRevealed && isCorrect ? "text-status-success" :
+                isRevealed && isWrong ? "text-status-danger" :
+                  "text-muted-foreground"
+          )}>
+            OPTION_{String(idx + 1).padStart(2, "0")}
+          </span>
+          {!isRevealed && isSelected && (
+            <span className="ink-stamp bg-primary text-primary-foreground px-1.5 py-0.5 text-[9px] leading-none">
+              → SELECTED
+            </span>
+          )}
+          {isRevealed && isCorrect && (
+            <span className="ink-stamp bg-status-success text-status-success-foreground border-status-success px-1.5 py-0.5 text-[9px] leading-none">
+              ✓ CORRECT
+            </span>
+          )}
+          {isRevealed && isWrong && (
+            <span className="ink-stamp bg-status-danger text-status-danger-foreground border-status-danger px-1.5 py-0.5 text-[9px] leading-none">
+              ✕ INCORRECT
+            </span>
+          )}
+        </div>
         <span
+          dir="auto"
           className={cn(
-            "font-mono text-sm font-bold leading-snug",
-            !isRevealed && isSelected ? "text-foreground font-extrabold" :
-              isRevealed && isCorrect ? "text-emerald-600 dark:text-emerald-400 font-extrabold" :
-                isRevealed && isWrong ? "text-destructive font-extrabold" :
-                  "text-foreground"
+            "font-sans text-sm leading-snug break-words min-w-0",
+            !isRevealed && isSelected ? "text-foreground font-bold" :
+              isRevealed && isCorrect ? "text-foreground font-bold" :
+                isRevealed && isWrong ? "text-foreground font-bold" :
+                  isDimmed ? "text-muted-foreground font-medium" :
+                    "text-foreground font-semibold"
           )}
           dangerouslySetInnerHTML={{
             __html: DOMPurify.sanitize(renderMath(text ?? label))
           }}
         />
       </div>
-      <div className="ml-3 mt-0.5 shrink-0">
-        {isRevealed && isCorrect && <CheckCircleIcon className="w-5 h-5 text-emerald-500" />}
-        {isRevealed && isWrong && <XIcon className="w-5 h-5 text-destructive" />}
-        {!isRevealed && isSelected && <CheckCircleIcon className="w-5 h-5 text-primary" />}
-        {!isRevealed && !isSelected && <RadioIcon className="w-5 h-5 text-muted-foreground/40" />}
+      <div className="ms-2 mt-0.5 shrink-0" aria-hidden="true">
+        {isRevealed && isCorrect && <CheckCircleIcon className="w-5 h-5 text-status-success" />}
+        {isRevealed && isWrong && <XIcon className="w-5 h-5 text-status-danger" />}
+        {!isRevealed && isSelected && <CheckCircleIcon className="w-5 h-5 text-foreground" />}
+        {!isRevealed && !isSelected && <RadioIcon className="w-5 h-5 text-muted-foreground" />}
       </div>
     </button>
   )

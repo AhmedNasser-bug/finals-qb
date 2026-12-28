@@ -11,18 +11,18 @@ import {
   PRICING_ROWS,
 } from "./landing-data"
 
-function FoldHinge({ fillColor }: { fillColor: string }) {
+function FoldHinge({ fillClass }: { fillClass: string }) {
   return (
     <div className="fold-hinge" aria-hidden="true">
       <svg className="w-full h-full block ink-boil" viewBox="0 0 1440 24" preserveAspectRatio="none">
         <path
           d="M0,14 L120,4 L260,18 L410,6 L570,19 L740,5 L910,17 L1080,6 L1260,18 L1440,8 L1440,24 L0,24 Z"
-          fill={fillColor}
+          className={fillClass}
         />
         <path
           d="M0,14 L120,4 L260,18 L410,6 L570,19 L740,5 L910,17 L1080,6 L1260,18 L1440,8"
           fill="none"
-          stroke="#E5A900"
+          stroke="hsl(var(--primary))"
           strokeWidth="2.5"
         />
       </svg>
@@ -33,7 +33,8 @@ function FoldHinge({ fillColor }: { fillColor: string }) {
 export function LandingPage() {
   return (
     <FoldEngine>
-      <main id="fold-stage">
+      {/* Isolate 9-scene stacking (10..90) below the global #scratch-canvas (z-70) and floating chrome (z-105+) */}
+      <main id="fold-stage" className="relative z-0">
         {/* ==========================================================
             SCENE 01 · ACT I: CALM STILLNESS (EXAM DESK & STOPWATCH)
             ========================================================== */}
@@ -51,8 +52,9 @@ export function LandingPage() {
             <div
               className="p-layer pointer-events-none select-none absolute inset-0 flex items-center justify-center"
               data-depth="-0.22"
+              aria-hidden="true"
             >
-              <span className="font-serif font-black text-[23vw] tracking-tight text-black/[0.045] leading-none">
+              <span className="font-serif font-black text-[23vw] tracking-tight text-foreground/[0.045] leading-none">
                 FINALIST
               </span>
             </div>
@@ -63,28 +65,34 @@ export function LandingPage() {
               data-depth="-0.12"
               aria-hidden="true"
             >
-              <svg className="w-[340px] sm:w-[560px] h-auto" viewBox="0 0 460 420" fill="none" stroke="#0D0D0C" strokeWidth="2">
+              <svg
+                className="w-[340px] sm:w-[560px] h-auto text-foreground"
+                viewBox="0 0 460 420"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <rect x="210" y="34" width="40" height="16" rx="2" strokeWidth="2.2" />
                 <line x1="230" y1="50" x2="230" y2="68" strokeWidth="2.5" />
                 <path d="M312 88 L328 72 M320 64 L336 80" strokeWidth="2.2" />
                 <circle cx="230" cy="200" r="132" strokeWidth="2.5" />
-                <circle cx="230" cy="200" r="114" stroke="#E5A900" strokeWidth="2" strokeDasharray="6 5" />
+                <circle cx="230" cy="200" r="114" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="6 5" />
                 <path d="M230 86 V102 M344 200 H328 M230 314 V298 M116 200 H132" strokeWidth="2.6" />
-                <path d="M230 96 A104 104 0 0 1 322 152" stroke="#E5A900" strokeWidth="6" strokeLinecap="round" opacity="0.7" />
+                <path d="M230 96 A104 104 0 0 1 322 152" stroke="hsl(var(--primary))" strokeWidth="6" strokeLinecap="round" opacity="0.7" />
                 <line x1="230" y1="200" x2="230" y2="122" strokeWidth="3" strokeLinecap="round" />
-                <line x1="230" y1="200" x2="294" y2="168" stroke="#E5A900" strokeWidth="2.6" strokeLinecap="round" />
-                <circle cx="230" cy="200" r="7" fill="#0D0D0C" />
+                <line x1="230" y1="200" x2="294" y2="168" stroke="hsl(var(--primary))" strokeWidth="2.6" strokeLinecap="round" />
+                <circle cx="230" cy="200" r="7" fill="currentColor" />
                 <path d="M62 356 H398 M86 374 H374" strokeWidth="2.2" />
                 <path d="M98 342 L152 342 L162 348 L152 354 L98 354 Z" strokeWidth="1.8" />
               </svg>
             </div>
 
             <div className="relative z-10 max-w-3xl mx-auto text-center space-y-8">
-              <p className="font-mono text-xs tracking-[0.24em] uppercase fl-text-ink-muted">
+              <p className="font-mono text-xs tracking-[0.24em] uppercase text-muted-foreground">
                 {"//"} ACT I · BUILT FOR FINALS WEEK
               </p>
 
-              <h1 className="font-serif font-black text-5xl sm:text-7xl lg:text-8xl leading-[0.98] tracking-tight fl-text-ink">
+              <h1 className="font-serif font-black text-5xl sm:text-7xl lg:text-8xl leading-[0.98] tracking-tight text-foreground">
                 Rehearse under{" "}
                 <span className="relative inline-block italic">
                   pressure.
@@ -93,11 +101,12 @@ export function LandingPage() {
                     viewBox="0 0 320 26"
                     fill="none"
                     preserveAspectRatio="none"
+                    aria-hidden="true"
                   >
                     <path
                       className="draw-path"
                       d="M6 19 C85 8, 210 6, 314 15 C225 22, 110 23, 18 24"
-                      stroke="#E5A900"
+                      stroke="hsl(var(--primary))"
                       strokeWidth="7.5"
                       strokeLinecap="round"
                     />
@@ -105,7 +114,7 @@ export function LandingPage() {
                 </span>
               </h1>
 
-              <p className="text-base sm:text-xl fl-text-ink-muted max-w-xl mx-auto leading-relaxed">
+              <p className="text-base sm:text-xl text-muted-foreground max-w-xl mx-auto leading-relaxed">
                 Turn your lecture notes into timed practice exams. Keep your study decks forever,
                 drill offline, and skip the bloated apps.
               </p>
@@ -113,14 +122,14 @@ export function LandingPage() {
               <HeroActionButtons />
             </div>
 
-            <div className="absolute bottom-7 inset-x-0 text-center font-mono text-[11px] tracking-[0.2em] uppercase fl-text-ink-muted">
+            <div className="absolute bottom-7 inset-x-0 px-4 text-center font-mono text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
               11 SUBJECTS · 848 PRACTICE QUESTIONS · WORKS OFFLINE
             </div>
           </section>
         </div>
 
         {/* ==========================================================
-            SCENE 02 · ACT II: INSTANT PRACTICE (OBSIDIAN)
+            SCENE 02 · ACT II: INSTANT PRACTICE (INVERTED)
             ========================================================== */}
         <div
           id="s-02"
@@ -130,28 +139,29 @@ export function LandingPage() {
           data-tempo="145"
           data-label="02 / 09 · PRACTICE"
         >
-          <section className="fold-sheet tex-obsidian fl-text-paper flex items-center justify-center px-6 py-24">
-            <FoldHinge fillColor="#0D0D0C" />
+          <section className="fold-sheet tex-obsidian text-background flex items-center justify-center px-6 py-24">
+            <FoldHinge fillClass="fill-foreground" />
             <div className="fold-shade" />
 
             <div
-              className="p-layer pointer-events-none select-none absolute -left-8 top-12 font-serif font-black text-[20vw] text-white/[0.04] leading-none"
+              className="p-layer pointer-events-none select-none absolute -left-8 top-12 font-serif font-black text-[20vw] text-background/[0.04] leading-none"
               data-depth="-0.20"
+              aria-hidden="true"
             >
               00:48
             </div>
 
             <div className="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-5 space-y-5">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase fl-text-gold">
+              <div className="lg:col-span-5 min-w-0 space-y-5">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-background border-l-2 border-primary pl-2.5">
                   {"//"} SCENE 02 · INSTANT PRACTICE
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-5xl fl-text-paper leading-[1.05]">
+                <h2 className="font-serif font-black text-4xl sm:text-5xl text-background leading-[1.05]">
                   No waiting.
                   <br />
                   Pure focus.
                 </h2>
-                <p className="text-base text-white/75 leading-relaxed">
+                <p className="text-base text-background/75 leading-relaxed">
                   No loading spinners between stems. Local-first state responds on the exact
                   keystroke: press 1 to 4, verify the kernel diagram, and race the 00:48 clock.
                 </p>
@@ -159,41 +169,46 @@ export function LandingPage() {
                   <Link
                     id="s02-try-sysprog"
                     href="/?subject=system-programming"
-                    className="ink-btn-gold inline-block font-mono text-xs font-bold tracking-[0.14em] uppercase px-5 py-3 rounded-sm fl-focus-ring"
+                    className="ink-btn-gold ink-btn-swoosh inline-block font-mono text-xs font-bold tracking-[0.14em] uppercase px-5 py-3 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                   >
                     Open System Programming →
                   </Link>
                 </div>
               </div>
 
-              <div className="lg:col-span-7 p-layer" data-depth="-0.08">
-                <div className="ink-frame-dark fl-bg-ink p-5 sm:p-7 space-y-5">
-                  <div className="flex items-center justify-between border-b border-white/15 pb-3 font-mono text-[11px] tracking-[0.14em] uppercase">
-                    <span className="fl-text-gold">FINALIST // SPEEDRUN</span>
-                    <span className="text-white/70">Q24 OF 40 · 00:48</span>
+              <div className="lg:col-span-7 min-w-0 p-layer" data-depth="-0.08">
+                <div className="ink-frame-dark bg-foreground p-5 sm:p-7 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-background/20 pb-3 font-mono text-[11px] tracking-[0.14em] uppercase">
+                    <span className="inline-flex items-center gap-1.5 text-background font-bold">
+                      <span className="w-1.5 h-1.5 bg-primary shrink-0" aria-hidden="true" />
+                      <span>FINALIST // SPEEDRUN</span>
+                    </span>
+                    <span className="text-background/70">Q24 OF 40 · 00:48</span>
                   </div>
 
-                  <p className="font-sans font-semibold text-lg sm:text-xl fl-text-paper leading-snug m-0">
+                  <p className="font-sans font-semibold text-lg sm:text-xl text-background leading-snug m-0">
                     Which hardware event transitions a dual-mode CPU from User Mode (1) into
                     Kernel Mode (0)?
                   </p>
 
                   <div className="space-y-2.5 font-mono text-xs sm:text-sm">
-                    <div className="fl-bg-gold fl-text-ink border-2 fl-border-ink px-4 py-2.5 font-bold flex items-center justify-between">
+                    <div className="bg-primary text-primary-foreground border-2 border-foreground px-4 py-2.5 font-bold flex items-center justify-between gap-2">
                       <span>[1] Hardware interrupt, trap, or syscall</span>
-                      <span>✓</span>
+                      <span aria-hidden="true">✓</span>
                     </div>
-                    <div className="border border-white/25 px-4 py-2.5 text-white/65">
+                    <div className="border border-background/25 px-4 py-2.5 text-background/70">
                       [2] Buffered standard C string library call
                     </div>
-                    <div className="border border-white/25 px-4 py-2.5 text-white/65">
+                    <div className="border border-background/25 px-4 py-2.5 text-background/70">
                       [3] Local stack frame variable write
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-white/15 flex items-center justify-between font-mono text-[11px] text-white/60">
+                  <div className="pt-2 border-t border-background/20 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-background/70">
                     <span>LATENCY LOGGED: 1,420 MS · OPTIMAL</span>
-                    <span className="fl-text-gold">GRADE PACE: S+</span>
+                    <span className="bg-primary text-primary-foreground px-1.5 py-0.5 font-bold">
+                      GRADE PACE: S+
+                    </span>
                   </div>
                 </div>
               </div>
@@ -212,26 +227,29 @@ export function LandingPage() {
           data-tempo="135"
           data-label="03 / 09 · KEEP YOURS"
         >
-          <section className="fold-sheet tex-paper-deep fl-text-ink flex items-center justify-center px-6 py-24">
-            <FoldHinge fillColor="#E7E1D2" />
+          <section className="fold-sheet tex-paper-deep text-foreground flex items-center justify-center px-6 py-24">
+            <FoldHinge fillClass="fill-surface-deep" />
             <div className="fold-shade" />
 
             <div
-              className="p-layer pointer-events-none select-none absolute -right-4 bottom-8 font-serif font-black text-[22vw] text-black/[0.045] leading-none"
+              className="p-layer pointer-events-none select-none absolute -right-4 bottom-8 font-serif font-black text-[22vw] text-foreground/[0.045] leading-none"
               data-depth="-0.18"
+              aria-hidden="true"
             >
               JSON
             </div>
 
             <div className="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-6 p-layer order-2 lg:order-1" data-depth="-0.08">
-                <div className="ink-frame fl-bg-paper p-5 sm:p-7 space-y-4">
-                  <div className="flex items-center justify-between border-b-2 fl-border-ink pb-3 font-mono text-[11px] font-bold tracking-[0.14em] uppercase">
+              <div className="lg:col-span-6 min-w-0 p-layer order-2 lg:order-1" data-depth="-0.08">
+                <div className="ink-frame bg-background p-5 sm:p-7 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-frame pb-3 font-mono text-[11px] font-bold tracking-[0.14em] uppercase">
                     <span>SCHEMA: FULLSUBJECTDATA</span>
-                    <span className="fl-bg-gold px-2 py-0.5 border fl-border-ink">LOCAL STORAGE</span>
+                    <span className="bg-primary text-primary-foreground px-2 py-0.5 border border-frame">
+                      LOCAL STORAGE
+                    </span>
                   </div>
 
-                  <pre className="font-mono text-xs leading-relaxed fl-text-ink overflow-x-auto m-0">
+                  <pre className="font-mono text-xs leading-relaxed text-foreground overflow-x-auto m-0">
 {`{
   "id": "system-programming",
   "questions": [ 200 stems + Mermaid ],
@@ -241,23 +259,23 @@ export function LandingPage() {
 }`}
                   </pre>
 
-                  <div className="pt-3 border-t-2 fl-border-ink flex items-center justify-between font-mono text-[11px] fl-text-ink-muted">
+                  <div className="pt-3 border-t-2 border-frame flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
                     <span>ZERO VENDOR LOCK-IN</span>
                     <span>EXPORT JSON ANYTIME</span>
                   </div>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-5 order-1 lg:order-2">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase fl-text-ink-muted">
+              <div className="lg:col-span-6 min-w-0 space-y-5 order-1 lg:order-2">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-muted-foreground">
                   {"//"} SCENE 03 · KEEP YOURS
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-5xl fl-text-ink leading-[1.05]">
+                <h2 className="font-serif font-black text-4xl sm:text-5xl text-foreground leading-[1.05]">
                   Own every deck.
                   <br />
                   Forever.
                 </h2>
-                <p className="text-base fl-text-ink-muted leading-relaxed">
+                <p className="text-base text-muted-foreground leading-relaxed">
                   No paywalled flashcard hostage tricks. Every course is a clean, inspectable
                   JSON file stored right inside your browser so your exam archive survives any
                   semester.
@@ -266,7 +284,7 @@ export function LandingPage() {
                   <Link
                     id="s03-import-json"
                     href="/subjects"
-                    className="ink-btn inline-block fl-bg-paper fl-text-ink font-mono text-xs font-bold tracking-[0.14em] uppercase px-5 py-3 rounded-sm fl-focus-ring"
+                    className="ink-btn inline-block bg-background text-foreground font-mono text-xs font-bold tracking-[0.14em] uppercase px-5 py-3 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                   >
                     Open JSON Importer →
                   </Link>
@@ -277,7 +295,7 @@ export function LandingPage() {
         </div>
 
         {/* ==========================================================
-            SCENE 04 · SHARE CLASS (OBSIDIAN - COHORT #SHARE= LINK)
+            SCENE 04 · SHARE CLASS (INVERTED - COHORT #SHARE= LINK)
             ========================================================== */}
         <div
           id="s-04"
@@ -287,33 +305,37 @@ export function LandingPage() {
           data-tempo="125"
           data-label="04 / 09 · SHARE CLASS"
         >
-          <section className="fold-sheet tex-obsidian fl-text-paper flex items-center justify-center px-6 py-24">
-            <FoldHinge fillColor="#0D0D0C" />
+          <section className="fold-sheet tex-obsidian text-background flex items-center justify-center px-6 py-24">
+            <FoldHinge fillClass="fill-foreground" />
             <div className="fold-shade" />
 
             <div
-              className="p-layer pointer-events-none select-none absolute left-4 bottom-8 font-serif font-black text-[18vw] text-white/[0.04] leading-none"
+              className="p-layer pointer-events-none select-none absolute left-4 bottom-8 font-serif font-black text-[18vw] text-background/[0.04] leading-none"
               data-depth="-0.20"
+              aria-hidden="true"
             >
               #SHARE
             </div>
 
             <div className="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-5 space-y-5">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase fl-text-gold">
+              <div className="lg:col-span-5 min-w-0 space-y-5">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-background border-l-2 border-primary pl-2.5">
                   {"//"} SCENE 04 · SHARE CLASS
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-5xl fl-text-paper leading-[1.05]">
+                <h2 className="font-serif font-black text-4xl sm:text-5xl text-background leading-[1.05]">
                   One link equips the lecture hall.
                 </h2>
-                <p className="text-base text-white/75 leading-relaxed">
-                  Compress a 200-question deck into a self-contained <code className="fl-text-gold">#share=</code>{" "}
-                  URL or scannable QR card. Classmates open the link and drill offline in one click.
+                <p className="text-base text-background/75 leading-relaxed">
+                  Compress a 200-question deck into a self-contained{" "}
+                  <code className="text-background underline decoration-primary decoration-2 underline-offset-2">
+                    #share=
+                  </code>{" "}
+                  URL or downloadable JSON file. Classmates open the link and drill offline in one click.
                 </p>
               </div>
 
-              <div className="lg:col-span-7 p-layer" data-depth="-0.08">
-                <div className="ink-frame-dark fl-bg-ink p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+              <div className="lg:col-span-7 min-w-0 p-layer" data-depth="-0.08">
+                <div className="ink-frame-dark bg-foreground p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
                   {/* Twitchy Constellation Broadcast SVG */}
                   <svg
                     className="w-36 h-36 shrink-0 ink-boil-twitch"
@@ -321,24 +343,24 @@ export function LandingPage() {
                     fill="none"
                     aria-hidden="true"
                   >
-                    <circle cx="80" cy="80" r="64" stroke="#E5A900" strokeWidth="2" strokeDasharray="5 4" />
-                    <circle cx="80" cy="80" r="36" stroke="#F4F1E8" strokeWidth="1.5" opacity="0.6" />
-                    <polygon points="80,58 99,80 80,102 61,80" fill="#E5A900" stroke="#0D0D0C" strokeWidth="2" />
-                    <circle cx="80" cy="16" r="5" fill="#F4F1E8" />
-                    <circle cx="144" cy="80" r="5" fill="#F4F1E8" />
-                    <circle cx="80" cy="144" r="5" fill="#F4F1E8" />
-                    <circle cx="16" cy="80" r="5" fill="#F4F1E8" />
+                    <circle cx="80" cy="80" r="64" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="5 4" />
+                    <circle cx="80" cy="80" r="36" stroke="hsl(var(--background))" strokeWidth="1.5" opacity="0.6" />
+                    <polygon points="80,58 99,80 80,102 61,80" fill="hsl(var(--primary))" stroke="hsl(var(--foreground))" strokeWidth="2" />
+                    <circle cx="80" cy="16" r="5" fill="hsl(var(--background))" />
+                    <circle cx="144" cy="80" r="5" fill="hsl(var(--background))" />
+                    <circle cx="80" cy="144" r="5" fill="hsl(var(--background))" />
+                    <circle cx="16" cy="80" r="5" fill="hsl(var(--background))" />
                   </svg>
 
                   <div className="space-y-3 min-w-0 w-full">
-                    <span className="inline-block font-mono text-[10px] font-bold tracking-[0.16em] uppercase fl-bg-gold fl-text-ink px-2 py-0.5">
+                    <span className="inline-block font-mono text-[10px] font-bold tracking-[0.16em] uppercase bg-primary text-primary-foreground px-2 py-0.5">
                       ZERO-BACKEND HANDOFF
                     </span>
-                    <p className="font-mono text-xs text-white/85 break-all m-0 border border-white/20 p-3">
+                    <p className="font-mono text-xs text-background/85 break-all m-0 border border-background/25 p-3">
                       /subjects#share=eJx9kMtqwzAQRX9l0NoW...
                     </p>
-                    <p className="font-mono text-[11px] text-white/55 m-0">
-                      BUILD ONCE · VALIDATED ON IMPORT · QR CODE READY
+                    <p className="font-mono text-[11px] text-background/65 m-0">
+                      BUILD ONCE · VALIDATED ON IMPORT · SHARE LINK READY
                     </p>
                   </div>
                 </div>
@@ -358,50 +380,51 @@ export function LandingPage() {
           data-tempo="115"
           data-label="05 / 09 · FOCUS & PRINT"
         >
-          <section className="fold-sheet tex-paper fl-text-ink flex items-center justify-center px-6 py-24">
-            <FoldHinge fillColor="#F4F1E8" />
+          <section className="fold-sheet tex-paper text-foreground flex items-center justify-center px-6 py-24">
+            <FoldHinge fillClass="fill-background" />
             <div className="fold-shade" />
 
             <div
-              className="p-layer pointer-events-none select-none absolute right-6 top-16 font-serif font-black text-[20vw] text-black/[0.045] leading-none"
+              className="p-layer pointer-events-none select-none absolute right-6 top-16 font-serif font-black text-[20vw] text-foreground/[0.045] leading-none"
               data-depth="-0.18"
+              aria-hidden="true"
             >
               A4
             </div>
 
             <div className="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-6 p-layer order-2 lg:order-1" data-depth="-0.08">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="ink-frame fl-bg-paper p-4 space-y-2">
-                    <span className="font-mono text-[10px] font-bold tracking-widest uppercase fl-text-ink-muted">
+              <div className="lg:col-span-6 min-w-0 p-layer order-2 lg:order-1" data-depth="-0.08">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="ink-frame bg-background p-4 space-y-2 min-w-0">
+                    <span className="font-mono text-[10px] font-bold tracking-widest uppercase text-muted-foreground">
                       STEM MATH
                     </span>
-                    <p className="font-mono text-sm font-bold fl-text-ink m-0">
+                    <p className="font-mono text-sm font-bold text-foreground m-0">
                       R(t) = e^(-t / S)
                     </p>
-                    <p className="text-xs fl-text-ink-muted m-0">
+                    <p className="text-xs text-muted-foreground m-0">
                       KaTeX equations + strict Mermaid diagrams.
                     </p>
                   </div>
 
-                  <div className="ink-frame fl-bg-paper p-4 space-y-2" dir="rtl">
-                    <span className="font-mono text-[10px] font-bold tracking-widest uppercase fl-text-ink-muted">
+                  <div className="ink-frame bg-background p-4 space-y-2 min-w-0" dir="rtl">
+                    <span className="font-mono text-[10px] font-bold tracking-widest uppercase text-muted-foreground">
                       ARABIC RTL
                     </span>
-                    <p className="font-sans text-sm font-bold fl-text-ink m-0">
+                    <p className="font-sans text-sm font-bold text-foreground m-0">
                       دراسة الجدوى الاقتصادية
                     </p>
-                    <p className="text-xs fl-text-ink-muted m-0">
+                    <p className="text-xs text-muted-foreground m-0">
                       دعم كامل للاتجاه من اليمين لليسار.
                     </p>
                   </div>
 
-                  <div className="ink-frame fl-bg-paper p-4 space-y-2 col-span-2">
-                    <div className="flex items-center justify-between font-mono text-[10px] font-bold tracking-widest uppercase">
-                      <span>10 THEMES · 4 LAYOUTS · A4 PRINT PACKET</span>
-                      <span className="fl-text-ink">INK-FRIENDLY</span>
+                  <div className="ink-frame bg-background p-4 space-y-2 sm:col-span-2 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-bold tracking-widest uppercase">
+                      <span>12 THEMES · 4 LAYOUTS · A4 PRINT PACKET</span>
+                      <span className="text-foreground">INK-FRIENDLY</span>
                     </div>
-                    <p className="text-xs sm:text-sm fl-text-ink-muted m-0">
+                    <p className="text-xs sm:text-sm text-muted-foreground m-0">
                       Switch between Paper Mono, Amber Phosphor, Nordic Glacier, or Solar Parchment,
                       or print an entire subject cleanly to A4 paper.
                     </p>
@@ -409,14 +432,14 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-5 order-1 lg:order-2">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase fl-text-ink-muted">
+              <div className="lg:col-span-6 min-w-0 space-y-5 order-1 lg:order-2">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-muted-foreground">
                   {"//"} SCENE 05 · FOCUS &amp; PRINT
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-5xl fl-text-ink leading-[1.05]">
+                <h2 className="font-serif font-black text-4xl sm:text-5xl text-foreground leading-[1.05]">
                   Built for STEM proofs, RTL, and paper.
                 </h2>
-                <p className="text-base fl-text-ink-muted leading-relaxed">
+                <p className="text-base text-muted-foreground leading-relaxed">
                   Study late at night in high-contrast dark mode, switch to warm archival paper for
                   daylight reading, or print a physical mock packet before an exam.
                 </p>
@@ -436,26 +459,27 @@ export function LandingPage() {
           data-tempo="105"
           data-label="06 / 09 · ANY AI $0"
         >
-          <section className="fold-sheet tex-paper-deep fl-text-ink flex items-center justify-center px-6 py-24">
-            <FoldHinge fillColor="#E7E1D2" />
+          <section className="fold-sheet tex-paper-deep text-foreground flex items-center justify-center px-6 py-24">
+            <FoldHinge fillClass="fill-surface-deep" />
             <div className="fold-shade" />
 
             <div
-              className="p-layer pointer-events-none select-none absolute -left-4 bottom-8 font-serif font-black text-[24vw] text-black/[0.045] leading-none"
+              className="p-layer pointer-events-none select-none absolute -left-4 bottom-8 font-serif font-black text-[24vw] text-foreground/[0.045] leading-none"
               data-depth="-0.20"
+              aria-hidden="true"
             >
               $0
             </div>
 
             <div className="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-5 min-w-0 space-y-5">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase fl-text-ink-muted">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-muted-foreground">
                   {"//"} SCENE 06 · ANY AI $0
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-5xl fl-text-ink leading-[1.05]">
+                <h2 className="font-serif font-black text-4xl sm:text-5xl text-foreground leading-[1.05]">
                   Bring your own AI. Pay zero.
                 </h2>
-                <p className="text-base fl-text-ink-muted leading-relaxed">
+                <p className="text-base text-muted-foreground leading-relaxed">
                   Copy this schema prompt into ChatGPT, Claude, or Gemini alongside your lecture
                   slides. Paste the JSON back into Finalist and start drilling in under sixty
                   seconds.
@@ -470,75 +494,82 @@ export function LandingPage() {
         </div>
 
         {/* ==========================================================
-            SCENE 07 · STUDY MAP (OBSIDIAN, TALL - 7 MODES & 9 COURSES)
+            SCENE 07 · STUDY MAP (INVERTED, TALL - 7 MODES & 10 COURSES)
             ========================================================== */}
         <div
           id="s-07"
-          className="fold-wrap fold-wrap-tall"
+          className="fold-wrap fold-wrap-tall scroll-mt-20"
           style={{ zIndex: 70 }}
           data-scene-idx="6"
           data-tempo="95"
           data-label="07 / 09 · STUDY MAP"
         >
-          <section className="fold-sheet fold-tall tex-obsidian fl-text-paper flex items-center justify-center px-6 py-24">
-            <FoldHinge fillColor="#0D0D0C" />
+          <section className="fold-sheet fold-tall tex-obsidian text-background flex items-center justify-center px-6 pt-28 pb-24">
+            <FoldHinge fillClass="fill-foreground" />
             <div className="fold-shade" />
 
             <div
-              className="p-layer pointer-events-none select-none absolute right-2 top-12 font-serif font-black text-[20vw] text-white/[0.04] leading-none"
+              className="p-layer pointer-events-none select-none absolute right-2 top-12 font-serif font-black text-[20vw] text-background/[0.04] leading-none"
               data-depth="-0.16"
+              aria-hidden="true"
             >
-              7×9
+              7×11
             </div>
 
             <div className="relative z-10 max-w-6xl mx-auto w-full space-y-10">
               <div className="max-w-2xl space-y-3">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase fl-text-gold">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-background border-l-2 border-primary pl-2.5">
                   {"//"} SCENE 07 · STUDY MAP
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-5xl fl-text-paper leading-[1.05]">
-                  Seven drills. Nine ready courses.
+                <h2 className="font-serif font-black text-4xl sm:text-5xl text-background leading-[1.05]">
+                  Seven drills. Eleven ready courses.
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Left: 7 Modes */}
-                <div className="lg:col-span-5 ink-frame-dark fl-bg-ink p-5 sm:p-6 space-y-3">
-                  <div className="font-mono text-[11px] font-bold tracking-[0.16em] uppercase fl-text-gold border-b border-white/15 pb-2.5">
-                    7 EXECUTION MODES
+                <div className="lg:col-span-5 min-w-0 ink-frame-dark bg-foreground p-5 sm:p-6 space-y-3">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-background border-b border-background/20 pb-2.5">
+                    <span className="w-1.5 h-1.5 bg-primary shrink-0" aria-hidden="true" />
+                    <span>7 EXECUTION MODES</span>
                   </div>
-                  <div className="divide-y divide-white/15">
+                  <div className="divide-y divide-background/20">
                     {STUDY_MODES_LIST.map((m) => (
                       <div key={m.name} className="py-2.5 flex items-baseline justify-between gap-3">
-                        <div>
-                          <span className="font-sans font-bold text-sm fl-text-paper">{m.name}</span>
-                          <p className="text-xs text-white/60 m-0">{m.desc}</p>
+                        <div className="min-w-0">
+                          <span className="font-sans font-bold text-sm text-background">{m.name}</span>
+                          <p className="text-xs text-background/70 m-0">{m.desc}</p>
                         </div>
-                        <span className="font-mono text-[10px] fl-text-gold shrink-0">{m.tag}</span>
+                        <span className="font-mono text-[10px] text-background border border-primary px-1.5 py-0.5 shrink-0">
+                          {m.tag}
+                        </span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Right: 10 Preloaded Subjects */}
-                <div className="lg:col-span-7 ink-frame-dark fl-bg-ink p-5 sm:p-6 space-y-3">
-                  <div className="flex items-center justify-between font-mono text-[11px] font-bold tracking-[0.16em] uppercase fl-text-gold border-b border-white/15 pb-2.5">
-                    <span>11 PRELOADED COURSES</span>
-                    <span>848 QS · 324 CARDS</span>
+                {/* Right: 11 Preloaded Subjects */}
+                <div className="lg:col-span-7 min-w-0 ink-frame-dark bg-foreground p-5 sm:p-6 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-background border-b border-background/20 pb-2.5">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-primary shrink-0" aria-hidden="true" />
+                      <span>11 PRELOADED COURSES</span>
+                    </span>
+                    <span className="text-background/70">848 QS · 324 CARDS</span>
                   </div>
-                  <div className="divide-y divide-white/15">
+                  <div className="divide-y divide-background/20">
                     {PRELOADED_COURSES.map((c) => (
                       <Link
                         key={c.id}
                         id={`map-course-${c.id}`}
                         href={`/?subject=${encodeURIComponent(c.id)}`}
-                        className="py-2.5 flex items-center justify-between gap-3 hover:text-[#F7C600] transition-colors group fl-focus-ring"
+                        className="py-2.5 flex flex-wrap items-center justify-between gap-2 hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                       >
-                        <span className="font-sans font-semibold text-sm fl-text-paper group-hover:text-[#F7C600]">
+                        <span className="font-sans font-semibold text-sm text-background min-w-0">
                           {c.name}
                         </span>
-                        <span className="font-mono text-[11px] text-white/65 shrink-0">
-                          {c.questions} Qs · {c.flashcards} Cards →
+                        <span className="font-mono text-[11px] text-background/70 shrink-0">
+                          {c.questions} Qs · {c.flashcards} {c.flashcards === 1 ? "Card" : "Cards"} →
                         </span>
                       </Link>
                     ))}
@@ -554,32 +585,33 @@ export function LandingPage() {
             ========================================================== */}
         <div
           id="s-08"
-          className="fold-wrap fold-wrap-tall"
+          className="fold-wrap fold-wrap-tall scroll-mt-20"
           style={{ zIndex: 80 }}
           data-scene-idx="7"
           data-tempo="120"
           data-label="08 / 09 · PLANS"
         >
-          <section className="fold-sheet fold-tall tex-paper fl-text-ink flex items-center justify-center px-6 py-24">
-            <FoldHinge fillColor="#F4F1E8" />
+          <section className="fold-sheet fold-tall tex-paper text-foreground flex items-center justify-center px-6 pt-28 pb-24">
+            <FoldHinge fillClass="fill-background" />
             <div className="fold-shade" />
 
             <div
-              className="p-layer pointer-events-none select-none absolute -left-4 top-12 font-serif font-black text-[18vw] text-black/[0.04] leading-none"
+              className="p-layer pointer-events-none select-none absolute -left-4 top-12 font-serif font-black text-[18vw] text-foreground/[0.04] leading-none"
               data-depth="-0.16"
+              aria-hidden="true"
             >
               PLANS
             </div>
 
             <div className="relative z-10 max-w-6xl mx-auto w-full space-y-8">
               <div className="max-w-2xl space-y-3">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase fl-text-ink-muted">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-muted-foreground">
                   {"//"} SCENE 08 · PLANS
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-5xl fl-text-ink leading-[1.05]">
+                <h2 className="font-serif font-black text-4xl sm:text-5xl text-foreground leading-[1.05]">
                   Core engine is $0 forever.
                 </h2>
-                <p className="text-base fl-text-ink-muted m-0">
+                <p className="text-base text-muted-foreground m-0">
                   Only upgrade if you want one-click automated AI exam synthesis.
                 </p>
               </div>
@@ -593,7 +625,7 @@ export function LandingPage() {
                       <th scope="col">Monthly</th>
                       <th scope="col" className="fl-plan-popular">
                         Annual{" "}
-                        <span className="font-mono text-[10px] fl-bg-ink fl-text-gold px-1.5 py-0.5 align-middle ml-1">
+                        <span className="font-mono text-[10px] bg-foreground text-background px-1.5 py-0.5 align-middle ml-1 rounded-[2px]">
                           POPULAR
                         </span>
                       </th>
@@ -603,13 +635,13 @@ export function LandingPage() {
                   <tbody>
                     {PRICING_ROWS.map((row) => (
                       <tr key={row.feature}>
-                        <td className="font-semibold text-sm fl-text-ink">{row.feature}</td>
-                        <td className="font-mono text-xs sm:text-sm fl-text-ink">{row.core}</td>
-                        <td className="font-mono text-xs sm:text-sm fl-text-ink">{row.monthly}</td>
-                        <td className="font-mono text-xs sm:text-sm font-bold fl-text-ink fl-plan-popular">
+                        <td className="font-semibold text-sm text-foreground">{row.feature}</td>
+                        <td className="font-mono text-xs sm:text-sm text-foreground">{row.core}</td>
+                        <td className="font-mono text-xs sm:text-sm text-foreground">{row.monthly}</td>
+                        <td className="font-mono text-xs sm:text-sm font-bold text-foreground fl-plan-popular">
                           {row.yearly}
                         </td>
-                        <td className="font-mono text-xs sm:text-sm fl-text-ink">{row.lifetime}</td>
+                        <td className="font-mono text-xs sm:text-sm text-foreground">{row.lifetime}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -620,7 +652,7 @@ export function LandingPage() {
                         <Link
                           id="plan-cta-core"
                           href="/subjects"
-                          className="ink-btn block text-center fl-bg-paper fl-text-ink font-mono text-xs font-bold uppercase py-2.5 px-3 fl-focus-ring"
+                          className="ink-btn block text-center bg-background text-foreground font-mono text-xs font-bold uppercase py-2.5 px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                         >
                           Start Free
                         </Link>
@@ -629,7 +661,7 @@ export function LandingPage() {
                         <Link
                           id="plan-cta-monthly"
                           href="/pricing"
-                          className="ink-btn block text-center fl-bg-paper fl-text-ink font-mono text-xs font-bold uppercase py-2.5 px-3 fl-focus-ring"
+                          className="ink-btn block text-center bg-background text-foreground font-mono text-xs font-bold uppercase py-2.5 px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                         >
                           Monthly
                         </Link>
@@ -638,7 +670,7 @@ export function LandingPage() {
                         <Link
                           id="plan-cta-annual"
                           href="/pricing"
-                          className="ink-btn-gold block text-center font-mono text-xs font-bold uppercase py-2.5 px-3 fl-focus-ring"
+                          className="ink-btn-gold ink-btn-swoosh block text-center font-mono text-xs font-bold uppercase py-2.5 px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                         >
                           Annual
                         </Link>
@@ -647,7 +679,7 @@ export function LandingPage() {
                         <Link
                           id="plan-cta-lifetime"
                           href="/pricing"
-                          className="ink-btn block text-center fl-bg-paper fl-text-ink font-mono text-xs font-bold uppercase py-2.5 px-3 fl-focus-ring"
+                          className="ink-btn block text-center bg-background text-foreground font-mono text-xs font-bold uppercase py-2.5 px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                         >
                           Lifetime
                         </Link>
@@ -661,7 +693,7 @@ export function LandingPage() {
         </div>
 
         {/* ==========================================================
-            SCENE 09 · FINALS READY (OBSIDIAN, TALL - FAQS + FOOTER)
+            SCENE 09 · FINALS READY (INVERTED, TALL - FAQS + FOOTER)
             ========================================================== */}
         <div
           id="s-09"
@@ -671,15 +703,15 @@ export function LandingPage() {
           data-tempo="150"
           data-label="09 / 09 · FINALS READY"
         >
-          <section className="fold-sheet fold-tall tex-obsidian fl-text-paper flex flex-col justify-between px-6 pt-24 pb-12">
-            <FoldHinge fillColor="#0D0D0C" />
+          <section className="fold-sheet fold-tall tex-obsidian text-background flex flex-col justify-between px-6 pt-24 pb-12">
+            <FoldHinge fillClass="fill-foreground" />
 
             <div className="max-w-4xl mx-auto w-full space-y-14">
               <div className="space-y-4">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase fl-text-gold">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-background border-l-2 border-primary pl-2.5">
                   {"//"} SCENE 09 · FINALS READY
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-6xl fl-text-paper leading-[1.02]">
+                <h2 className="font-serif font-black text-4xl sm:text-6xl text-background leading-[1.02]">
                   Stop re-reading. Start retrieving.
                 </h2>
                 <div className="pt-2 flex flex-wrap items-center gap-4">
@@ -687,7 +719,7 @@ export function LandingPage() {
                   <Link
                     id="s09-read-guide"
                     href="/guide"
-                    className="ink-btn-paper font-mono text-xs sm:text-sm font-bold tracking-[0.14em] uppercase px-6 py-3.5 rounded-sm fl-focus-ring"
+                    className="ink-btn-inverted font-mono text-xs sm:text-sm font-bold tracking-[0.14em] uppercase px-6 py-3.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                   >
                     Read Protocol Guide →
                   </Link>
@@ -695,33 +727,45 @@ export function LandingPage() {
               </div>
 
               <div className="space-y-4">
-                <p className="font-mono text-xs tracking-[0.2em] uppercase text-white/60">
+                <p className="font-mono text-xs tracking-[0.2em] uppercase text-background/70">
                   FREQUENT QUESTIONS
                 </p>
                 <FaqAccordion />
               </div>
             </div>
 
-            <footer className="max-w-4xl mx-auto w-full pt-12 mt-14 border-t border-white/20 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] tracking-[0.14em] uppercase text-white/60">
+            <footer className="max-w-4xl mx-auto w-full pt-12 mt-14 border-t border-background/20 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] tracking-[0.14em] uppercase text-background/70">
               <span>FINALIST · MASTERY PROTOCOL</span>
               <nav className="flex flex-wrap gap-5" aria-label="Footer links">
-                <Link href="/subjects" className="hover:text-[#F7C600] transition-colors">
+                <Link
+                  href="/subjects"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                >
                   Subjects
                 </Link>
-                <Link href="/pricing" className="hover:text-[#F7C600] transition-colors">
+                <Link
+                  href="/pricing"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                >
                   Pricing
                 </Link>
-                <Link href="/guide" className="hover:text-[#F7C600] transition-colors">
+                <Link
+                  href="/guide"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                >
                   Guide
                 </Link>
-                <Link href="/analytics" className="hover:text-[#F7C600] transition-colors">
+                <Link
+                  href="/analytics"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                >
                   Telemetry
                 </Link>
                 <a
                   href="https://github.com/AhmedNasser-bug/finals-qb"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#F7C600] transition-colors"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                 >
                   GitHub
                 </a>

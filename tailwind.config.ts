@@ -8,20 +8,24 @@ const config: Config = {
 		"./pages/**/*.{js,ts,jsx,tsx,mdx}",
 		"./components/**/*.{js,ts,jsx,tsx,mdx}",
 		"./app/**/*.{js,ts,jsx,tsx,mdx}",
+		"./lib/types/**/*.{ts,tsx}",
 		"*.{js,ts,jsx,tsx,mdx}"
 	],
 	theme: {
 		extend: {
 			fontFamily: {
-				sans: ['var(--font-geist-sans)', 'sans-serif'],
-				mono: ['var(--font-geist-mono)', 'monospace'],
+				serif: ['"Playfair Display"', 'Georgia', 'serif'],
+				sans: ['"Space Grotesk"', 'var(--font-geist-sans)', 'system-ui', 'sans-serif'],
+				mono: ['"JetBrains Mono"', 'var(--font-geist-mono)', 'monospace'],
 			},
 			colors: {
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
+				frame: 'hsl(var(--frame-border))',
 				/* ── Surface hierarchy ── */
 				surface: {
 					DEFAULT: 'hsl(var(--surface))',
+					deep: 'hsl(var(--surface-deep))',
 					container: 'hsl(var(--surface-container))',
 					low: 'hsl(var(--surface-container-low))',
 					high: 'hsl(var(--surface-container-high))',
@@ -48,7 +52,8 @@ const config: Config = {
 				},
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
-					foreground: 'hsl(var(--primary-foreground))'
+					foreground: 'hsl(var(--primary-foreground))',
+					bright: 'hsl(var(--primary-bright))'
 				},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
@@ -65,6 +70,36 @@ const config: Config = {
 				destructive: {
 					DEFAULT: 'hsl(var(--destructive))',
 					foreground: 'hsl(var(--destructive-foreground))'
+				},
+				status: {
+					success: {
+						DEFAULT: 'hsl(var(--status-success))',
+						foreground: 'hsl(var(--status-success-foreground))',
+					},
+					danger: {
+						DEFAULT: 'hsl(var(--status-danger))',
+						foreground: 'hsl(var(--status-danger-foreground))',
+					},
+					warning: {
+						DEFAULT: 'hsl(var(--status-warning))',
+						foreground: 'hsl(var(--status-warning-foreground))',
+					},
+					info: {
+						DEFAULT: 'hsl(var(--status-info))',
+						foreground: 'hsl(var(--status-info-foreground))',
+					},
+				},
+				cat: {
+					'0': 'hsl(var(--cat-0))',
+					'1': 'hsl(var(--cat-1))',
+					'2': 'hsl(var(--cat-2))',
+					'3': 'hsl(var(--cat-3))',
+					'4': 'hsl(var(--cat-4))',
+					'5': 'hsl(var(--cat-5))',
+					'6': 'hsl(var(--cat-6))',
+					'7': 'hsl(var(--cat-7))',
+					'8': 'hsl(var(--cat-8))',
+					'9': 'hsl(var(--cat-9))',
 				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -97,10 +132,18 @@ const config: Config = {
 					f: 'hsl(var(--grade-f))'
 				}
 			},
+			boxShadow: {
+				ink: '7px 7px 0 hsl(var(--shadow-ink))',
+				'ink-sm': '4px 4px 0 hsl(var(--shadow-ink))',
+				'ink-accent': '7px 7px 0 hsl(var(--primary))',
+				'ink-hover': '6px 6px 0 hsl(var(--shadow-ink))',
+				'ink-press': '1px 1px 0 hsl(var(--shadow-ink))',
+			},
 			borderRadius: {
+				DEFAULT: 'var(--radius)',
 				lg: 'var(--radius)',
-				md: 'calc(var(--radius) - 2px)',
-				sm: 'calc(var(--radius) - 4px)'
+				md: 'var(--radius)',
+				sm: 'var(--radius)'
 			},
 			keyframes: {
 				'accordion-down': {

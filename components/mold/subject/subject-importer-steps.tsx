@@ -17,6 +17,7 @@ interface Step1PresetTopicProps {
   setUseReferenceBank: (val: boolean) => void
   selectedPreset: string
   onPresetSelect: (presetId: string) => void
+  onSkipToPaste?: () => void
 }
 
 export function Step1PresetTopic({
@@ -26,30 +27,44 @@ export function Step1PresetTopic({
   setUseReferenceBank,
   selectedPreset,
   onPresetSelect,
+  onSkipToPaste,
 }: Step1PresetTopicProps) {
   return (
     <div className="space-y-6 animate-slide-up">
-      <div className="space-y-1">
-        <span className="text-[10px] font-mono tracking-widest text-primary uppercase font-bold">
-          STEP 01 // PRESET_CONFIG_SELECTION
-        </span>
-        <h3 className="text-xl font-bold font-display text-foreground tracking-tight flex items-center">
-          <span>Choose Your Learning Science Preset</span>
-          <InfoToolbox content="Pedagogical presets target specific study goals and cognitive workloads. Google's LearnLM rules are dynamically injected to guide prompt generation." />
-        </h3>
-        <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl font-sans font-medium">
-          Select an optimized pedagogical preset to align with your study goals, then specify the subject domain name.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2 min-w-0 flex-1">
+          <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm">
+            {"STEP 01 // PRESET_CONFIG_SELECTION"}
+          </span>
+          <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
+            <span>Choose Your Learning Science Preset</span>
+            <InfoToolbox content="Pedagogical presets target specific study goals and cognitive workloads. Google's LearnLM rules are dynamically injected to guide prompt generation." />
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl font-sans">
+            Select an optimized pedagogical preset to align with your study goals, then specify the subject domain name.
+          </p>
+        </div>
+        {onSkipToPaste && (
+          <button
+            type="button"
+            onClick={onSkipToPaste}
+            className="ink-btn bg-card text-foreground hover:bg-secondary px-3 py-2 min-h-[36px] text-[11px] font-mono font-bold uppercase tracking-[0.12em] rounded-sm shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          >
+            Skip to Paste JSON →
+          </button>
+        )}
       </div>
 
       {/* Topic Input Box */}
       <div className="flex flex-col gap-2">
         <label
           htmlFor="wizard-topic"
-          className="text-xs font-mono font-bold tracking-wider text-foreground uppercase flex items-center justify-between"
+          className="text-xs font-mono font-bold tracking-[0.12em] text-foreground uppercase flex flex-wrap items-center justify-between gap-2"
         >
           <span>Enter Subject Topic / Domain Name</span>
-          <span className="text-[10px] text-primary font-mono font-bold">REQUIRED</span>
+          <span className="ink-stamp bg-primary text-primary-foreground px-1.5 py-0.5 text-[10px] leading-none rounded-sm">
+            REQUIRED
+          </span>
         </label>
         <input
           id="wizard-topic"
@@ -57,26 +72,26 @@ export function Step1PresetTopic({
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           placeholder="E.g., Theory of Computation, Data Structures, Human Anatomy..."
-          className="w-full bg-background border border-border rounded px-4 py-2.5 text-sm text-foreground font-mono placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary/50 transition-all min-h-[40px] shadow-sm"
+          className="w-full ink-input px-4 py-2.5 text-sm font-mono placeholder:text-muted-foreground min-h-[44px] rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           autoComplete="off"
         />
       </div>
 
       {/* Reference Checkbox */}
-      <div className="flex items-start gap-3 hover:text-foreground transition-colors">
+      <div className="flex items-start gap-3">
         <input
           id="wizard-ref"
           type="checkbox"
           checked={useReferenceBank}
           onChange={(e) => setUseReferenceBank(e.target.checked)}
-          className="accent-primary mt-0.5 w-4 h-4 cursor-pointer focus-ring"
+          className="accent-primary mt-0.5 w-4 h-4 shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         />
-        <label htmlFor="wizard-ref" className="flex flex-col cursor-pointer text-left select-none">
-          <span className="text-xs font-mono font-bold uppercase text-foreground tracking-wide flex items-center">
+        <label htmlFor="wizard-ref" className="flex flex-col cursor-pointer text-left min-w-0">
+          <span className="text-xs font-mono font-bold uppercase text-foreground tracking-[0.08em] flex flex-wrap items-center gap-1">
             <span>Align with Attached Question Bank / Syllabus</span>
             <InfoToolbox content="Instructs the AI to strictly align generated questions and terminology with your custom syllabus materials, lectures, or textbook sources." />
           </span>
-          <span className="text-[11px] text-muted-foreground leading-relaxed mt-0.5 font-sans font-medium">
+          <span className="text-xs text-muted-foreground leading-relaxed mt-0.5 font-sans">
             AI strictly mirrors your attached materials, mapping unique concepts, structures, and difficulties exactly.
           </span>
         </label>
@@ -84,10 +99,10 @@ export function Step1PresetTopic({
 
       {/* Pedagogical Presets Row */}
       <div className="space-y-3">
-        <span className="text-xs font-mono font-bold tracking-wider text-foreground uppercase">
+        <span className="text-xs font-mono font-bold tracking-[0.12em] text-foreground uppercase block">
           Select Pedagogical Study Preset
         </span>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {[
             { id: "finals_prep", name: "Finals Prep", desc: "High Rigor Exam prep", hint: "Scenario-focused exam preparation." },
             { id: "concept_journey", name: "Concept Journey", desc: "Deep Conceptual study", hint: "Explains theories via analogies." },
@@ -100,23 +115,35 @@ export function Step1PresetTopic({
               <button
                 key={p.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => onPresetSelect(p.id)}
                 className={cn(
-                  "flex flex-col text-left p-4 border transition-all duration-300 ease-out focus-ring cursor-pointer min-h-[110px] justify-between rounded hover:-translate-y-0.5 shadow-sm",
+                  "flex flex-col text-left p-4 cursor-pointer min-h-[116px] min-w-0 justify-between rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                   isSelected
-                    ? "border-primary bg-primary/10 text-foreground border-glow"
-                    : "border-border bg-panel text-muted-foreground hover:text-foreground hover:bg-secondary/40 hover:border-border/80"
+                    ? "ink-frame-sm bg-primary/15 text-foreground"
+                    : "ink-btn bg-card text-foreground hover:bg-secondary"
                 )}
               >
-                <div>
-                  <span className={cn("text-xs font-mono font-bold font-display uppercase tracking-wide", isSelected ? "text-primary font-bold" : "text-foreground font-semibold")}>
+                <div className="w-full min-w-0">
+                  {isSelected && (
+                    <span className="ink-stamp inline-flex items-center gap-1 bg-primary text-primary-foreground px-1.5 py-0.5 text-[9px] leading-none rounded-sm mb-2">
+                      <span aria-hidden="true">✓</span>
+                      <span>Active</span>
+                    </span>
+                  )}
+                  <span className="text-xs font-mono font-bold uppercase tracking-[0.08em] text-foreground block">
                     {p.name}
                   </span>
-                  <span className="text-[10px] leading-snug mt-1 block opacity-95 font-sans font-medium text-foreground">
+                  <span className="text-xs leading-snug mt-1 block font-sans font-medium text-foreground">
                     {p.desc}
                   </span>
                 </div>
-                <span className="text-[9px] font-mono block opacity-80 mt-2 border-t border-border/40 pt-1 uppercase tracking-wider text-muted-foreground font-semibold">
+                <span className={cn(
+                  "text-[10px] font-mono block mt-2.5 border-t-2 pt-1.5 uppercase tracking-[0.06em] font-semibold",
+                  isSelected
+                    ? "border-frame text-foreground"
+                    : "border-border text-muted-foreground"
+                )}>
                   {p.hint}
                 </span>
               </button>
@@ -139,65 +166,105 @@ interface Step2SubjectTypeProps {
 export function Step2SubjectType({ subjectType, setSubjectType }: Step2SubjectTypeProps) {
   return (
     <div className="space-y-8 animate-slide-up">
-      <div className="space-y-1.5">
-        <span className="text-[10px] font-mono tracking-widest text-emerald-600 dark:text-emerald-400 uppercase font-bold">
-          STEP 02 // COGNITIVE_BIAS_CALIBRATION
+      <div className="space-y-2">
+        <span className="ink-stamp inline-block bg-status-success text-status-success-foreground px-2 py-0.5 text-[10px] leading-none rounded-sm">
+          {"STEP 02 // COGNITIVE_BIAS_CALIBRATION"}
         </span>
-        <h3 className="text-xl font-bold font-display text-foreground tracking-tight flex items-center">
+        <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
           <span>Calibrate Subject Bias Profile</span>
           <InfoToolbox content="Structural bias optimizes prompt directives: theoretical sets focus on deep prose, vocab tables, and conceptual clarity, while technical sets pre-seed code blocks, algorithmic comparisons, and detailed Mermaid diagrams." />
         </h3>
-        <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl font-sans font-medium">
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl font-sans">
           Select the structural profile of this subject to adapt questions dynamically.
         </p>
       </div>
 
       <div className="flex flex-col md:flex-row gap-6 mt-6">
         {/* Theoretical Card */}
-        <button type="button"
+        <button
+          type="button"
+          aria-pressed={subjectType === "theoretical"}
           onClick={() => setSubjectType("theoretical")}
           className={cn(
-            "flex-1 p-8 border text-left flex flex-col justify-between gap-5 transition-all duration-300 ease-out focus-ring cursor-pointer rounded min-h-[200px] hover:-translate-y-0.5 shadow-sm",
+            "flex-1 p-6 sm:p-8 text-left flex flex-col justify-between gap-5 cursor-pointer rounded-sm min-h-[200px] min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
             subjectType === "theoretical"
-              ? "border-emerald-500 bg-emerald-500/10 border-glow-success text-foreground"
-              : "border-border bg-panel text-muted-foreground hover:border-border/80 hover:text-foreground hover:bg-secondary/40"
+              ? "ink-frame-sm border-status-success bg-status-success/10 text-foreground"
+              : "ink-btn bg-card text-foreground hover:bg-secondary"
           )}
         >
-          <div className="space-y-3">
-            <span className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase font-bold">BIAS_PROFILE: TEXT_DICTIONARY</span>
-            <h4 className={cn("text-lg font-bold font-display tracking-tight", subjectType === "theoretical" ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-foreground font-semibold")}>
+          <div className="space-y-3 min-w-0">
+            <span className={cn(
+              "text-[10px] font-mono tracking-[0.12em] uppercase font-bold block",
+              subjectType === "theoretical" ? "text-foreground" : "text-muted-foreground"
+            )}>
+              BIAS_PROFILE: TEXT_DICTIONARY
+            </span>
+            <h4 className="font-serif font-black text-lg sm:text-xl tracking-tight text-foreground">
               Theoretical & Prose Focused
             </h4>
-            <p className="text-xs text-muted-foreground leading-relaxed font-sans mt-2 font-medium">
+            <p className={cn(
+              "text-xs sm:text-sm leading-relaxed font-sans mt-2",
+              subjectType === "theoretical" ? "text-foreground" : "text-muted-foreground"
+            )}>
               Optimized for descriptive fields, terminology dictionaries, conceptual analysis, and historical relationships. Restricts diagram clutter to maintain focus on literature, definitions, and prose structure.
             </p>
           </div>
-          <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-widest border-t border-border/40 pt-2.5">
-            {subjectType === "theoretical" ? "✓ SELECTED PROFILE" : "SELECT THEORETICAL"}
+          <div className={cn(
+            "pt-3 border-t-2 flex items-center",
+            subjectType === "theoretical" ? "border-status-success" : "border-border"
+          )}>
+            <span className={cn(
+              "text-[10px] font-mono font-bold uppercase tracking-[0.14em]",
+              subjectType === "theoretical"
+                ? "ink-stamp bg-status-success text-status-success-foreground px-2.5 py-1 rounded-sm"
+                : "text-foreground"
+            )}>
+              {subjectType === "theoretical" ? "✓ SELECTED PROFILE" : "SELECT THEORETICAL →"}
+            </span>
           </div>
         </button>
 
         {/* Technical Card */}
-        <button type="button"
+        <button
+          type="button"
+          aria-pressed={subjectType === "technical"}
           onClick={() => setSubjectType("technical")}
           className={cn(
-            "flex-1 p-8 border text-left flex flex-col justify-between gap-5 transition-all duration-300 ease-out focus-ring cursor-pointer rounded min-h-[200px] hover:-translate-y-0.5 shadow-sm",
+            "flex-1 p-6 sm:p-8 text-left flex flex-col justify-between gap-5 cursor-pointer rounded-sm min-h-[200px] min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
             subjectType === "technical"
-              ? "border-primary bg-primary/10 border-glow text-foreground"
-              : "border-border bg-panel text-muted-foreground hover:border-border/80 hover:text-foreground hover:bg-secondary/40"
+              ? "ink-frame-sm border-frame bg-primary/15 text-foreground"
+              : "ink-btn bg-card text-foreground hover:bg-secondary"
           )}
         >
-          <div className="space-y-3">
-            <span className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase font-bold">BIAS_PROFILE: DIAGRAMS_AND_CODE</span>
-            <h4 className={cn("text-lg font-bold font-display tracking-tight", subjectType === "technical" ? "text-primary font-bold" : "text-foreground font-semibold")}>
+          <div className="space-y-3 min-w-0">
+            <span className={cn(
+              "text-[10px] font-mono tracking-[0.12em] uppercase font-bold block",
+              subjectType === "technical" ? "text-foreground" : "text-muted-foreground"
+            )}>
+              BIAS_PROFILE: DIAGRAMS_AND_CODE
+            </span>
+            <h4 className="font-serif font-black text-lg sm:text-xl tracking-tight text-foreground">
               Technical & Analytical Focused
             </h4>
-            <p className="text-xs text-muted-foreground leading-relaxed font-sans mt-2 font-medium">
+            <p className={cn(
+              "text-xs sm:text-sm leading-relaxed font-sans mt-2",
+              subjectType === "technical" ? "text-foreground" : "text-muted-foreground"
+            )}>
               Optimized for programmatic and analytical subjects. Instructs the AI to pre-seed rich visual Mermaid flowcharts, code syntax styling, state machine transitions, and data comparisons for at least 60% of questions.
             </p>
           </div>
-          <div className="text-[10px] font-mono text-primary font-bold uppercase tracking-widest border-t border-border/40 pt-2.5">
-            {subjectType === "technical" ? "✓ SELECTED PROFILE" : "SELECT TECHNICAL"}
+          <div className={cn(
+            "pt-3 border-t-2 flex items-center",
+            subjectType === "technical" ? "border-frame" : "border-border"
+          )}>
+            <span className={cn(
+              "text-[10px] font-mono font-bold uppercase tracking-[0.14em]",
+              subjectType === "technical"
+                ? "ink-stamp bg-primary text-primary-foreground px-2.5 py-1 rounded-sm"
+                : "text-foreground"
+            )}>
+              {subjectType === "technical" ? "✓ SELECTED PROFILE" : "SELECT TECHNICAL →"}
+            </span>
           </div>
         </button>
       </div>
@@ -221,25 +288,25 @@ export function Step3QuestionCount({
 }: Step3QuestionCountProps) {
   return (
     <div className="space-y-5 animate-slide-up">
-      <div className="space-y-1">
-        <span className="text-[10px] font-mono tracking-widest text-primary uppercase font-bold">
-          STEP 03 // QUANTITY_THRESHOLD_CALIBRATION
+      <div className="space-y-2">
+        <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm">
+          {"STEP 03 // QUANTITY_THRESHOLD_CALIBRATION"}
         </span>
-        <h3 className="text-xl font-bold font-display text-foreground tracking-tight flex items-center">
+        <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
           <span>Configure Question Count Threshold</span>
           <InfoToolbox content="Calibrating the question count enables custom learning session pacing. Larger pools provide absolute coverage, while smaller sets prevent learning fatigue." />
         </h3>
-        <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl font-sans font-medium">
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl font-sans">
           Choose the volume of practice questions to generate.
         </p>
       </div>
 
       {/* Justification Box */}
-      <div className="p-4 bg-primary/5 border border-primary/20 flex items-start gap-3 rounded">
-        <span className="text-primary font-mono select-none text-sm mt-0.5">ℹ</span>
-        <div>
-          <p className="text-xs font-mono font-bold text-foreground uppercase tracking-wider">PRESET JUSTIFICATION</p>
-          <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 font-sans font-medium">
+      <div className="ink-frame-sm bg-card border-l-4 border-l-status-info p-4 flex items-start gap-3 rounded-sm">
+        <span aria-hidden="true" className="text-status-info font-mono font-bold select-none text-sm mt-0.5 shrink-0">ℹ</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-mono font-bold text-foreground uppercase tracking-[0.12em]">PRESET JUSTIFICATION</p>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-0.5 font-sans">
             {presetJustification}
           </p>
         </div>
@@ -247,12 +314,12 @@ export function Step3QuestionCount({
 
       {/* Question count input well */}
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-border bg-panel p-5 rounded shadow-sm">
-          <div className="flex flex-col">
-            <label htmlFor="wizard-count" className="text-xs font-mono font-bold tracking-wider text-foreground uppercase">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 ink-frame-sm bg-surface-deep p-5 rounded-sm">
+          <div className="flex flex-col min-w-0">
+            <label htmlFor="wizard-count" className="text-xs font-mono font-bold tracking-[0.12em] text-foreground uppercase">
               Total Questions Volume
             </label>
-            <span className="text-[10px] text-muted-foreground mt-0.5 font-mono uppercase font-bold">
+            <span className="text-[10px] text-muted-foreground mt-0.5 font-mono uppercase font-bold tabular-nums">
               Min 1 — Max 500 questions
             </span>
           </div>
@@ -265,13 +332,13 @@ export function Step3QuestionCount({
             onChange={(e) => {
               setQuestionCount(Math.max(1, parseInt(e.target.value) || 0))
             }}
-            className="w-full sm:w-36 bg-background border border-border rounded px-4 py-2.5 text-center text-xl font-mono text-foreground font-bold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary/50 transition-all min-h-[40px] shadow-sm"
+            className="w-full sm:w-36 ink-input px-4 py-2.5 text-center text-xl font-mono tabular-nums font-bold min-h-[44px] rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           />
         </div>
 
         {/* Preset quick buttons */}
-        <div className="pt-2 flex items-center gap-2">
-          <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest font-bold">Quick Presets:</span>
+        <div className="pt-2 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.12em] font-bold">Quick Presets:</span>
           <div className="flex items-center gap-2 flex-wrap">
             {[20, 40, 80, 120].map((num) => {
               const isSelected = questionCount === num
@@ -279,15 +346,16 @@ export function Step3QuestionCount({
                 <button
                   key={num}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => onCustomPresetClick(num)}
                   className={cn(
-                    "text-xs font-mono px-3.5 py-1.5 border transition-all duration-300 ease-out cursor-pointer rounded min-h-[32px] hover:scale-[1.02] shadow-sm",
+                    "text-xs font-mono font-bold tabular-nums px-3.5 py-1.5 cursor-pointer rounded-sm min-h-[36px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                     isSelected
-                      ? "border-primary bg-primary/10 text-primary font-bold animate-pulse-soft"
-                      : "border-border text-muted-foreground hover:border-border/80 hover:text-foreground bg-secondary"
+                      ? "ink-btn-primary"
+                      : "ink-btn bg-card text-foreground hover:bg-secondary"
                   )}
                 >
-                  {num} QS
+                  {isSelected ? `✓ ${num} QS` : `${num} QS`}
                 </button>
               )
             })}
@@ -343,6 +411,7 @@ export function Step4PromptBuild({
   const [showManualPrompt, setShowManualPrompt] = React.useState(false)
   const [dragActive, setDragActive] = React.useState(false)
   const [isConverting, setIsConverting] = React.useState(false)
+  const [conversionError, setConversionError] = React.useState<string | null>(null)
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault()
@@ -357,6 +426,7 @@ export function Step4PromptBuild({
   const processUploadedFiles = React.useCallback(async (files: FileList | File[] | null) => {
     if (!files || files.length === 0) return
 
+    setConversionError(null)
     setIsConverting(true)
     try {
       for (let i = 0; i < files.length; i++) {
@@ -427,12 +497,12 @@ export function Step4PromptBuild({
             return trimmed ? `${trimmed}\n\n${convertedText}` : convertedText
           })
         } else {
-          alert(`Unsupported file format "${ext}". Please upload PDF, DOCX, MD, or TXT.`)
+          setConversionError(`Unsupported file format "${ext}". Please upload PDF, DOCX, MD, or TXT.`)
         }
       }
     } catch (err: any) {
       logger.error("Error converting files:", err)
-      alert(`Conversion Failed: ${err.message || "An unknown error occurred during conversion."}`)
+      setConversionError(`Conversion Failed: ${err.message || "An unknown error occurred during conversion."}`)
     } finally {
       setIsConverting(false)
     }
@@ -490,56 +560,56 @@ ${bundledSourceMaterial}
   const hasMaterial = userMaterial.trim().length > 0 || convertedMaterial.trim().length > 0
 
   return (
-    <div className="space-y-6 animate-slide-up select-none">
-      <div className="space-y-1.5">
-        <span className="text-[10px] font-mono tracking-widest text-emerald-600 dark:text-emerald-400 uppercase font-bold">
-          STEP 04 // GENERATE_STUDY_PACKAGE
+    <div className="space-y-6 animate-slide-up">
+      <div className="space-y-2">
+        <span className="ink-stamp inline-block bg-status-success text-status-success-foreground px-2 py-0.5 text-[10px] leading-none rounded-sm">
+          {"STEP 04 // GENERATE_STUDY_PACKAGE"}
         </span>
-        <h3 className="text-xl font-bold font-display text-foreground tracking-tight flex items-center">
+        <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
           <span>Create Your Socratic Study Package</span>
           <InfoToolbox content="This packages our learning science prompt alongside your study materials so your chatbot can generate the exact structure seamlessly." />
         </h3>
-        <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl font-sans font-medium">
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl font-sans">
           Feed your materials to the Socratic Prompt Builder to create a single-file generation package.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Numbered Guide */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="p-5 border border-border bg-panel rounded shadow-sm">
-            <h4 className="text-xs font-mono font-bold tracking-wider text-foreground uppercase border-b border-border pb-2.5 mb-3.5 select-none">
+        <div className="lg:col-span-5 space-y-4 min-w-0">
+          <div className="p-5 ink-frame-sm bg-card rounded-sm">
+            <h4 className="text-xs font-mono font-bold tracking-[0.12em] text-foreground uppercase border-b-2 border-frame pb-2.5 mb-3.5">
               Generation Pipeline
             </h4>
             
-            <div className="space-y-4 text-xs font-medium leading-relaxed font-sans text-foreground select-none">
+            <div className="space-y-4 text-xs leading-relaxed font-sans text-foreground">
               <div className="flex gap-3">
-                <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
-                <div>
+                <span className="w-5 h-5 rounded-sm border-2 border-frame bg-primary text-primary-foreground font-mono font-bold tabular-nums flex items-center justify-center shrink-0 text-[11px]">1</span>
+                <div className="min-w-0">
                   <span className="text-foreground font-bold block">Load Source Material</span>
                   <span className="text-muted-foreground">Drag files (.pdf, .docx) into the box on the right. We parse them securely client-side.</span>
                 </div>
               </div>
 
               <div className="flex gap-3">
-                <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
-                <div>
+                <span className="w-5 h-5 rounded-sm border-2 border-frame bg-primary text-primary-foreground font-mono font-bold tabular-nums flex items-center justify-center shrink-0 text-[11px]">2</span>
+                <div className="min-w-0">
                   <span className="text-foreground font-bold block">Add Explicit Instructions</span>
                   <span className="text-muted-foreground">Type custom guidelines, syllabus directions, or explicit prompts in the text box below.</span>
                 </div>
               </div>
 
               <div className="flex gap-3">
-                <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
-                <div>
+                <span className="w-5 h-5 rounded-sm border-2 border-frame bg-primary text-primary-foreground font-mono font-bold tabular-nums flex items-center justify-center shrink-0 text-[11px]">3</span>
+                <div className="min-w-0">
                   <span className="text-foreground font-bold block">Download Generation Package</span>
                   <span className="text-muted-foreground">Download a single `.txt` file containing your parsed materials and custom instructions.</span>
                 </div>
               </div>
 
               <div className="flex gap-3">
-                <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">4</span>
-                <div>
+                <span className="w-5 h-5 rounded-sm border-2 border-frame bg-primary text-primary-foreground font-mono font-bold tabular-nums flex items-center justify-center shrink-0 text-[11px]">4</span>
+                <div className="min-w-0">
                   <span className="text-foreground font-bold block">Generate in Gemini / Claude</span>
                   <span className="text-muted-foreground">
                     Upload the `.txt` file to{" "}
@@ -547,9 +617,9 @@ ${bundledSourceMaterial}
                       href="https://gemini.google.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary hover:underline font-bold inline-flex items-center gap-0.5"
+                      className="text-foreground underline decoration-2 decoration-primary underline-offset-2 hover:bg-primary hover:text-primary-foreground font-bold inline-flex items-center gap-0.5 px-0.5 rounded-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                     >
-                      Gemini ➔
+                      Gemini →
                     </a>{" "}
                     to generate your verified JSON structure!
                   </span>
@@ -558,22 +628,25 @@ ${bundledSourceMaterial}
             </div>
           </div>
 
-          <div className="p-4 border border-emerald-500/20 bg-emerald-500/5 rounded">
-            <p className="text-xs leading-relaxed text-foreground font-sans font-medium">
-              💡 <span className="text-emerald-600 dark:text-emerald-400 font-bold">Safe & Clean UX:</span> Your heavy converted PDF/Word files are stored efficiently in the wizard memory buffer, keeping the text box clear for your custom guidelines!
+          <div className="p-4 ink-frame-sm bg-card border-l-4 border-l-status-success rounded-sm">
+            <p className="text-xs leading-relaxed text-foreground font-sans">
+              <span className="text-status-success font-mono font-bold uppercase tracking-[0.08em] text-[11px] mr-1.5">
+                <span aria-hidden="true">✓</span> Safe & Clean UX:
+              </span>
+              Your heavy converted PDF/Word files are stored efficiently in the wizard memory buffer, keeping the text box clear for your custom guidelines!
             </p>
           </div>
         </div>
 
         {/* Right Column: Path A material load zone */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="p-6 border border-border bg-panel rounded space-y-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-foreground uppercase tracking-wider block">
+        <div className="lg:col-span-7 space-y-4 min-w-0">
+          <div className="p-4 sm:p-6 ink-frame-sm bg-card rounded-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-mono font-bold text-foreground uppercase tracking-[0.12em] block">
                 [PATH A] Drag Notes or Paste Study Material
               </span>
-              <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-1.5 select-none font-bold">
-                <span>📂</span>
+              <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-1.5 select-none font-bold uppercase tracking-[0.08em]">
+                <span aria-hidden="true">📂</span>
                 <span>CLIENT-SIDE PARSING ACTIVE</span>
               </span>
             </div>
@@ -584,15 +657,16 @@ ${bundledSourceMaterial}
               onDragLeave={handleDrag}
               onDrop={handleDrop}
               className={cn(
-                "border border-dashed p-4 text-center rounded transition-colors flex flex-col justify-center items-center min-h-[90px] relative",
-                dragActive ? "border-primary bg-primary/10" : "border-border hover:border-primary/50 bg-secondary/50",
-                isConverting && "border-primary/50 bg-primary/10 animate-pulse-glow"
+                "border-2 border-dashed p-5 text-center rounded-sm transition-colors flex flex-col justify-center items-center min-h-[96px] relative focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground",
+                dragActive || isConverting
+                  ? "border-primary bg-primary/15 text-foreground"
+                  : "border-frame bg-surface-deep hover:bg-secondary text-foreground"
               )}
             >
               {isConverting ? (
-                <div className="flex items-center gap-3 py-1">
-                  <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  <span className="text-xs text-primary font-mono tracking-wider font-bold uppercase animate-pulse">
+                <div role="status" aria-live="polite" className="flex items-center gap-3 py-1">
+                  <div aria-hidden="true" className="w-4 h-4 border-2 border-foreground border-t-transparent rounded-full animate-spin shrink-0" />
+                  <span className="text-xs text-foreground font-mono tracking-[0.1em] font-bold uppercase">
                     Converting study materials...
                   </span>
                 </div>
@@ -601,29 +675,53 @@ ${bundledSourceMaterial}
                   <input
                     type="file"
                     id="material-upload"
+                    aria-label="Upload study material files (.pdf, .docx, .md, .txt)"
                     onChange={handleFileChange}
                     className="absolute inset-0 opacity-0 cursor-pointer"
                     disabled={isConverting}
                     multiple
                   />
-                  <span className="text-xs text-muted-foreground font-sans font-medium">
+                  <span className="text-xs text-foreground font-sans font-medium">
                     Drag & Drop any notes files (.pdf, .docx, .md, .txt) here, or{" "}
-                    <span className="text-primary hover:underline font-bold">browse files</span>
+                    <span className="text-foreground underline decoration-2 decoration-primary underline-offset-2 font-bold">
+                      browse files
+                    </span>
                   </span>
                 </>
               )}
             </div>
 
+            {conversionError && (
+              <div
+                role="alert"
+                className="ink-frame-sm bg-card border-l-4 border-l-status-danger p-3 rounded-sm text-xs font-mono font-bold text-status-danger flex items-start justify-between gap-2 break-words"
+              >
+                <span className="flex items-start gap-2 min-w-0 flex-1">
+                  <span aria-hidden="true" className="shrink-0">✕</span>
+                  <span className="min-w-0 flex-1">{conversionError}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setConversionError(null)}
+                  aria-label="Dismiss file conversion error"
+                  className="shrink-0 text-foreground hover:bg-secondary px-1.5 py-0.5 rounded-sm border border-border cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+            )}
+
             {/* Buffered files HUD display */}
             {convertedMaterial.trim() && (
-              <div className="flex items-center justify-between px-3 py-2 border border-primary/20 bg-primary/5 text-xs text-primary font-mono rounded">
-                <span className="flex items-center gap-1.5 select-none font-bold">
-                  <span>📂</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-2 border-frame bg-surface-deep text-xs text-foreground font-mono rounded-sm">
+                <span className="flex items-center gap-1.5 select-none font-bold tabular-nums">
+                  <span aria-hidden="true">📂</span>
                   <span>MEM-BUFFER: {new Blob([convertedMaterial]).size.toLocaleString()} bytes loaded</span>
                 </span>
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setConvertedMaterial("")}
-                  className="text-muted-foreground hover:text-destructive font-bold transition-colors text-[9px] uppercase cursor-pointer"
+                  className="text-status-danger hover:bg-status-danger hover:text-status-danger-foreground px-2 py-0.5 border border-status-danger rounded-sm font-bold transition-colors text-[10px] uppercase cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                   title="Clear all converted files"
                 >
                   Clear Buffer [X]
@@ -632,7 +730,7 @@ ${bundledSourceMaterial}
             )}
 
             <div className="space-y-1.5">
-              <label htmlFor="pasted-notes" className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest font-bold">
+              <label htmlFor="pasted-notes" className="text-[10px] font-mono text-foreground uppercase tracking-[0.12em] font-bold block">
                 Add Explicit Study Guidelines, Reference Rules, or Custom Instructions
               </label>
               <textarea
@@ -640,65 +738,73 @@ ${bundledSourceMaterial}
                 value={userMaterial}
                 onChange={(e) => setUserMaterial(e.target.value)}
                 placeholder="Enter specific instructions for the Socratic AI (e.g., 'Prioritize Chapter 4 terminology', 'Avoid code blocks in Section B', or paste additional explicit guidelines)..."
-                className="w-full bg-background border border-border rounded px-3.5 py-2.5 font-mono text-xs text-foreground placeholder:text-muted-foreground/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary/50 transition-all min-h-[140px] resize-y shadow-sm"
+                className="w-full ink-input px-3.5 py-2.5 font-mono text-xs placeholder:text-muted-foreground min-h-[140px] resize-y rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               />
             </div>
 
-            <button type="button"
+            <button
+              type="button"
               onClick={downloadStudyPackage}
               disabled={!hasMaterial}
               aria-disabled={!hasMaterial}
               className={cn(
-                "w-full h-11 border font-mono text-xs font-bold tracking-widest uppercase transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 rounded shadow-sm",
+                "w-full min-h-[44px] px-4 py-2.5 font-mono text-xs font-bold tracking-[0.12em] uppercase flex items-center justify-center gap-2 text-center leading-snug rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                 hasMaterial
-                  ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border-glow-success"
-                  : "border-border text-muted-foreground bg-secondary/30 opacity-40 cursor-not-allowed"
+                  ? "ink-btn bg-status-success text-status-success-foreground hover:bg-status-success/90 cursor-pointer"
+                  : "border-2 border-border bg-muted text-muted-foreground cursor-not-allowed"
               )}
             >
-              📥 DOWNLOAD STUDY BUNDLE (TAKE_ME_TO_ANY_CHATBOT.txt)
+              <span aria-hidden="true" className="shrink-0">↓</span>
+              <span className="min-w-0 break-words">DOWNLOAD STUDY BUNDLE (<span className="break-all">TAKE_ME_TO_ANY_CHATBOT.txt</span>)</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Accordion Path B: Manual Prompt Copy */}
-      <div className="border border-border rounded bg-panel overflow-hidden shadow-sm">
-        <button type="button"
-          onClick={() => setShowManualPrompt(!showManualPrompt)}
-          className="w-full px-5 py-3.5 flex items-center justify-between hover:bg-secondary/40 transition-colors text-left cursor-pointer"
+      <div className="ink-frame-sm rounded-sm bg-card">
+        <button
+          type="button"
+          aria-expanded={showManualPrompt}
+          aria-controls="manual-prompt-panel"
+          onClick={() => setShowManualPrompt((prev) => !prev)}
+          className="w-full px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-secondary transition-colors text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
         >
-          <span className="text-xs font-mono font-bold text-foreground uppercase tracking-wider">
+          <span className="text-xs font-mono font-bold text-foreground uppercase tracking-[0.1em]">
             [PATH B] Expert Mode: Copy raw system prompt instructions directly
           </span>
-          <span className="text-xs font-mono text-muted-foreground font-bold">
+          <span className="text-xs font-mono text-muted-foreground font-bold shrink-0">
             {showManualPrompt ? "CLOSE ▲" : "OPEN ▼"}
           </span>
         </button>
 
         {showManualPrompt && (
-          <div className="p-5 border-t border-border bg-background space-y-4 animate-slide-up">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest font-bold">
+          <div id="manual-prompt-panel" className="p-4 sm:p-5 border-t-2 border-frame bg-background space-y-4 animate-slide-up">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.12em] font-bold">
                 SYSTEM PROMPT DIRECTIVES
               </span>
-              <button type="button"
+              <button
+                type="button"
                 aria-label={promptCopied ? "Prompt copied to clipboard" : "Copy prompt to clipboard"}
                 onClick={() => onCopyPrompt(compiledPrompt)}
                 className={cn(
-                  "text-xs font-mono px-4 py-1.5 border rounded transition-all duration-150 cursor-pointer shadow-sm font-bold",
+                  "text-xs font-mono px-4 py-1.5 rounded-sm cursor-pointer font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                   promptCopied
-                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "border-primary bg-primary/10 text-primary hover:bg-primary/20"
+                    ? "ink-btn bg-status-success text-status-success-foreground"
+                    : "ink-btn-primary"
                 )}
               >
-                {promptCopied ? "✓ COPIED" : "COPY PROMPT"}
+                <span aria-live="polite">
+                  {promptCopied ? "✓ COPIED" : "COPY PROMPT"}
+                </span>
               </button>
             </div>
             <textarea
               readOnly
               value={compiledPrompt}
               aria-label="Raw compiled AI system prompt"
-              className="w-full bg-muted/40 border border-border font-mono text-xs leading-relaxed p-3 text-foreground focus:outline-none resize-none h-44 cursor-default rounded shadow-inner"
+              className="w-full ink-input bg-surface-deep font-mono text-xs leading-relaxed p-3 text-foreground resize-none h-44 cursor-default rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             />
           </div>
         )}
@@ -745,20 +851,21 @@ export function Step5LoadData({
 }: Step5LoadDataProps) {
   return (
     <div className="space-y-8 animate-slide-up">
-      <div className="space-y-1.5">
-        <span className="text-[10px] font-mono tracking-widest text-emerald-600 dark:text-emerald-400 uppercase font-bold">
-          STEP 05 // LOAD_VALIDATED_SUBJECT_JSON
+      <div className="space-y-2">
+        <span className="ink-stamp inline-block bg-status-success text-status-success-foreground px-2 py-0.5 text-[10px] leading-none rounded-sm">
+          {"STEP 05 // LOAD_VALIDATED_SUBJECT_JSON"}
         </span>
-        <h3 className="text-xl font-bold font-display text-foreground tracking-tight flex items-center">
+        <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
           <span>Drop & Validate Generated JSON Dataset</span>
           <InfoToolbox content="Upload your generated dataset. We run schema validation checks, counting questions and flashcards, and cross-matching terminology groups dynamically." />
         </h3>
-        <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl font-sans font-medium">
-          Paste the single-line JSON output generated by NotebookLM or copy-drop your downloaded `.json` file below.
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl font-sans">
+          Paste the single-line JSON output generated by your AI assistant or NotebookLM, or drop your downloaded `.json` file below.
         </p>
       </div>
 
       <DropZoneSection
+        heading="Step 5 — Paste JSON"
         json={json}
         state={state}
         isDragging={isDragging}

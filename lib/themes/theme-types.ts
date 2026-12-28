@@ -7,6 +7,7 @@ export interface ColorThemeTokens {
   popoverForeground: string
   primary: string
   primaryForeground: string
+  primaryBright: string
   secondary: string
   secondaryForeground: string
   muted: string
@@ -21,9 +22,23 @@ export interface ColorThemeTokens {
   panel?: string
   panelForeground?: string
   panelBorder?: string
+  surfaceDeep: string
   surfaceContainer?: string
   surfaceContainerLow?: string
   surfaceContainerHigh?: string
+  frameBorder: string
+  shadowInk: string
+  hatchPrimary: string
+  hatchSecondary: string
+  scrollbarTrack: string
+  statusSuccess: string
+  statusSuccessForeground: string
+  statusDanger: string
+  statusDangerForeground: string
+  statusWarning: string
+  statusWarningForeground: string
+  statusInfo: string
+  statusInfoForeground: string
 }
 
 export type ThemeMode = 'dark' | 'light'
@@ -42,4 +57,3 @@ export interface ColorThemeSpec {
   }
   tokens: ColorThemeTokens
 }
-

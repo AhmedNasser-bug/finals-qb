@@ -1,7 +1,17 @@
 "use client"
 
+import { ArrowRight, BookOpen, Check, Flame, Zap } from "lucide-react"
 import { GAME_MODES, type GameMode, type GameModeId } from "@/lib/mold-types"
 import { cn } from "@/lib/utils"
+import {
+  InkBlitzSparkIllustration,
+  InkHardcoreFlameIllustration,
+  InkLocalDecksIllustration,
+  InkRevisionBinderIllustration,
+  InkScantronPencilIllustration,
+  InkStopwatchIllustration,
+  InkSurvivalShieldIllustration,
+} from "@/components/mold/common/ink-illustrations"
 
 interface ModeSelectorProps {
   selected: GameModeId
@@ -11,13 +21,13 @@ interface ModeSelectorProps {
 }
 
 const MODE_ICONS: Record<GameModeId, React.ReactNode> = {
-  speedrun:      <SpeedrunIcon />,
-  blitz:         <BlitzIcon />,
-  hardcore:      <HardcoreIcon />,
-  survival:      <SurvivalIcon />,
-  practice:      <PracticeIcon />,
-  flashcards:    <FlashcardsIcon />,
-  "full-revision": <FullRevisionIcon />,
+  speedrun:        <InkStopwatchIllustration className="w-8 h-8" />,
+  blitz:           <InkBlitzSparkIllustration className="w-8 h-8" />,
+  hardcore:        <InkHardcoreFlameIllustration className="w-8 h-8" />,
+  survival:        <InkSurvivalShieldIllustration className="w-8 h-8" />,
+  practice:        <InkScantronPencilIllustration className="w-8 h-8" />,
+  flashcards:      <InkLocalDecksIllustration className="w-8 h-7" />,
+  "full-revision": <InkRevisionBinderIllustration className="w-8 h-8" />,
 }
 
 export function ModeSelector({ selected, onSelect, onLaunch, className }: ModeSelectorProps) {
@@ -25,14 +35,14 @@ export function ModeSelector({ selected, onSelect, onLaunch, className }: ModeSe
   const learningModes  = GAME_MODES.filter((m) => m.category === "learning")
 
   return (
-    <section className={cn("flex flex-col gap-4", className)}>
-      <div className="flex items-center justify-between">
-        <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase">
+    <section className={cn("flex flex-col gap-5", className)}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-[11px] font-mono font-bold tracking-[0.16em] text-muted-foreground uppercase">
           Choose Study Mode
         </h2>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-5">
         {/* Challenge group */}
         <ModeGroup
           label="Challenge Regimes"
@@ -69,26 +79,30 @@ interface ModeGroupProps {
 }
 
 function ModeGroup({ label, modes, selected, onSelect, onLaunch, accent, startIndex }: ModeGroupProps) {
-  const accentClass = accent === "danger" ? "text-destructive" : "text-emerald-400"
-  const borderSelectedClass = accent === "danger"
-    ? "border-destructive/60 bg-destructive/5"
-    : "border-emerald-400/60 bg-emerald-400/5"
+  const isDanger = accent === "danger"
+  const GroupIcon = isDanger ? Flame : BookOpen
+  const headingColor = isDanger ? "text-status-danger" : "text-status-success"
+  const groupBadgeClass = isDanger
+    ? "bg-status-danger text-status-danger-foreground border-frame"
+    : "bg-status-success text-status-success-foreground border-frame"
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <p className={cn("text-xs font-mono tracking-wider font-semibold", accentClass)}>
-          {label}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <p className={cn("text-xs font-mono tracking-[0.14em] font-bold uppercase flex items-center gap-1.5", headingColor)}>
+          <GroupIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{label}</span>
         </p>
-        <span className="text-[10px] font-mono text-muted-foreground">
+        <span className={cn("ink-stamp text-[10px] px-2 py-0.5 tabular-nums whitespace-nowrap", groupBadgeClass)}>
           {modes.length} MODES
         </span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {modes.map((mode, idx) => {
           const isLastAndOdd = idx === modes.length - 1 && modes.length % 2 !== 0
+          const staggerClass = `ink-stagger-${Math.min(idx + 1, 6)}`
           return (
-            <div key={mode.id} className={cn(isLastAndOdd && "sm:col-span-2")}>
+            <div key={mode.id} className={cn(isLastAndOdd && "sm:col-span-2", "animate-ink-snap", staggerClass)}>
               <ModeCard
                 mode={mode}
                 indexNumber={startIndex + idx}
@@ -96,8 +110,7 @@ function ModeGroup({ label, modes, selected, onSelect, onLaunch, accent, startIn
                 isSelected={selected === mode.id}
                 onSelect={onSelect}
                 onLaunch={onLaunch}
-                selectedClass={borderSelectedClass}
-                accentClass={accentClass}
+                accent={accent}
               />
             </div>
           )
@@ -114,8 +127,7 @@ interface ModeCardProps {
   isSelected: boolean
   onSelect: (id: GameModeId) => void
   onLaunch?: () => void
-  selectedClass: string
-  accentClass: string
+  accent: "danger" | "success"
 }
 
 function ModeCard({
@@ -125,31 +137,43 @@ function ModeCard({
   isSelected,
   onSelect,
   onLaunch,
-  selectedClass,
-  accentClass,
+  accent,
 }: ModeCardProps) {
-  // Custom tag styling based on semantic tokens
-  let tagBg = "bg-secondary text-muted-foreground border-border"
+  let tagClass = "bg-surface-deep text-foreground border-frame"
   if (mode.id === "practice") {
-    tagBg = "bg-primary/10 text-primary border-primary/30"
+    tagClass = "bg-status-warning text-status-warning-foreground border-frame"
   } else if (mode.id === "flashcards") {
-    tagBg = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+    tagClass = "bg-status-success text-status-success-foreground border-frame"
   } else if (mode.category === "challenge") {
-    tagBg = "bg-destructive/10 text-destructive border-destructive/30"
+    tagClass = "bg-status-danger text-status-danger-foreground border-frame"
   } else {
-    tagBg = "bg-purple-500/10 text-purple-400 border-purple-500/30"
+    tagClass = "bg-status-info text-status-info-foreground border-frame"
   }
 
+  const topAccentClass = accent === "danger" ? "border-t-4 border-t-status-danger" : "border-t-4 border-t-status-success"
+  const radiusClass = indexNumber % 3 === 1 ? "r-a" : indexNumber % 3 === 2 ? "r-b" : "r-c"
+
+  const canLaunch = Boolean(onLaunch)
+
   const tooltipTitle = `Mode: ${mode.label} (${mode.tag.toUpperCase()}) — ${mode.description}. ${
-    isSelected ? "Currently selected. Click again or double-click to start immediately." : "Click to select this mode."
+    isSelected
+      ? canLaunch
+        ? "Currently selected. Click again or double-click to start immediately."
+        : "Currently selected."
+      : "Click to select this mode."
   }`
 
   const ariaLabel = `${mode.label} mode, ${mode.tag} tag, index ${indexNumber}. ${mode.description}. ${
-    isSelected ? "Active mode. Press Enter to launch." : "Click to select."
+    isSelected
+      ? canLaunch
+        ? "Active mode. Press Enter to launch."
+        : "Active mode."
+      : "Click to select."
   }`
 
   return (
-    <button type="button"
+    <button
+      type="button"
       onClick={() => {
         if (isSelected && onLaunch) {
           onLaunch()
@@ -165,113 +189,104 @@ function ModeCard({
       aria-label={ariaLabel}
       title={tooltipTitle}
       className={cn(
-        "group relative flex flex-col gap-4 p-5 rounded border text-left transition-all duration-200 focus-ring min-h-[160px] justify-between cursor-pointer w-full",
-        isSelected
-          ? "border-primary bg-panel border-glow shadow-[0_0_18px_hsla(var(--primary),0.08)]"
-          : "border-border bg-panel/60 hover:border-border/80 hover:bg-panel"
+        "group sketch-card sketch-card-sm sketch-hover text-left focus-ring cursor-pointer w-full block rounded-sm active:translate-x-[2px] active:translate-y-[2px] active:scale-[0.985]",
+        radiusClass
       )}
     >
-      <div className="flex items-start justify-between gap-2 w-full select-none">
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "shrink-0 p-1.5 rounded bg-secondary border border-border group-hover:scale-110 transition-transform duration-200",
-              isSelected ? "text-primary border-primary/30" : "text-muted-foreground"
-            )}
-            aria-hidden="true"
-          >
-            {icon}
-          </span>
-          <span className="text-[10px] font-mono font-bold text-muted-foreground/60 border border-border/50 px-1 py-0.2 rounded" aria-hidden="true">
-            [{indexNumber}]
-          </span>
-        </div>
-        <span
-          className={cn(
-            "text-[9px] font-mono px-2 py-0.5 border leading-none shrink-0 font-bold uppercase tracking-wider rounded-sm",
-            tagBg
-          )}
-          title={`Tag: ${mode.tag}`}
-        >
-          {mode.tag.toUpperCase()}
-        </span>
-      </div>
-
-      <div className="space-y-1.5">
-        <p
-          className={cn(
-            "text-base font-bold leading-tight font-display uppercase tracking-tight",
-            isSelected ? "text-foreground" : "text-foreground/90 group-hover:text-foreground transition-colors"
-          )}
-        >
-          {mode.label}
-        </p>
-        <p className="text-xs text-muted-foreground leading-relaxed font-sans font-medium line-clamp-2">
-          {mode.description}
-        </p>
-      </div>
-
-      <div
+      {isSelected && (
+        <>
+          <span className="corner-tick" aria-hidden="true" />
+          <span className="corner-tick corner-tick-br" aria-hidden="true" />
+        </>
+      )}
+      <span
         className={cn(
-          "font-mono text-[9px] uppercase tracking-widest border-t border-border/60 pt-2.5 w-full transition-all duration-200 font-bold flex items-center justify-between",
-          isSelected ? "text-primary animate-pulse" : "text-muted-foreground group-hover:text-foreground"
+          "sketch-inner relative flex flex-col gap-4 p-4 sm:p-5 min-h-[168px] justify-between overflow-hidden transition-colors",
+          topAccentClass,
+          isSelected
+            ? "bg-card text-foreground"
+            : "bg-card text-foreground group-hover:bg-surface-deep"
         )}
       >
-        <span>{isSelected ? "⚡ CLICK AGAIN TO START" : "SELECT MODE"}</span>
-        <span aria-hidden="true">➔</span>
-      </div>
+        {isSelected && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-primary/15 pointer-events-none"
+          />
+        )}
+        <span className="relative z-10 flex items-start justify-between gap-2 w-full select-none">
+          <span className="flex items-center gap-2">
+            <span
+              className={cn(
+                "w-11 h-11 shrink-0 flex items-center justify-center rounded-sm border-2 transition-colors duration-150",
+                isSelected
+                  ? "bg-surface-deep border-frame"
+                  : "bg-surface-deep border-frame/70 group-hover:border-frame"
+              )}
+              aria-hidden="true"
+            >
+              {icon}
+            </span>
+            <kbd
+              className={cn(
+                "text-[10px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-sm border-2 leading-none",
+                isSelected
+                  ? "bg-foreground text-background border-frame"
+                  : "bg-surface-deep text-foreground border-frame/60"
+              )}
+              aria-hidden="true"
+            >
+              [{indexNumber}]
+            </kbd>
+          </span>
+          <span className="flex items-center gap-1.5 flex-wrap justify-end">
+            {isSelected && (
+              <span className="ink-stamp inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 bg-foreground text-background border-frame leading-none shrink-0">
+                <Check className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                ACTIVE
+              </span>
+            )}
+            <span
+              className={cn(
+                "ink-stamp text-[9px] px-2 py-0.5 leading-none shrink-0 whitespace-nowrap",
+                tagClass
+              )}
+              title={`Tag: ${mode.tag}`}
+            >
+              {mode.tag.toUpperCase()}
+            </span>
+          </span>
+        </span>
+
+        <span className="relative z-10 block space-y-1.5 min-w-0">
+          <span className="block text-lg font-black leading-tight font-serif tracking-tight text-foreground break-words">
+            {mode.label}
+          </span>
+          <span
+            className={cn(
+              "block text-xs leading-relaxed font-sans font-medium line-clamp-2",
+              isSelected ? "text-foreground" : "text-muted-foreground"
+            )}
+          >
+            {mode.description}
+          </span>
+        </span>
+
+        <span
+          className={cn(
+            "relative z-10 font-mono text-[10px] uppercase tracking-[0.14em] border-t-2 pt-2.5 w-full font-bold flex items-center justify-between gap-2",
+            isSelected
+              ? "border-frame text-foreground"
+              : "border-frame/25 text-muted-foreground group-hover:text-foreground group-hover:border-frame/60"
+          )}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            {isSelected && <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />}
+            <span>{isSelected ? (canLaunch ? "CLICK AGAIN TO START" : "ACTIVE MODE") : "SELECT MODE"}</span>
+          </span>
+          <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        </span>
+      </span>
     </button>
-  )
-}
-
-// ─── Inline SVG icons (no emoji) ─────────────────────────────────────────────
-
-function SpeedrunIcon() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-    </svg>
-  )
-}
-function BlitzIcon() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-    </svg>
-  )
-}
-function HardcoreIcon() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-    </svg>
-  )
-}
-function SurvivalIcon() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-  )
-}
-function PracticeIcon() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-    </svg>
-  )
-}
-function FlashcardsIcon() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect width="20" height="14" x="2" y="7" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-    </svg>
-  )
-}
-function FullRevisionIcon() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" />
-    </svg>
   )
 }

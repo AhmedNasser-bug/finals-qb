@@ -14,33 +14,36 @@ export function PrintLayout({ subject }: PrintLayoutProps) {
   const categories = Array.from(new Set(subject.questions.map((q) => q.category)))
 
   return (
-    <div className="print-only p-8 font-sans text-black bg-white">
+    <div className="print-only p-8 font-sans bg-card text-foreground print:shadow-none">
       {/* ─── COVER / HEADER PAGE ────────────────────────────────────────── */}
-      <div className="border-b-2 border-black pb-6 mb-8">
-        <div className="flex justify-between items-start">
-          <div>
-            <h1 className="text-3xl font-bold font-mono tracking-tight uppercase">
+      <div className="border-b-2 border-frame pb-6 mb-8 print:border-current">
+        <div className="flex justify-between items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold font-serif tracking-tight uppercase break-words">
               {subject.name} Revision Sheet
             </h1>
-            <p className="text-sm text-gray-700 mt-1 font-mono">
+            <p className="text-sm text-muted-foreground mt-1 font-mono tabular-nums">
               Generated via Finalist Study System
             </p>
           </div>
-          <div className="text-right font-mono text-xs text-gray-600 border border-gray-400 p-2">
+          <div className="text-right font-mono tabular-nums text-xs text-muted-foreground border-2 border-frame bg-surface-deep rounded-sm p-2 shrink-0 print:bg-transparent print:border-current print:shadow-none">
             <div>DATE: {new Date().toLocaleDateString()}</div>
             <div>QUESTIONS: {subject.questions.length}</div>
           </div>
         </div>
 
-        <div className="mt-4 text-sm leading-relaxed max-w-3xl">
+        <div className="mt-4 text-sm font-sans leading-relaxed max-w-3xl text-foreground">
           {subject.config.description}
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-2 text-xs font-mono">
-          <span className="font-bold">CATEGORIES:</span>
-          {categories.map((c, i) => (
-            <span key={c} className="bg-gray-100 border border-gray-300 px-2 py-0.5">
-              {formatLabel(c)}{i < categories.length - 1 ? "" : ""}
+        <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span className="font-bold uppercase tracking-wider">CATEGORIES:</span>
+          {categories.map((c) => (
+            <span
+              key={c}
+              className="bg-surface-deep border border-border rounded-sm px-2 py-0.5 text-foreground print:bg-transparent print:border-current"
+            >
+              {formatLabel(c)}
             </span>
           ))}
         </div>
@@ -48,74 +51,74 @@ export function PrintLayout({ subject }: PrintLayoutProps) {
 
       {/* ─── SECTION 1: QUESTIONS ───────────────────────────────────────── */}
       <div>
-        <h2 className="text-xl font-bold font-mono uppercase tracking-wider border-b border-black pb-2 mb-6">
-          Section 1: Questions & Scenarios
+        <h2 className="text-lg sm:text-xl font-bold font-serif uppercase tracking-wide border-b-2 border-frame pb-2 mb-6 print:border-current">
+          Section 1: Questions &amp; Scenarios
         </h2>
 
         <div className="space-y-8">
           {subject.questions.map((q, idx) => {
             return (
-              <div 
-                key={q.id} 
-                id={`q-${q.id}`} 
-                className="keep-together border-l border-gray-200 pl-4 py-1"
+              <div
+                key={q.id}
+                id={`q-${q.id}`}
+                className="keep-together border-l-2 border-border pl-4 py-1 print:border-current"
               >
                 {/* Question Header */}
-                <div className="flex justify-between items-start mb-2 font-mono text-xs text-gray-500">
-                  <span>
+                <div className="flex justify-between items-start gap-4 mb-2 font-mono tabular-nums text-xs text-muted-foreground">
+                  <span className="min-w-0 flex-1 break-words">
                     QUESTION {idx + 1} // {q.difficulty.toUpperCase()} // {formatLabel(q.category).toUpperCase()}
                   </span>
-                  <a 
-                    href={`#ans-${q.id}`} 
-                    className="text-blue-600 hover:underline hover:text-blue-800 font-bold"
+                  <a
+                    href={`#ans-${q.id}`}
+                    className="text-status-info hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground font-bold shrink-0"
                   >
                     [Go to Answer]
                   </a>
                 </div>
 
                 {/* Question Text */}
-                <div className="text-base font-semibold leading-relaxed mb-4">
+                <div className="font-serif text-base font-semibold leading-relaxed mb-4 text-foreground">
                   <RichText content={q.question} id={`print-q-${q.id}`} />
                 </div>
 
                 {/* Options List */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pl-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pl-2 font-sans">
                   {q.options.map((opt) => (
                     <div key={opt.label} className="flex items-start gap-2.5 text-sm">
-                      <span className="font-mono border border-gray-400 w-5 h-5 flex items-center justify-center shrink-0 text-xs">
+                      <span className="font-mono tabular-nums border-2 border-frame rounded-sm w-5 h-5 flex items-center justify-center shrink-0 text-xs text-foreground print:border-current">
                         {opt.label}
                       </span>
-                      <span className="leading-snug">{opt.text}</span>
+                      <span className="leading-snug text-foreground min-w-0">{opt.text}</span>
                     </div>
                   ))}
                 </div>
               </div>
-            );
+            )
           })}
         </div>
       </div>
 
       {/* ─── SECTION 2: ANSWER KEY ──────────────────────────────────────── */}
       <div className="page-break-before pt-8">
-        <h2 className="text-xl font-bold font-mono uppercase tracking-wider border-b border-black pb-2 mb-6">
-          Section 2: Answer Key & Explanations
+        <h2 className="text-lg sm:text-xl font-bold font-serif uppercase tracking-wide border-b-2 border-frame pb-2 mb-6 print:border-current">
+          Section 2: Answer Key &amp; Explanations
         </h2>
 
         <div className="space-y-8">
           {subject.questions.map((q, idx) => (
-            <div 
-              key={`ans-key-${q.id}`} 
-              id={`ans-${q.id}`} 
-              className="keep-together border-b border-gray-100 pb-6 mb-6"
+            <div
+              key={`ans-key-${q.id}`}
+              id={`ans-${q.id}`}
+              className="keep-together border-b border-border pb-6 mb-6 print:border-current"
             >
               {/* Answer Header */}
-              <div className="flex justify-between items-start mb-3 font-mono text-xs text-gray-500">
-                <span>
+              <div className="flex justify-between items-start gap-4 mb-3 font-mono tabular-nums text-xs text-muted-foreground">
+                <span className="min-w-0 flex-1 break-words">
                   ANSWER KEY: QUESTION {idx + 1}
                 </span>
-                <a 
-                  href={`#q-${q.id}`} 
-                  className="text-blue-600 hover:underline hover:text-blue-800 font-bold"
+                <a
+                  href={`#q-${q.id}`}
+                  className="text-status-info hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground font-bold shrink-0"
                 >
                   [Back to Question]
                 </a>
@@ -123,22 +126,24 @@ export function PrintLayout({ subject }: PrintLayoutProps) {
 
               {/* Correct Answer */}
               <div className="flex items-center gap-3 mb-4">
-                <span className="font-mono text-xs text-gray-600 font-bold">CORRECT CHOICE:</span>
-                <span className="font-mono text-lg font-bold border-2 border-black w-8 h-8 flex items-center justify-center bg-gray-100">
+                <span className="font-mono text-xs text-muted-foreground font-bold uppercase tracking-wider shrink-0">
+                  CORRECT CHOICE:
+                </span>
+                <span className="font-mono tabular-nums text-lg font-bold border-2 border-status-success text-status-success rounded-sm w-8 h-8 flex items-center justify-center bg-surface-deep shrink-0 print:bg-transparent print:border-current print:shadow-none">
                   {q.answer}
                 </span>
-                <span className="text-sm font-semibold">
-                  {q.options.find(o => o.label === q.answer)?.text}
+                <span className="text-sm font-sans font-semibold text-foreground min-w-0">
+                  {q.options.find((o) => o.label === q.answer)?.text}
                 </span>
               </div>
 
               {/* Hint Box */}
               {q.hint && (
-                <div className="bg-gray-50 border-l-4 border-yellow-500 p-3 mb-3 text-sm">
-                  <div className="font-mono text-xs font-bold text-yellow-700 uppercase mb-1">
+                <div className="bg-surface-deep border-l-4 border-status-warning rounded-sm p-3 mb-3 text-sm print:bg-transparent print:border-current print:shadow-none">
+                  <div className="font-mono text-xs font-bold text-status-warning uppercase tracking-wider mb-1">
                     Socratic Hint
                   </div>
-                  <div className="italic text-gray-700">
+                  <div className="italic font-sans text-foreground leading-relaxed">
                     <RichText content={q.hint} id={`print-h-${q.id}`} />
                   </div>
                 </div>
@@ -146,11 +151,11 @@ export function PrintLayout({ subject }: PrintLayoutProps) {
 
               {/* Explanation Box */}
               {q.explanation && (
-                <div className="bg-gray-50 border-l-4 border-blue-500 p-3 text-sm">
-                  <div className="font-mono text-xs font-bold text-blue-700 uppercase mb-1">
+                <div className="bg-surface-deep border-l-4 border-status-info rounded-sm p-3 text-sm print:bg-transparent print:border-current print:shadow-none">
+                  <div className="font-mono text-xs font-bold text-status-info uppercase tracking-wider mb-1">
                     Metacognitive Explanation
                   </div>
-                  <div className="text-gray-800 leading-relaxed">
+                  <div className="font-sans text-foreground leading-relaxed">
                     <RichText content={q.explanation} id={`print-e-${q.id}`} />
                   </div>
                 </div>

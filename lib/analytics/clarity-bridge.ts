@@ -14,7 +14,7 @@ import type {
   ExcessiveScrollEvent,
   BehavioralTelemetrySummary,
 } from "@/lib/telemetry/telemetry-types"
-import { loadSubjectRuns } from "@/lib/utils/user-storage"
+import { loadSubjectRuns, loadAllSubjectRuns } from "@/lib/utils/user-storage"
 import Clarity from "@microsoft/clarity"
 
 declare global {
@@ -229,7 +229,7 @@ export function attachFrictionDetector(activeSubjectId: string = "human-computer
  */
 export function getBehavioralTelemetrySummary(subjectId?: string): BehavioralTelemetrySummary {
   const events = telemetryCollector.getEvents(subjectId ? { subjectId } : undefined)
-  const actualRuns = loadSubjectRuns(subjectId)
+  const actualRuns = subjectId ? loadSubjectRuns(subjectId) : loadAllSubjectRuns()
 
   let rageClicks = 0
   let deadClicks = 0

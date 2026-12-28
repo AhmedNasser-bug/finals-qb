@@ -1,65 +1,53 @@
-# MOLD V2 Design System Token & Refactor Translation Map
+# FINALIST Archival Scratchy Ink — Token & Refactor Translation Map
 
-This reference document defines the translation matrix from legacy hardcoded hex codes, static Tailwind scales, and literal color classes to dynamic, theme-responsive HSL CSS variable semantic tokens.
+Translation matrix from legacy MOLD V2 dark-terminal patterns AND raw Archival hex codes to dynamic, theme-responsive HSL CSS variable semantic tokens across all **12 registered themes** (4 light print editions + 8 dark print editions).
 
 ---
 
 ## 1. Core Principles
 
-1. **Strict Semantic Variables**: All colors must adapt to the 7 registered themes (`amberPhosphor`, `cyberEmerald`, `midnightSapphire`, `crimsonDracula`, `solarSepia`, `synthwaveNeon`, `nordicFrost`) and the light/dark modes.
-2. **No Raw Hex Codes in Component ClassNames**: Never use `bg-[#...]`, `text-[#...]`, `border-[#...]`, or `ring-[#...]`.
-3. **No Literal `text-white` or `bg-black` in Layouts**:
-   - `text-white` fails in Light Mode. Use `text-foreground` or `text-primary-foreground` (for contrast on primary buttons).
-   - `bg-black` fails in Light Mode. Use `bg-background`, `bg-card`, or `bg-panel`.
-4. **No Static Color Scales for Themed Elements**:
-   - Avoid `text-zinc-400`, `text-zinc-500`, `border-zinc-800`.
-   - Use `text-muted-foreground` and `border-border`.
+1. **Strict Semantic Variables:** Every surface, border, shadow, hatch, text, and status color must adapt across all 12 themes (`archival-parchment` default light, `archival-obsidian` default dark, plus the 10 print-edition themes).
+2. **No Raw Hex Codes in Components or Routes:** Neither legacy dark hexes (`#fecc17`, `#07080a`, `#101115`) nor raw archival hexes (`#F4F1E8`, `#E7E1D2`, `#0D0D0C`, `#E5A900`) may appear in component classNames, inline styles, or SVG attributes.
+3. **No Literal `text-white`, `text-black`, or `bg-black`:** Use `text-foreground`, `text-background`, `text-primary-foreground`, `bg-background`, `bg-foreground`, or `bg-card`. (Exception: ink-friendly `@media print` `.print-only` sheet rules.)
+4. **No Static Tailwind Color Scales:** Replace `zinc-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*`, `amber-*`, `emerald-*`, `red-*`, `orange-*`, `blue-*`, `sky-*`, `cyan-*`, `violet-*`, `purple-*`, `rose-*`, `teal-*`, `indigo-*`, `pink-*`, `yellow-*`, `green-*`, `lime-*`, `fuchsia-*` with semantic tokens.
+5. **No Legacy Terminal Utilities or Blurred Glows:** Replace `scanlines`, `border-glow*`, `cta-gradient`, `input-hud`, `ghost-border`, and `rgba(...)` shadows with Archival Scratchy Ink primitives.
 
 ---
 
 ## 2. Direct Translation Matrix
 
-| Legacy / Hardcoded Pattern | Semantic Design Token | Role / Context |
-|---|---|---|
-| `bg-[#07080a]` | `bg-card` | Base input wells, code blocks, cards |
-| `bg-[#0d0e11]` | `bg-card` / `bg-secondary/40` | Header top bars, code containers |
-| `bg-[#101115]`, `bg-[#111215]` | `bg-panel` | Elevated cards, sidebars, modal bodies |
-| `bg-[#121318]/50`, `bg-[#121318]` | `bg-secondary/60` | Interactive card hover states |
-| `bg-[#1b1b1f]`, `bg-[#1c1b1b]` | `bg-panel` / `bg-secondary` | Elevated compact buttons |
-| `bg-[#2a2a2a]` | `bg-secondary` | Selected option wells |
-| `text-[#fecc17]`, `bg-[#fecc17]` | `text-primary`, `bg-primary` | Dynamic theme accent (NOT always amber!) |
-| `border-[#fecc17]` | `border-primary` | Active selection border |
-| `text-[#4ae176]`, `bg-[#4ae176]` | `text-primary` / `bg-primary` | Primary accent or step labels |
-| `text-[#a4acba]` | `text-muted-foreground` | Subtitle descriptions, secondary info |
-| `text-zinc-300` | `text-foreground` | Readable body prose |
-| `text-zinc-400`, `text-zinc-500` | `text-muted-foreground` | Micro labels, hints, captions |
-| `placeholder:text-zinc-600` | `placeholder:text-muted-foreground/60` | Text input placeholders |
-| `border-zinc-700`, `border-zinc-800` | `border-border` | Default card borders |
-| `hover:border-zinc-700/80` | `hover:border-primary/50` | Interactive card hover borders |
-| `hover:bg-zinc-800/20` | `hover:bg-secondary/60` | Interactive item hover |
-| `text-white` | `text-foreground` | General text, headings |
-| `text-black` (on primary badge) | `text-primary-foreground` | High-contrast text on primary background |
-| `bg-black/30`, `bg-black/40` | `bg-secondary/30` | Semi-transparent nested panels |
-| `border-glow-success` | `border-glow` | Theme glow |
-| `shadow-[0_0_..._rgba(254,204,23,...)]` | `shadow-[0_0_..._hsl(var(--primary)/...)]` | Theme-reactive glow shadow |
+| Legacy / Raw Pattern | Semantic Archival Token / Utility | Role / Context |
+| --- | --- | --- |
+| `bg-[#07080a]`, `bg-[#0d0e11]`, `bg-[#F4F1E8]` | `bg-card` / `bg-background` | Primary parchment/card surface |
+| `bg-[#101115]`, `bg-[#111215]`, `bg-[#1b1b1f]` | `bg-panel` | Elevated containers, navbars, sidebars, modal sheets |
+| `bg-[#E7E1D2]`, `bg-[#2a2a2a]`, `bg-[#121318]` | `bg-surface-deep` / `bg-secondary` | Recessed cardstock, hover states, chips |
+| `text-[#0D0D0C]`, `text-white`, `text-zinc-300` | `text-foreground` | Primary ink copy and headings |
+| `text-[#565249]`, `text-[#a4acba]`, `text-zinc-400`, `text-zinc-500` | `text-muted-foreground` | Secondary copy, telemetry labels, hints |
+| `placeholder:text-zinc-600` | `placeholder:text-muted-foreground/60` | Input placeholders |
+| `text-black` (on primary CTA/badge) | `text-primary-foreground` | High-contrast ink on accent fills |
+| `bg-[#0D0D0C]` / `text-[#F4F1E8]` (inverted stamp/toast) | `bg-foreground text-background` | High-contrast inverted stamps and toasts |
+| `text-[#fecc17]`, `text-[#E5A900]`, `text-amber-*` | `text-primary` | Dynamic theme accent ink |
+| `bg-[#fecc17]`, `bg-[#E5A900]`, `bg-amber-*` | `bg-primary` | Primary accent fill |
+| `bg-[#F7C600]` | `bg-primary-bright` | Hover peak for accent buttons |
+| `border-[#fecc17]`, `border-[#E5A900]` | `border-primary` | Active selection border |
+| `border-[#0D0D0C]`, `border-zinc-700`, `border-zinc-800` | `border-frame` / `border-border` | Structural `2px`/`2.5px` ink borders |
+| `text-[#4ae176]`, `text-emerald-*`, `bg-emerald-*` | `text-status-success`, `bg-status-success` | Archival Forest Green (correct/known/learning) |
+| `text-[#930013]`, `text-[#ff4d4d]`, `text-red-*`, `text-rose-*` | `text-status-danger`, `bg-status-danger` | Stamp Vermilion (wrong/danger/challenge) |
+| `text-orange-*`, `bg-orange-*` | `text-status-warning`, `bg-status-warning` | Burnt Ochre (streaks/review/caution) |
+| `text-cyan-*`, `text-sky-*`, `text-blue-*`, `text-teal-*` | `text-status-info`, `bg-status-info` | Blueprint Cobalt (shield/info/HTML export) |
+| `text-purple-*`, `text-violet-*`, `text-indigo-*` | `text-cat-*` / `text-primary` | Deterministic category accents |
+| `scanlines` | `.tex-surface` / `.tex-surface-deep` / `.tex-surface-inverted` | Crosshatched cardstock planes |
+| `border-glow`, `border-glow-danger`, `border-glow-success` | `.ink-frame` / `.ink-frame-sm` / `shadow-ink` | `0px`-blur hard-offset elevation |
+| `cta-gradient` | `.ink-btn-primary` | Hard-ink tactile primary CTA |
+| `input-hud` | `.ink-input` | Hard-ink bordered input with offset focus |
+| `ghost-border` | `border-2 border-border` | Explicit ink boundary (WCAG 1.4.11) |
+| `shadow-[0_0_..._rgba(...)]` | `shadow-ink` / `shadow-ink-sm` / `shadow-ink-accent` | Zero-blur hard-offset shadows |
+| `fill="#E5A900"`, `stroke="#0D0D0C"` | `currentColor` or `hsl(var(--primary|foreground|background))` | Theme-adaptive inline SVGs |
 
 ---
 
-## 3. Registered Theme Tokens in `lib/themes/theme-types.ts`
+## 3. Registered Theme Token Contract (`lib/themes/theme-types.ts`)
 
-Each theme defines:
-- `background`: Page base background (`bg-background`)
-- `foreground`: Primary text color (`text-foreground`)
-- `card`: Surface background for cards/wells (`bg-card`)
-- `cardForeground`: Text on card surfaces (`text-card-foreground`)
-- `popover`: Flyouts, tooltips, popovers (`bg-popover`)
-- `popoverForeground`: Text inside popovers (`text-popover-foreground`)
-- `primary`: Active accent color (`bg-primary`, `text-primary`, `border-primary`)
-- `primaryForeground`: Text color when placed over primary accent (`text-primary-foreground`)
-- `secondary`: Subtle background for chips/badges (`bg-secondary`, `text-secondary`)
-- `muted`: Subdued elements (`bg-muted`)
-- `mutedForeground`: Subdued labels, captions, metadata (`text-muted-foreground`)
-- `accent`: Highlights (`bg-accent`, `text-accent`)
-- `destructive`: Error states, danger buttons (`bg-destructive`, `text-destructive`, `border-destructive`)
-- `border`: All borders (`border-border`)
-- `ring`: Focus rings (`ring-ring`, `focus-ring`)
+Base tokens: `background`, `foreground`, `card`, `cardForeground`, `popover`, `popoverForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `accent`, `accentForeground`, `destructive`, `destructiveForeground`, `border`, `input`, `ring`, `panel`, `panelForeground`, `panelBorder`, `surfaceContainer`, `surfaceContainerLow`, `surfaceContainerHigh`.
+
+Extended archival tokens: `primaryBright`, `surfaceDeep`, `frameBorder`, `shadowInk`, `hatchPrimary`, `hatchSecondary`, `scrollbarTrack`, `statusSuccess`, `statusSuccessForeground`, `statusDanger`, `statusDangerForeground`, `statusWarning`, `statusWarningForeground`, `statusInfo`, `statusInfoForeground`.

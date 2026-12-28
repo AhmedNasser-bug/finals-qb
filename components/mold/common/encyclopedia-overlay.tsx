@@ -16,15 +16,37 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
   const [activeCategory, setActiveCategory] = useState<string>(categories[0] ?? "")
   const [search, setSearch] = useState("")
   const overlayRef = useRef<HTMLDivElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
-  // Close on Escape
+  // Capture-phase Escape prevents parent bubble listeners from racing when closing
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose()
+      if (e.key === "Escape") {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        onClose()
+      }
     }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
+    window.addEventListener("keydown", onKey, { capture: true })
+    return () => window.removeEventListener("keydown", onKey, { capture: true })
   }, [onClose])
+
+  // Focus search on '/' key (guarded so empty-state renders remain valid)
+  useEffect(() => {
+    function onGlobalKey(e: KeyboardEvent) {
+      if (
+        e.key === "/" &&
+        searchInputRef.current &&
+        document.activeElement !== searchInputRef.current
+      ) {
+        e.preventDefault()
+        searchInputRef.current.focus()
+      }
+    }
+    window.addEventListener("keydown", onGlobalKey)
+    return () => window.removeEventListener("keydown", onGlobalKey)
+  }, [])
+
   // Trap focus inside overlay
   useEffect(() => {
     const el = overlayRef.current
@@ -34,17 +56,25 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
       if (e.key !== "Tab" || !el) return
 
       const focusable = el.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
       if (focusable.length === 0) return
 
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
 
-      if (e.shiftKey && (document.activeElement === first || !el.contains(document.activeElement))) {
+      if (
+        e.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === el ||
+          !el.contains(document.activeElement))
+      ) {
         e.preventDefault()
         last.focus()
-      } else if (!e.shiftKey && (document.activeElement === last || !el.contains(document.activeElement))) {
+      } else if (
+        !e.shiftKey &&
+        (document.activeElement === last || !el.contains(document.activeElement))
+      ) {
         e.preventDefault()
         first.focus()
       }
@@ -70,26 +100,31 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
       <div
         ref={overlayRef}
         tabIndex={-1}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm outline-none"
+        className="fixed inset-0 z-50 flex flex-col overflow-y-auto ink-modal-backdrop backdrop-blur-sm p-4 outline-none"
         onClick={onClose}
         aria-modal="true"
         role="dialog"
-        aria-label="Encyclopedia"
+        aria-labelledby="encyclopedia-title"
       >
         <div
-          className="bg-panel border border-border rounded p-8 max-w-sm w-full mx-4 text-center"
+          className="my-auto mx-auto ink-frame tex-surface rounded-sm p-6 sm:p-8 max-w-sm w-full text-center"
           onClick={(e) => e.stopPropagation()}
-          role="status"
-          aria-live="polite"
         >
-          <p className="font-mono text-sm text-muted-foreground">
+          <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] mb-3 leading-none">
+            {"// ENCYCLOPEDIA"}
+          </span>
+          <h2 id="encyclopedia-title" className="font-serif font-black text-xl text-foreground mb-2">
+            Encyclopedia
+          </h2>
+          <p role="status" aria-live="polite" className="font-sans text-sm text-muted-foreground leading-relaxed">
             No terminology data found in this subject.
           </p>
-          <button type="button"
+          <button
+            type="button"
             onClick={onClose}
             aria-label="Close encyclopedia overlay"
-            title="Close encyclopedia overlay"
-            className="mt-6 font-mono text-xs px-4 py-2 border border-border rounded hover:border-primary/40 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            title="Close encyclopedia overlay (Esc)"
+            className="ink-btn bg-card text-foreground hover:bg-secondary mt-6 font-mono text-xs font-bold uppercase tracking-[0.14em] px-4 py-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             CLOSE
           </button>
@@ -98,77 +133,83 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
     )
   }
 
-  const searchInputRef = useRef<HTMLInputElement>(null)
-
-  // Focus search on '/' key
-  useEffect(() => {
-    function onGlobalKey(e: KeyboardEvent) {
-      if (e.key === "/" && document.activeElement !== searchInputRef.current) {
-        e.preventDefault()
-        searchInputRef.current?.focus()
-      }
-    }
-    window.addEventListener("keydown", onGlobalKey)
-    return () => window.removeEventListener("keydown", onGlobalKey)
-  }, [])
-
   return (
     <div
       ref={overlayRef}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in outline-none"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto ink-modal-backdrop backdrop-blur-sm p-4 animate-fade-in outline-none"
       onClick={onClose}
       aria-modal="true"
       role="dialog"
-      aria-label="Encyclopedia"
+      aria-labelledby="encyclopedia-title"
     >
       <div
-        className="bg-panel border border-border rounded w-full max-w-3xl mx-4 flex flex-col max-h-[85vh] animate-slide-up"
+        className="my-auto mx-auto ink-frame tex-surface rounded-sm w-full max-w-3xl flex flex-col max-h-[85vh] animate-ink-snap"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border shrink-0">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-mono tracking-widest text-muted-foreground uppercase font-bold">
-              Encyclopedia
-            </span>
-            <span className="text-xs font-mono text-primary border border-primary/30 bg-primary/10 px-2 py-0.5 rounded">
-              {subject.config.title}
-            </span>
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-5 py-4 border-b-2 border-frame bg-surface-deep shrink-0">
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none">
+                {"// ENCYCLOPEDIA"}
+              </span>
+              <span className="ink-stamp inline-block bg-primary text-primary-foreground px-2 py-0.5 text-[10px] leading-none break-words">
+                {subject.config.title}
+              </span>
+            </div>
+            <h2
+              id="encyclopedia-title"
+              className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight break-words"
+            >
+              Terminology Index
+            </h2>
           </div>
-          <button type="button"
+          <button
+            type="button"
             onClick={onClose}
             aria-label="Close encyclopedia"
             title="Close encyclopedia (Esc)"
-            className="text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded p-1"
+            className="ink-btn bg-card text-foreground hover:bg-secondary px-2.5 py-1 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-1 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
-            <CloseIcon className="w-4 h-4" aria-hidden="true" />
+            <CloseIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">ESC</span>
           </button>
         </div>
 
-        <div className="flex flex-1 min-h-0">
-          {/* Category sidebar */}
+        <div className="flex flex-col sm:flex-row flex-1 min-h-0">
+          {/* Category sidebar / horizontal strip on mobile */}
           <nav
-            className="w-44 shrink-0 border-r border-border flex flex-col gap-0.5 p-2 overflow-y-auto"
+            className="w-full sm:w-48 shrink-0 border-b-2 sm:border-b-0 sm:border-r-2 border-frame bg-surface-deep flex sm:flex-col gap-1 p-2 overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto"
             aria-label="Terminology categories"
           >
             {categories.map((cat) => {
               const count = terminology?.[cat]?.length ?? 0
+              const isActive = activeCategory === cat
               return (
-                <button type="button"
+                <button
+                  type="button"
                   key={cat}
-                  onClick={() => { setActiveCategory(cat); setSearch("") }}
-                  aria-current={activeCategory === cat ? "page" : undefined}
+                  onClick={() => {
+                    setActiveCategory(cat)
+                    setSearch("")
+                  }}
+                  aria-current={isActive ? "page" : undefined}
                   title={`${formatLabel(cat)} (${count} terms)`}
                   className={cn(
-                    "flex items-center justify-between text-left text-[11px] font-mono px-2.5 py-1.5 rounded transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                    activeCategory === cat
-                      ? "bg-primary/10 text-primary border border-primary/20 font-bold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/60 border border-transparent"
+                    "shrink-0 sm:shrink sm:w-full flex items-center justify-between gap-2 text-left text-[11px] font-mono px-2.5 py-1.5 rounded-sm transition-colors whitespace-nowrap sm:whitespace-normal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+                    isActive
+                      ? "ink-frame-sm bg-primary text-primary-foreground font-bold"
+                      : "border-2 border-transparent text-foreground hover:border-frame/40 hover:bg-card"
                   )}
                 >
-                  <span className="truncate">{formatLabel(cat)}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/60 shrink-0 ml-1">
+                  <span className="sm:truncate min-w-0">{formatLabel(cat)}</span>
+                  <span
+                    className={cn(
+                      "text-[10px] font-mono tabular-nums shrink-0",
+                      isActive ? "text-primary-foreground" : "text-muted-foreground"
+                    )}
+                  >
                     {count}
                   </span>
                 </button>
@@ -177,9 +218,9 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
           </nav>
 
           {/* Term list */}
-          <div className="flex-1 flex flex-col min-w-0">
+          <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-card">
             {/* Search */}
-            <div className="px-4 py-2.5 border-b border-border shrink-0 relative">
+            <div className="px-4 py-3 border-b-2 border-frame bg-surface-deep shrink-0 relative">
               <input
                 ref={searchInputRef}
                 type="search"
@@ -187,14 +228,15 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
                 placeholder={`Search ${formatLabel(activeCategory)} (Press '/' to focus)…`}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-background border border-border rounded px-3 py-1.5 pr-8 text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                className="ink-input w-full px-3 py-2 pr-9 text-xs font-mono text-foreground placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               />
               {search && (
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setSearch("")}
                   aria-label="Clear term search"
                   title="Clear term search"
-                  className="absolute right-6 top-1/2 -translate-y-1/2 text-xs font-mono text-muted-foreground hover:text-foreground"
+                  className="absolute right-6 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-foreground hover:bg-secondary px-1.5 py-0.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                 >
                   ✕
                 </button>
@@ -202,20 +244,20 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
             </div>
 
             {/* Entries */}
-            <ul className="flex-1 overflow-y-auto divide-y divide-border" role="list">
+            <ul className="flex-1 overflow-y-auto divide-y-2 divide-border min-h-0" role="list">
               {filtered.length === 0 ? (
-                <li className="px-5 py-6 text-xs font-mono text-muted-foreground text-center">
+                <li className="px-5 py-8 text-xs font-mono text-foreground text-center">
                   <div role="status" aria-live="polite">
                     No terms match &quot;{search}&quot;
                   </div>
                 </li>
               ) : (
                 filtered.map((entry, i) => (
-                  <li key={i} className="px-5 py-3 hover:bg-secondary/30 transition-colors">
-                    <p className="text-sm font-mono font-semibold text-foreground leading-tight">
+                  <li key={`${activeCategory}-${entry.term}-${i}`} className="px-4 sm:px-5 py-3.5 hover:bg-secondary/50 transition-colors">
+                    <p className="font-serif text-base font-bold text-foreground leading-tight break-words">
                       {entry.term}
                     </p>
-                    <p className="text-xs font-sans text-muted-foreground leading-relaxed mt-1">
+                    <p className="font-sans text-sm text-muted-foreground leading-relaxed mt-1 break-words">
                       {entry.definition}
                     </p>
                   </li>
@@ -224,12 +266,12 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
             </ul>
 
             {/* Footer count */}
-            <div className="px-5 py-2 border-t border-border shrink-0 flex justify-between items-center">
-              <span className="text-[10px] font-mono text-muted-foreground">
+            <div className="px-4 sm:px-5 py-2.5 border-t-2 border-frame bg-surface-deep shrink-0 flex flex-wrap justify-between items-center gap-2">
+              <span className="text-[10px] font-mono font-bold tabular-nums uppercase tracking-[0.12em] text-foreground break-words">
                 {filtered.length} {filtered.length === 1 ? "TERM" : "TERMS"}
                 {search && ` MATCHING "${search.toUpperCase()}"`}
               </span>
-              <span className="text-[10px] font-mono text-muted-foreground/60 hidden sm:inline">
+              <span className="text-[10px] font-mono text-muted-foreground hidden sm:inline">
                 Press [/] to search • [ESC] to close
               </span>
             </div>

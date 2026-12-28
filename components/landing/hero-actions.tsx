@@ -10,7 +10,7 @@ export function HeroActionButtons() {
         id="hero-start-practicing"
         type="button"
         onClick={openLaunchModal}
-        className="ink-btn-gold font-mono text-xs sm:text-sm font-bold tracking-[0.16em] uppercase px-7 py-3.5 rounded-sm fl-focus-ring"
+        className="ink-btn-gold font-mono text-xs sm:text-sm font-bold tracking-[0.16em] uppercase px-7 py-3.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
       >
         Start Practicing →
       </button>
@@ -21,7 +21,7 @@ export function HeroActionButtons() {
           e.preventDefault()
           swiftJumpTo("s-02")
         }}
-        className="ink-btn fl-bg-paper fl-text-ink font-mono text-xs sm:text-sm font-semibold tracking-[0.14em] uppercase px-6 py-3.5 rounded-sm fl-focus-ring"
+        className="ink-btn bg-background text-foreground font-mono text-xs sm:text-sm font-semibold tracking-[0.14em] uppercase px-6 py-3.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
       >
         Scroll to Unfold ↓
       </a>
@@ -35,7 +35,7 @@ export function FinalCtaButton() {
       id="final-start-practicing"
       type="button"
       onClick={openLaunchModal}
-      className="ink-btn-gold font-mono text-xs sm:text-sm font-bold tracking-[0.16em] uppercase px-7 py-3.5 rounded-sm fl-focus-ring"
+      className="ink-btn-gold font-mono text-xs sm:text-sm font-bold tracking-[0.16em] uppercase px-7 py-3.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
     >
       Start Practicing →
     </button>

@@ -159,6 +159,7 @@ export interface RunRecord {
   score: number          // 0–100 accuracy %
   correctAnswers: number
   totalQuestions: number
+  answeredQuestions?: number // excludes skipped/unanswered questions in forfeited runs
   timeTaken: number      // seconds; 0 = untimed
   streak: number
   grade: LetterGrade
@@ -232,17 +233,49 @@ export function calculateGrade(score: number): LetterGrade {
   return "F"
 }
 
+const GRADE_COLOR_CLASSES: Record<LetterGrade, string> = {
+  "S+": "text-grade-s-plus",
+  "S":  "text-grade-s",
+  "A+": "text-grade-a-plus",
+  "A":  "text-grade-a",
+  "B+": "text-grade-b-plus",
+  "C+": "text-grade-c-plus",
+  "D+": "text-grade-d-plus",
+  "F":  "text-grade-f",
+}
+
+const GRADE_BG_CLASSES: Record<LetterGrade, string> = {
+  "S+": "bg-grade-s-plus",
+  "S":  "bg-grade-s",
+  "A+": "bg-grade-a-plus",
+  "A":  "bg-grade-a",
+  "B+": "bg-grade-b-plus",
+  "C+": "bg-grade-c-plus",
+  "D+": "bg-grade-d-plus",
+  "F":  "bg-grade-f",
+}
+
+const GRADE_BG_COLOR_CLASSES: Record<LetterGrade, string> = {
+  "S+": "bg-grade-s-plus/10 border-grade-s-plus/30 text-grade-s-plus",
+  "S":  "bg-grade-s/10 border-grade-s/30 text-grade-s",
+  "A+": "bg-grade-a-plus/10 border-grade-a-plus/30 text-grade-a-plus",
+  "A":  "bg-grade-a/10 border-grade-a/30 text-grade-a",
+  "B+": "bg-grade-b-plus/10 border-grade-b-plus/30 text-grade-b-plus",
+  "C+": "bg-grade-c-plus/10 border-grade-c-plus/30 text-grade-c-plus",
+  "D+": "bg-grade-d-plus/10 border-grade-d-plus/30 text-grade-d-plus",
+  "F":  "bg-grade-f/10 border-grade-f/30 text-grade-f",
+}
+
 export function gradeColor(grade: LetterGrade): string {
-  return `text-grade-${gradeToken(grade)}`
+  return GRADE_COLOR_CLASSES[grade]
 }
 
 export function gradeBgClass(grade: LetterGrade): string {
-  return `bg-grade-${gradeToken(grade)}`
+  return GRADE_BG_CLASSES[grade]
 }
 
 export function gradeBgColor(grade: LetterGrade): string {
-  const token = gradeToken(grade)
-  return `bg-grade-${token}/10 border-grade-${token}/30 text-grade-${token}`
+  return GRADE_BG_COLOR_CLASSES[grade]
 }
 
 // ─── Mode Registry ────────────────────────────────────────────────────────────
@@ -304,7 +337,7 @@ export function computeAggregateStats(runs: RunRecord[]): AggregateStats {
     return { totalRuns: 0, bestScore: 0, bestStreak: 0, currentStreak: 0, averageScore: 0, averageResponseTimeMs: 0 }
   }
   const totalTimeSec = runs.reduce((sum, r) => sum + r.timeTaken, 0)
-  const totalQuestionsAnswered = runs.reduce((sum, r) => sum + r.totalQuestions, 0)
+  const totalQuestionsAnswered = runs.reduce((sum, r) => sum + (r.answeredQuestions ?? r.totalQuestions), 0)
   const averageResponseTimeMs = totalQuestionsAnswered > 0
     ? Math.round((totalTimeSec * 1000) / totalQuestionsAnswered)
     : 0
@@ -389,10 +422,10 @@ export interface StreakTier {
 }
 
 export const STREAK_TIERS: StreakTier[] = [
-  { name: "MASTERY", min: 12, colorClass: "text-grade-a", glowClass: "shadow-[0_0_25px_theme(colors.grade.a)/.4] border-grade-a" },
-  { name: "OVERCLOCK", min: 8, colorClass: "text-destructive", glowClass: "shadow-[0_0_20px_theme(colors.destructive.DEFAULT)/.4] border-destructive" },
-  { name: "PRECISION", min: 5, colorClass: "text-grade-c", glowClass: "shadow-[0_0_15px_theme(colors.grade.c)/.3] border-grade-c" },
-  { name: "LOCKED IN", min: 3, colorClass: "text-primary", glowClass: "shadow-[0_0_10px_theme(colors.primary.DEFAULT)/.2] border-primary" },
+  { name: "MASTERY", min: 12, colorClass: "text-grade-a", glowClass: "shadow-ink-sm border-grade-a" },
+  { name: "OVERCLOCK", min: 8, colorClass: "text-destructive", glowClass: "shadow-ink-sm border-destructive" },
+  { name: "PRECISION", min: 5, colorClass: "text-grade-c-plus", glowClass: "shadow-ink-sm border-grade-c-plus" },
+  { name: "LOCKED IN", min: 3, colorClass: "text-primary", glowClass: "shadow-ink-sm border-primary" },
   { name: "FOCUSED", min: 1, colorClass: "text-foreground", glowClass: "border-outline-variant" },
   { name: "DORMANT", min: 0, colorClass: "text-muted-foreground", glowClass: "border-surface-variant" },
 ]
@@ -451,16 +484,16 @@ export interface CategoryAccent {
 }
 
 const ACCENT_COLOR_PALETTES: Array<{ color: string; border: string }> = [
-  { color: "text-primary", border: "border-t-primary" },
-  { color: "text-cyan-400", border: "border-t-cyan-400" },
-  { color: "text-violet-400", border: "border-t-violet-400" },
-  { color: "text-emerald-400", border: "border-t-emerald-400" },
-  { color: "text-amber-400", border: "border-t-amber-400" },
-  { color: "text-rose-400", border: "border-t-rose-400" },
-  { color: "text-sky-400", border: "border-t-sky-400" },
-  { color: "text-purple-400", border: "border-t-purple-400" },
-  { color: "text-teal-400", border: "border-t-teal-400" },
-  { color: "text-orange-400", border: "border-t-orange-400" },
+  { color: "text-cat-0", border: "border-t-cat-0" },
+  { color: "text-cat-1", border: "border-t-cat-1" },
+  { color: "text-cat-2", border: "border-t-cat-2" },
+  { color: "text-cat-3", border: "border-t-cat-3" },
+  { color: "text-cat-4", border: "border-t-cat-4" },
+  { color: "text-cat-5", border: "border-t-cat-5" },
+  { color: "text-cat-6", border: "border-t-cat-6" },
+  { color: "text-cat-7", border: "border-t-cat-7" },
+  { color: "text-cat-8", border: "border-t-cat-8" },
+  { color: "text-cat-9", border: "border-t-cat-9" },
 ]
 
 /**

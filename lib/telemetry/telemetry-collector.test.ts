@@ -13,6 +13,10 @@ const mockStorage: Record<string, string> = {}
   removeItem: (k: string) => {
     delete mockStorage[k]
   },
+  key: (index: number) => Object.keys(mockStorage)[index] ?? null,
+  get length() {
+    return Object.keys(mockStorage).length
+  },
   clear: () => {
     Object.keys(mockStorage).forEach((k) => delete mockStorage[k])
   },
@@ -88,5 +92,51 @@ describe("TelemetryCollector", () => {
     const loaded = telemetryCollector.loadStoredEvents("algorithms", "user_123")
     assert.equal(loaded.length, 1)
     assert.equal((loaded[0] as CardFlippedEvent).cardId, "card-p1")
+  })
+
+  test("clear(subjectId) removes only that subject while clear() purges all subjects", () => {
+    const evtA: CardFlippedEvent = {
+      id: "evt-a",
+      type: "card_flipped",
+      cardId: "card-a",
+      subjectId: "alpha",
+      category: "cat-a",
+      timestamp: new Date().toISOString(),
+      durationBeforeFlipMs: 1000,
+    }
+    const evtB: CardFlippedEvent = {
+      id: "evt-b",
+      type: "card_flipped",
+      cardId: "card-b",
+      subjectId: "beta",
+      category: "cat-b",
+      timestamp: new Date().toISOString(),
+      durationBeforeFlipMs: 1500,
+    }
+
+    telemetryCollector.record(evtA)
+    telemetryCollector.record(evtB)
+    assert.equal(telemetryCollector.getEvents().length, 2)
+
+    telemetryCollector.clear("alpha")
+    assert.equal(telemetryCollector.getEvents({ subjectId: "alpha" }).length, 0)
+    assert.equal(telemetryCollector.getEvents({ subjectId: "beta" }).length, 1)
+
+    telemetryCollector.clear()
+    assert.equal(telemetryCollector.getEvents().length, 0)
+    assert.equal(telemetryCollector.loadStoredEvents("beta").length, 0)
+
+    const evtC: CardFlippedEvent = {
+      id: "evt-c",
+      type: "card_flipped",
+      cardId: "card-c",
+      subjectId: "gamma",
+      category: "cat-c",
+      timestamp: new Date().toISOString(),
+      durationBeforeFlipMs: 800,
+    }
+    telemetryCollector.record(evtC)
+    assert.equal(telemetryCollector.getEvents().length, 1)
+    assert.equal(telemetryCollector.getEvents()[0].id, "evt-c")
   })
 })

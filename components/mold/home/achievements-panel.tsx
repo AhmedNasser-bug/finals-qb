@@ -3,6 +3,8 @@
 import React from "react"
 import { Trophy } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { SketchCard } from "@/components/mold/common/sketch-card"
+import { InkTrophyMedalIllustration } from "@/components/mold/common/ink-illustrations"
 
 interface AchievementDef {
   id: string
@@ -29,59 +31,78 @@ export function AchievementsPanel({
   onShowGallery,
 }: AchievementsPanelProps) {
   return (
-    <section className="bg-panel border border-border p-6 rounded-md shadow-sm">
-      <div className="flex items-center gap-2 mb-6">
-        <Trophy className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-        <h2 className="font-mono text-[10px] font-bold tracking-[0.2em] text-foreground">
+    <SketchCard as="section" surface="surface" radius="c" cornerTicks innerClassName="p-5 sm:p-6">
+      <div className="flex items-center gap-2.5 mb-5 border-b-2 border-frame/25 pb-3">
+        <InkTrophyMedalIllustration className="w-10 h-10 shrink-0" />
+        <h2 className="font-mono text-[11px] font-bold tracking-[0.16em] text-foreground uppercase">
           ACHIEVED_OBJECTIVES
         </h2>
       </div>
 
-      <div className="flex flex-col items-center py-5 bg-secondary/60 border border-border rounded mb-6 relative overflow-hidden select-none">
-        <div className="text-5xl font-headline font-black text-foreground/20 relative tracking-wider">
+      <div className="ink-frame-sm flex flex-col items-center py-5 px-4 bg-surface-deep rounded-sm mb-5 select-none">
+        <div className="text-4xl sm:text-5xl font-serif font-black text-foreground leading-none tracking-tight tabular-nums">
           {unlockedCount}/{totalAchievementsCount}
-          <div className="absolute inset-0 flex items-center justify-center text-primary blur-[10px] opacity-20" aria-hidden="true">
-            {unlockedCount}/{totalAchievementsCount}
-          </div>
         </div>
-        <div className="font-mono text-[9px] text-primary tracking-widest font-bold mt-1.5 uppercase">
+        <div className="ink-stamp bg-primary text-primary-foreground text-[10px] px-2.5 py-0.5 mt-3">
           COMPLETED_SYLLABUS_SECTOR
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 font-mono text-[10px]">
+      <div className="flex flex-col gap-3">
         {topAchievements.map((ach) => {
           const isUnlocked = ach.unlockedAt !== null
           return (
-            <div 
+            <div
               key={ach.id}
               className={cn(
-                "p-3.5 border rounded flex items-center gap-3.5 transition-all duration-200",
-                isUnlocked 
-                  ? "bg-card border-primary/40 text-foreground shadow-sm"
-                  : "bg-muted/40 border-border text-muted-foreground opacity-60 grayscale"
+                "p-3.5 rounded-sm flex items-center gap-3.5 transition-colors",
+                isUnlocked
+                  ? "ink-frame-sm bg-card text-foreground"
+                  : "border-2 border-dashed border-frame/45 bg-surface-deep/60 text-muted-foreground"
               )}
             >
-              <div className={cn("w-8 h-8 flex items-center justify-center border rounded shrink-0 text-sm font-bold", isUnlocked ? "border-primary/30 bg-primary/10 text-primary" : "border-border bg-muted text-muted-foreground")}>
-                <Trophy className={cn("w-4 h-4", isUnlocked ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
+              <div
+                className={cn(
+                  "w-9 h-9 flex items-center justify-center border-2 rounded-sm shrink-0",
+                  isUnlocked
+                    ? "border-frame bg-primary text-primary-foreground"
+                    : "border-frame/50 bg-card text-muted-foreground"
+                )}
+              >
+                <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
               </div>
-              <div className="min-w-0">
-                <div className="font-mono text-[9px] font-bold truncate uppercase text-foreground">{ach.title.replace(/\s+/g, "_")}</div>
-                <div className="font-sans text-[8px] text-muted-foreground truncate leading-none mt-0.5">{ach.description}</div>
+              <div className="min-w-0 flex-1">
+                <div
+                  dir="auto"
+                  className={cn(
+                    "font-mono text-[10px] font-bold truncate uppercase tracking-[0.12em]",
+                    isUnlocked ? "text-foreground" : "text-muted-foreground"
+                  )}
+                >
+                  {isUnlocked ? "✓ " : ""}
+                  {/^[\x00-\x7F]+$/.test(ach.title) ? ach.title.replace(/\s+/g, "_") : ach.title}
+                </div>
+                <div
+                  dir="auto"
+                  className="font-sans text-xs text-muted-foreground line-clamp-2 break-words leading-snug mt-0.5"
+                >
+                  {ach.description}
+                </div>
               </div>
             </div>
           )
         })}
-        
+
         {hasMoreAchievements && (
-          <button type="button"
+          <button
+            type="button"
             onClick={onShowGallery}
-            className="text-[9px] font-mono text-primary hover:text-primary/80 transition-colors text-center w-full font-bold pt-2 uppercase tracking-widest focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary cursor-pointer"
+            className="ink-btn bg-card text-foreground hover:bg-secondary text-[10px] font-mono font-bold text-center w-full py-2.5 px-3 mt-1 uppercase tracking-[0.14em] rounded-sm focus-ring cursor-pointer tabular-nums"
           >
             View All {totalCount} Achievements →
           </button>
         )}
       </div>
-    </section>
+    </SketchCard>
   )
 }

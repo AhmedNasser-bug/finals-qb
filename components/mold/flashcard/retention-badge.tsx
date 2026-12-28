@@ -1,4 +1,5 @@
 import React from "react"
+import { cn } from "@/lib/utils"
 import { CardRetentionState } from "@/lib/telemetry/telemetry-types"
 
 interface RetentionBadgeProps {
@@ -12,38 +13,49 @@ export function RetentionBadge({
   retrievability,
   className = "",
 }: RetentionBadgeProps) {
-  let badgeStyles = "border-border text-muted-foreground bg-panel"
-  let label = "NEW"
+  let badgeStyles = "border-frame/50 text-muted-foreground bg-card"
+  let symbol = "·"
+  let label = "NEW ITEM"
 
   switch (urgency) {
     case "MASTERED":
-      badgeStyles = "border-emerald-500/40 text-emerald-400 bg-emerald-950/20"
+      badgeStyles = "border-status-success text-status-success bg-card"
+      symbol = "✓"
       label = retrievability !== undefined ? `${Math.round(retrievability * 100)}% RETENTION` : "MASTERED"
       break
     case "APPROACHING_DECAY":
-      badgeStyles = "border-amber-500/40 text-amber-400 bg-amber-950/20"
+      badgeStyles = "border-status-warning text-status-warning bg-card"
+      symbol = "▲"
       label = retrievability !== undefined ? `${Math.round(retrievability * 100)}% DECAYING` : "EXPIRING SOON"
       break
     case "DUE":
-      badgeStyles = "border-orange-500/40 text-orange-400 bg-orange-950/20"
+      badgeStyles = "border-frame text-primary-foreground bg-primary"
+      symbol = "!"
       label = "REVIEW DUE"
       break
     case "CRITICAL_LAPSED":
-      badgeStyles = "border-destructive/40 text-destructive bg-destructive/10"
+      badgeStyles = "border-frame text-status-danger-foreground bg-status-danger"
+      symbol = "✕"
       label = "CRITICAL / LAPSED"
       break
     case "NEW":
     default:
-      badgeStyles = "border-border/60 text-muted-foreground bg-panel"
+      badgeStyles = "border-frame/50 text-muted-foreground bg-card"
+      symbol = "·"
       label = "NEW ITEM"
       break
   }
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded border ${badgeStyles} ${className}`}
+      className={cn(
+        "ink-stamp inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded-sm whitespace-nowrap tabular-nums",
+        badgeStyles,
+        className
+      )}
     >
-      {label}
+      <span aria-hidden="true">{symbol}</span>
+      <span>{label}</span>
     </span>
   )
 }

@@ -34,11 +34,11 @@ export function GameFooter({
 
   if (initialLockRemaining > 0) {
     blockSymbol = `${initialLockRemaining}s`
-    subLabel = "LOCK"
+    subLabel = "HINT"
     buttonTitle = `Hint locked for ${initialLockRemaining} seconds`
   } else if (showHint) {
     blockSymbol = `${hintTimeRemaining}s`
-    subLabel = "SHOW"
+    subLabel = "HINT"
     buttonTitle = `Hint active: ${hintTimeRemaining} seconds remaining`
   } else if (hintUsedThisQuestion) {
     blockSymbol = "Ø"
@@ -47,61 +47,64 @@ export function GameFooter({
   }
 
   return (
-    <footer className="bg-panel border-t border-border px-4 h-24 flex items-center gap-4 shadow-sm">
+    <footer className="tex-surface-deep border-t-2 border-frame px-4 sm:px-6 h-24 flex items-center gap-4">
       {/* Primary CTA and Hint row — full width */}
       <div className="flex-1 flex items-center gap-3 h-12">
-        {config.hintsEnabled && (
-          <button type="button"
+        {config.hintsEnabled && !isRevealed && (
+          <button
+            type="button"
             onClick={onHintRequest}
             disabled={!canHint}
             aria-label={buttonTitle}
             title={buttonTitle}
             className={cn(
-              "h-full px-4 font-mono text-xs font-black tracking-[0.15em] uppercase transition-all btn-depress focus-ring rounded flex items-center justify-center gap-2 shrink-0 w-28 sm:w-36 transition-all duration-150 shadow-sm",
+              "h-full px-3 sm:px-4 font-mono text-xs font-bold tracking-[0.14em] uppercase rounded-sm flex items-center justify-center gap-2 shrink-0 w-28 sm:w-36 tabular-nums focus-ring",
               canHint
-                ? "border border-primary bg-primary/10 text-primary hover:bg-primary/20 border-glow"
+                ? "ink-btn bg-card hover:bg-primary hover:text-primary-foreground text-foreground cursor-pointer"
                 : initialLockRemaining > 0
-                ? "border border-border bg-secondary text-muted-foreground cursor-not-allowed animate-pulse"
-                : showHint
-                ? "border border-primary bg-primary/25 text-primary border-glow animate-pulse"
-                : "border border-border bg-secondary/50 text-muted-foreground/40 cursor-not-allowed"
+                  ? "border-2 border-frame/50 bg-secondary text-muted-foreground cursor-not-allowed"
+                  : showHint
+                    ? "ink-frame-sm bg-status-info text-status-info-foreground cursor-default"
+                    : "border-2 border-border bg-secondary/60 text-muted-foreground cursor-not-allowed"
             )}
           >
-            <span className="font-mono text-sm leading-none">{blockSymbol}</span>
+            <span className="font-mono text-sm font-black leading-none">{blockSymbol}</span>
             <span className="leading-none">{subLabel}</span>
           </button>
         )}
 
         <div className="flex-1 h-full">
           {!isRevealed ? (
-            <button type="button"
+            <button
+              type="button"
               onClick={revealAnswer}
               disabled={!canSubmit}
               aria-label="Submit sequence"
               title={!canSubmit ? "Select an option first (1..4 or click)" : "Submit sequence (Enter or Space)"}
               className={cn(
-                "w-full h-full font-mono text-sm font-black tracking-[0.2em] uppercase transition-all btn-depress focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded flex items-center justify-center gap-2 shadow-sm",
+                "w-full h-full font-mono text-sm font-bold tracking-[0.16em] uppercase rounded-sm flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                 canSubmit
-                  ? "cta-gradient"
-                  : "bg-secondary text-muted-foreground/50 border border-border cursor-not-allowed"
+                  ? "ink-btn-primary cursor-pointer"
+                  : "bg-secondary text-muted-foreground border-2 border-frame/40 cursor-not-allowed"
               )}
             >
               <span>SUBMIT_SEQUENCE</span>
               {canSubmit && (
-                <span className="text-xs px-1.5 py-0.5 bg-black/30 border border-black/40 rounded font-mono font-bold select-none" aria-hidden="true">
+                <span className="text-xs px-1.5 py-0.5 bg-foreground text-background border border-frame rounded-sm font-mono font-bold select-none" aria-hidden="true">
                   ↵
                 </span>
               )}
             </button>
           ) : (
-            <button type="button"
+            <button
+              type="button"
               onClick={nextQuestion}
               aria-label={isLast ? "View results" : "Continue session"}
               title={isLast ? "View results (Enter or Space)" : "Continue session (Enter or Space)"}
-              className="w-full h-full cta-gradient font-mono text-sm font-black tracking-[0.2em] uppercase btn-depress animate-slide-up focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded flex items-center justify-center gap-2 shadow-sm"
+              className="w-full h-full ink-btn-primary font-mono text-sm font-bold tracking-[0.16em] uppercase animate-slide-up focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground rounded-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>{isLast ? "VIEW_RESULTS" : "CONTINUE_SESSION"}</span>
-              <span className="text-xs px-1.5 py-0.5 bg-black/30 border border-black/40 rounded font-mono font-bold select-none" aria-hidden="true">
+              <span className="text-xs px-1.5 py-0.5 bg-foreground text-background border border-frame rounded-sm font-mono font-bold select-none" aria-hidden="true">
                 ↵
               </span>
             </button>
@@ -113,29 +116,31 @@ export function GameFooter({
       <div className="flex items-center gap-4 shrink-0">
         {!isRevealed && (
           <div className="hidden lg:flex flex-col items-end" aria-live="polite" aria-atomic="true">
-            <span className="font-mono text-[8px] text-muted-foreground tracking-widest uppercase font-bold">SHORTCUTS</span>
+            <span className="font-mono text-[8px] text-muted-foreground tracking-[0.14em] uppercase font-bold">SHORTCUTS</span>
             <span className="font-mono text-[10px] text-foreground font-bold uppercase">
-              [1-4] SELECT • [H] HINT
+              {config.hintsEnabled ? "[1-4] SELECT • [H] HINT" : "[1-4] SELECT • [↵] SUBMIT"}
             </span>
           </div>
         )}
         {!isRevealed && (
           <div className="hidden md:flex flex-col items-end" aria-live="polite" aria-atomic="true">
-            <span className="font-mono text-[9px] text-muted-foreground tracking-widest uppercase font-bold">STATUS</span>
+            <span className="font-mono text-[9px] text-muted-foreground tracking-[0.14em] uppercase font-bold">STATUS</span>
             <span className="font-mono text-xs text-foreground font-bold uppercase">
               {canSubmit ? "READY_TO_SUBMIT" : "WAITING_FOR_INPUT"}
             </span>
           </div>
         )}
-        {isRevealed && (
+        {!isRevealed && (
           <button
             onClick={nextQuestion}
             type="button"
             title="Skip question (forfeit points)"
             aria-label="Skip question (forfeit points)"
-            className="flex items-center gap-2 h-12 px-4 border border-border text-muted-foreground font-mono text-xs font-bold tracking-widest uppercase hover:text-primary hover:border-primary/40 bg-secondary transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded shadow-sm"
+            className="ink-btn flex items-center gap-2 h-12 px-4 bg-card hover:bg-secondary text-foreground font-mono text-xs font-bold tracking-[0.14em] uppercase focus-ring rounded-sm cursor-pointer"
           >
-            <SkipIcon className="w-4 h-4" aria-hidden="true" />
+            <span aria-hidden="true" className="inline-flex">
+              <SkipIcon className="w-4 h-4" />
+            </span>
             SKIP
           </button>
         )}

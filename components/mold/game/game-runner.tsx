@@ -1,7 +1,9 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { BookOpen } from "lucide-react"
 import { GameEngineProvider, useGameEngine } from "@/lib/game-engine"
+import { useGraphics } from "@/lib/graphics/graphics-context"
 import { useStreak } from "@/lib/game/streak-context"
 import { useAchievements } from "@/lib/achievement-engine"
 import { useAchievementToast, AchievementToastContainer } from "@/components/mold/achievement/achievement-toast"
@@ -90,7 +92,7 @@ export function GameRunner({ config, subject, runs, onReturnHome, onRunComplete,
   return (
     <ToastLayer>
       {(showUnlocks) => (
-        <div className="h-screen bg-background flex flex-col animate-fade-in">
+        <div className="h-screen bg-background tex-surface flex flex-col animate-fade-in">
           {/* Error boundary wraps the engine so crashes are recoverable */}
           <GameErrorBoundary onReturnHome={onReturnHome}>
             {activeConfig.mode === "flashcards" ? (
@@ -166,7 +168,14 @@ function GameRunnerInner({
   } = useGameEngine()
   const { onGameComplete } = useAchievements()
   const { recordSession } = useStreak()
-  const { addEntry, toggleCheatSheet, clearEntries } = useCheatSheet()
+  const { isOpen: isCheatSheetOpen, setIsOpen: setCheatSheetOpen, addEntry, toggleCheatSheet, clearEntries } = useCheatSheet()
+  const { setQuizActive } = useGraphics()
+
+  // Keep procedural scratch canvas paused only while actively playing/reviewing (re-enable on ResultsScreen)
+  useEffect(() => {
+    setQuizActive(state.phase !== "complete")
+    return () => setQuizActive(false)
+  }, [state.phase, setQuizActive])
   
   const processedQuestionsRef = useRef<Record<number, boolean>>({})
   const [showHint, setShowHint] = useState(false)
@@ -282,10 +291,12 @@ function GameRunnerInner({
         return
       }
 
-      // Escape toggles cheat sheet review deck
+      // Escape closes the Review Deck drawer if open (never toggles it open)
       if (e.key === "Escape") {
-        e.preventDefault()
-        toggleCheatSheet()
+        if (isCheatSheetOpen) {
+          e.preventDefault()
+          setCheatSheetOpen(false)
+        }
         return
       }
 
@@ -363,7 +374,8 @@ function GameRunnerInner({
     onInstantRestart,
     nextQuestion,
     useHint,
-    toggleCheatSheet,
+    isCheatSheetOpen,
+    setCheatSheetOpen,
   ])
 
   // Build RunRecord and evaluate achievements exactly once when the game transitions to complete.
@@ -374,6 +386,7 @@ function GameRunnerInner({
 
       const accuracyPctValue = calculateAccuracy(state.score, state.wrongAnswers)
       const totalQuestions = state.questions.length
+      const answeredQuestions = state.score + state.wrongAnswers
       const run: RunRecord = {
         id: uuid(),
         subjectId: subject.id,
@@ -382,6 +395,7 @@ function GameRunnerInner({
         score: accuracyPctValue,
         correctAnswers: state.score,
         totalQuestions,
+        answeredQuestions,
         timeTaken: state.elapsedSeconds,
         streak: state.bestStreak,
         grade: calculateGrade(accuracyPctValue),
@@ -435,10 +449,15 @@ function GameRunnerInner({
 
   if (!currentQuestion) {
     return (
-      <div className="flex-1 flex items-center justify-center">
-        <p className="text-sm font-mono text-muted-foreground">
-          No questions available for this configuration.
-        </p>
+      <div className="flex-1 flex items-center justify-center p-6">
+        <div className="ink-frame bg-card px-6 py-5 text-center space-y-2 rounded-sm" role="status">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-status-warning">
+            EMPTY QUESTION BANK
+          </p>
+          <p className="text-sm font-sans text-foreground">
+            No questions available for this configuration.
+          </p>
+        </div>
       </div>
     )
   }
@@ -524,15 +543,19 @@ function GameRunnerInner({
         />
       </div>
 
-      {/* Floating Review Deck toggle button on the right edge */}
-      <button type="button"
-        onClick={toggleCheatSheet}
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-30 bg-panel hover:bg-secondary border-y border-l border-border hover:border-primary/50 text-primary font-mono text-[10px] font-bold py-3 px-2 rounded-l shadow-lg transition-all flex flex-col items-center gap-1.5 focus-ring uppercase tracking-widest cursor-pointer group"
-        title="Open Review Deck (Ctrl + `)"
-      >
-        <span className="text-[12px] group-hover:scale-110 transition-transform">📚</span>
-        <span className="[writing-mode:vertical-lr] tracking-widest text-[9px]">REVIEW DECK</span>
-      </button>
+      {/* Floating Review Deck toggle button on the right edge (desktop only; mobile uses header [DECK]) */}
+      <div className="hidden md:block fixed right-0 top-1/2 -translate-y-1/2 z-30">
+        <button
+          type="button"
+          onClick={toggleCheatSheet}
+          aria-label="Open Review Deck"
+          title="Open Review Deck (Ctrl + `)"
+          className="ink-frame-sm border-r-0 rounded-l-sm rounded-r-none bg-card hover:bg-primary hover:text-primary-foreground text-foreground font-mono text-[10px] font-bold py-3 px-2 transition-colors flex flex-col items-center gap-1.5 uppercase tracking-[0.14em] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground group"
+        >
+          <BookOpen className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-110" aria-hidden="true" />
+          <span className="[writing-mode:vertical-lr] tracking-[0.14em] text-[9px]">REVIEW DECK</span>
+        </button>
+      </div>
 
       {/* Side Terminal Drawer */}
       <CheatSheetTerminal subjectId={subject.id} />
@@ -653,7 +676,8 @@ function SurvivalStressBar({
   isRevealed: boolean
 }) {
   return (
-    <div className="h-1.5 bg-secondary w-full overflow-hidden">
+    <div className="h-2.5 bg-surface-deep border-b-2 border-frame w-full overflow-hidden" aria-hidden="true">
+      {/* h-2.5 (10px) - border-b-2 (2px) = 8px inner fill height */}
       <style>{`
         .survival-stress-fill {
           width: 100%;
@@ -662,7 +686,7 @@ function SurvivalStressBar({
       `}</style>
       <div
         key={`${timeLimit}-${isRevealed}`}
-        className="h-full bg-red-400 survival-stress-fill"
+        className="h-full bg-status-danger survival-stress-fill"
       />
       <style>{`@keyframes drain { from { width: 100%; } to { width: 0%; } }`}</style>
     </div>

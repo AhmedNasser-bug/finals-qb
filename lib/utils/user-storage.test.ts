@@ -1,6 +1,6 @@
 import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { loadRuns, saveRuns, loadSubjectStreaks, saveSubjectStreaks, RUNS_STORAGE_KEY } from "./user-storage.ts";
+import { loadRuns, loadAllSubjectRuns, saveRuns, loadSubjectStreaks, saveSubjectStreaks, RUNS_STORAGE_KEY } from "./user-storage.ts";
 import type { RunRecord } from "../types/mold-types.ts";
 
 describe("user-storage persistence", () => {
@@ -11,6 +11,8 @@ describe("user-storage persistence", () => {
     mockStorage = {};
     originalLocalStorage = (globalThis as any).localStorage;
     (globalThis as any).localStorage = {
+      get length() { return Object.keys(mockStorage).length; },
+      key(index: number) { return Object.keys(mockStorage)[index] ?? null; },
       getItem(key: string) { return mockStorage[key] || null; },
       setItem(key: string, value: string) { mockStorage[key] = value; },
       removeItem(key: string) { delete mockStorage[key]; }
@@ -152,6 +154,50 @@ describe("user-storage persistence", () => {
       assert.ok(mockStorage[scopedKey]);
       const scopedData = JSON.parse(mockStorage[scopedKey]);
       assert.strictEqual(scopedData[0].id, "legacy-run-99");
+    });
+
+    test("loadAllSubjectRuns aggregates across subjects, deduplicates, sorts newest-first, and isolates users", () => {
+      const oldRunA: RunRecord = {
+        ...dummyRun,
+        id: "run-a-old",
+        date: "2026-06-01T10:00:00Z",
+        subjectId: "subject-alpha",
+      };
+      const newRunB: RunRecord = {
+        ...dummyRun,
+        id: "run-b-new",
+        date: "2026-06-03T12:00:00Z",
+        subjectId: "subject-beta",
+      };
+      const dupLegacy: RunRecord = {
+        ...dummyRun,
+        id: "run-a-old",
+        date: "2026-06-01T09:00:00Z",
+        score: 50,
+        subjectId: undefined,
+      };
+      const authRun: RunRecord = {
+        ...dummyRun,
+        id: "run-auth-1",
+        date: "2026-06-04T12:00:00Z",
+        subjectId: "subject-alpha",
+      };
+
+      mockStorage[RUNS_STORAGE_KEY] = JSON.stringify([dupLegacy]);
+      saveRuns([oldRunA], "subject-alpha", null);
+      saveRuns([newRunB], "subject-beta", null);
+      saveRuns([authRun], "subject-alpha", "user_9876");
+
+      const anonAll = loadAllSubjectRuns(null);
+      assert.strictEqual(anonAll.length, 2);
+      assert.strictEqual(anonAll[0].id, "run-b-new");
+      assert.strictEqual(anonAll[1].id, "run-a-old");
+      assert.strictEqual(anonAll[1].score, 95);
+      assert.strictEqual(anonAll[1].subjectId, "subject-alpha");
+
+      const userAll = loadAllSubjectRuns("user_9876");
+      assert.strictEqual(userAll.length, 1);
+      assert.strictEqual(userAll[0].id, "run-auth-1");
     });
   });
 });

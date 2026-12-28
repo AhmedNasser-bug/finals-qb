@@ -1,7 +1,9 @@
 "use client"
 
-import React, { useEffect, useRef, useState, useCallback } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { useGraphics } from "@/lib/graphics/graphics-context"
+import { resolveBoilActive } from "@/lib/graphics/graphics-presets"
 import { LANDING_SCENES } from "./landing-data"
 
 export function openLaunchModal() {
@@ -42,119 +44,80 @@ export function swiftJumpTo(id: string) {
 
 export function FoldEngine({ children }: { children: React.ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+  const lastFocusedRef = useRef<HTMLElement | null>(null)
+  const activeIdxRef = useRef(0)
 
-  const [boilOn, setBoilOn] = useState(true)
-  const [boilFrame, setBoilFrame] = useState(0)
+  const { settings, toggleBoil, prefersReducedMotion } = useGraphics()
   const [activeIdx, setActiveIdx] = useState(0)
-  const [tempoMs, setTempoMs] = useState(LANDING_SCENES[0].tempo)
   const [modalOpen, setModalOpen] = useState(false)
 
-  const activeIdxRef = useRef(0)
+  const boilToggleOn = settings.boilEnabled && settings.boilTier !== "static"
+  const effectiveBoilActive = resolveBoilActive(settings, prefersReducedMotion)
+  const twitchStatusText = boilToggleOn
+    ? prefersReducedMotion
+      ? "PAUSED"
+      : "ON"
+    : "OFF"
+  const twitchActionLabel = boilToggleOn
+    ? prefersReducedMotion
+      ? "Ink boil paused by reduced motion. Click to turn off"
+      : "Turn off ink boil twitch effect"
+    : "Turn on ink boil twitch effect"
 
   // Listen for Launch modal open trigger
   useEffect(() => {
-    const onOpen = () => setModalOpen(true)
+    const onOpen = () => {
+      if (document.activeElement instanceof HTMLElement) {
+        lastFocusedRef.current = document.activeElement
+      }
+      setModalOpen(true)
+    }
     window.addEventListener("finalist:open-launch", onOpen)
     return () => window.removeEventListener("finalist:open-launch", onOpen)
   }, [])
 
-  // Close Launch modal on Escape
+  // Focus trap, mount focus, focus restoration, and Escape close for Launch modal
   useEffect(() => {
     if (!modalOpen) return
+    const dialog = modalRef.current
+    dialog?.focus()
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setModalOpen(false)
+      if (e.key === "Escape") {
+        setModalOpen(false)
+        return
+      }
+      if (e.key !== "Tab" || !dialog) return
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      )
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+      if (e.shiftKey) {
+        if (active === first || active === dialog) {
+          e.preventDefault()
+          last.focus()
+        }
+      } else if (active === last) {
+        e.preventDefault()
+        first.focus()
+      }
     }
+
     window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      lastFocusedRef.current?.focus()
+      lastFocusedRef.current = null
+    }
   }, [modalOpen])
 
-  // 1. Dynamic SVG Ink-Boil Frame Ticker
-  useEffect(() => {
-    if (!boilOn) return
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduced) return
-
-    const timer = window.setInterval(() => {
-      setBoilFrame((prev) => (prev + 1) % 3)
-    }, tempoMs)
-
-    return () => window.clearInterval(timer)
-  }, [boilOn, tempoMs])
-
-  // 2. Procedural Film Scratch & Ink Dust Canvas
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const isCoarse = window.matchMedia("(pointer: coarse)").matches
-    const dpr = isCoarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.25)
-
-    const resize = () => {
-      canvas.width = Math.floor(window.innerWidth * dpr)
-      canvas.height = Math.floor(window.innerHeight * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-    resize()
-    window.addEventListener("resize", resize, { passive: true })
-
-    if (!boilOn || reduced) {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
-      return () => window.removeEventListener("resize", resize)
-    }
-
-    let rafId = 0
-    let lastTick = 0
-
-    const drawFrame = (now: number) => {
-      if (now - lastTick >= 95) {
-        lastTick = now
-        const w = window.innerWidth
-        const h = window.innerHeight
-        ctx.clearRect(0, 0, w, h)
-
-        // Subtle vertical analog scratches
-        ctx.strokeStyle = "rgba(13, 13, 12, 0.22)"
-        ctx.lineWidth = 0.8
-        const scratchCount = isCoarse ? 1 : 2
-        for (let i = 0; i < scratchCount; i++) {
-          if (Math.random() > 0.45) {
-            const x = Math.random() * w
-            const y1 = Math.random() * h * 0.55
-            const y2 = y1 + 40 + Math.random() * 140
-            ctx.beginPath()
-            ctx.moveTo(x, y1)
-            ctx.lineTo(x + (Math.random() - 0.5) * 1.6, y2)
-            ctx.stroke()
-          }
-        }
-
-        // Ink dust specks
-        const specks = isCoarse ? 5 : 11
-        for (let i = 0; i < specks; i++) {
-          const sx = Math.random() * w
-          const sy = Math.random() * h
-          const r = 0.6 + Math.random() * 1.1
-          ctx.fillStyle = Math.random() > 0.82 ? "rgba(229, 169, 0, 0.4)" : "rgba(13, 13, 12, 0.28)"
-          ctx.beginPath()
-          ctx.arc(sx, sy, r, 0, Math.PI * 2)
-          ctx.fill()
-        }
-      }
-      rafId = window.requestAnimationFrame(drawFrame)
-    }
-
-    rafId = window.requestAnimationFrame(drawFrame)
-    return () => {
-      window.cancelAnimationFrame(rafId)
-      window.removeEventListener("resize", resize)
-    }
-  }, [boilOn])
-
-  // 3. 3D Parallax Cardstock Folding + Scene Tracking + Draw-Path Observer
+  // 3D Parallax Cardstock Folding + Scene Tracking + Draw-Path Observer
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -280,10 +243,6 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
       if (currentSceneIdx !== activeIdxRef.current) {
         activeIdxRef.current = currentSceneIdx
         setActiveIdx(currentSceneIdx)
-        const sceneMeta = LANDING_SCENES[currentSceneIdx]
-        if (sceneMeta) {
-          setTempoMs(sceneMeta.tempo)
-        }
       }
     }
 
@@ -307,99 +266,85 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const handleToggleBoil = useCallback(() => {
-    setBoilOn((prev) => !prev)
-  }, [])
-
   const activeScene = LANDING_SCENES[activeIdx] ?? LANDING_SCENES[0]
 
   return (
     <div
       ref={rootRef}
-      className="fl-landing selection:bg-gold selection:text-ink"
-      data-boil={boilOn ? "on" : "off"}
-      data-boil-frame={String(boilFrame)}
+      className="fl-landing selection:bg-primary selection:text-primary-foreground"
     >
-      {/* SVG Displacement Filter Bank */}
-      <svg width="0" height="0" className="fixed pointer-events-none" aria-hidden="true">
-        <defs>
-          <filter id="ink-boil-0" x="-6%" y="-6%" width="112%" height="112%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="2" seed="3" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="2.0" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          <filter id="ink-boil-1" x="-6%" y="-6%" width="112%" height="112%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="2" seed="19" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          <filter id="ink-boil-2" x="-6%" y="-6%" width="112%" height="112%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="2" seed="47" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.9" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-
-          <filter id="ink-twitch-0" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="3" seed="7" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="4.0" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          <filter id="ink-twitch-1" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="3" seed="31" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="4.8" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          <filter id="ink-twitch-2" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="3" seed="83" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.6" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-      </svg>
-
-      {/* Procedural Film Scratch & Ink Dust Canvas */}
-      <canvas ref={canvasRef} id="scratch-canvas" aria-hidden="true" />
-
       {/* Ultra-Clean Floating Header */}
       <header className="fixed top-0 inset-x-0 z-[110] pointer-events-none px-4 sm:px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <a
             href="#s-01"
             onClick={(e) => {
               e.preventDefault()
               swiftJumpTo("s-01")
             }}
-            className="pointer-events-auto inline-flex items-center gap-2.5 fl-bg-paper/95 backdrop-blur-sm border-2 fl-border-ink px-3 py-1.5 rounded-sm shadow-[3px_3px_0_#0D0D0C] fl-focus-ring"
-            style={{ backgroundColor: "rgba(244, 241, 232, 0.95)" }}
+            className="pointer-events-auto inline-flex items-center gap-2.5 bg-background/95 backdrop-blur-sm ink-frame-sm px-3 py-1.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
-            <span className="w-5 h-5 fl-bg-ink fl-text-gold flex items-center justify-center rounded-[2px] ink-boil">
-              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+            <span
+              className="w-5 h-5 bg-foreground text-background flex items-center justify-center rounded-[2px] ink-boil"
+              aria-hidden="true"
+            >
+              <svg
+                className="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                aria-hidden="true"
+              >
                 <path d="M5 4h14M5 12h10M5 4v16" />
               </svg>
             </span>
-            <span className="font-mono font-bold text-xs tracking-[0.2em] fl-text-ink">FINALIST</span>
+            <span className="font-mono font-bold text-xs tracking-[0.2em] text-foreground">FINALIST</span>
           </a>
 
           <div className="pointer-events-auto flex items-center gap-2">
-            <div className="hidden md:flex items-center gap-2 fl-bg-ink fl-text-paper border-2 fl-border-ink px-3 py-1.5 rounded-sm font-mono text-[10px] tracking-[0.16em] uppercase">
-              <span id="tempo-dot" className="w-2 h-2 rounded-full fl-bg-gold" />
+            <div
+              className={`hidden md:flex items-center gap-2 bg-foreground text-background border-2 px-3 py-1.5 rounded-sm font-mono text-[10px] tracking-[0.16em] uppercase ${
+                activeScene.inverted ? "border-background/80" : "border-frame"
+              }`}
+            >
+              <span id="tempo-dot" className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
               <span id="tempo-readout">{activeScene.label}</span>
             </div>
 
             <button
               id="boil-toggle"
               type="button"
-              onClick={handleToggleBoil}
-              className="inline-flex items-center gap-1.5 border-2 fl-border-ink px-2.5 py-1.5 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold tracking-wider uppercase transition-colors fl-focus-ring cursor-pointer"
-              style={{ backgroundColor: "rgba(244, 241, 232, 0.95)", color: "var(--ink)" }}
+              onClick={toggleBoil}
+              aria-pressed={boilToggleOn}
+              title={twitchActionLabel}
+              aria-label={twitchActionLabel}
+              className="inline-flex items-center gap-1.5 bg-background/95 backdrop-blur-sm text-foreground hover:bg-secondary border-2 border-frame px-2.5 py-1.5 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold tracking-wider uppercase transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               <span
                 id="boil-dot"
-                className="w-2 h-2 rounded-full border fl-border-ink"
-                style={{ backgroundColor: boilOn ? "var(--accent)" : "transparent" }}
+                aria-hidden="true"
+                className={`w-2 h-2 rounded-full border border-frame shrink-0 ${
+                  effectiveBoilActive ? "bg-primary" : "bg-transparent"
+                }`}
               />
-              <span id="boil-label">{boilOn ? "TWITCH: ON" : "TWITCH: OFF"}</span>
+              <span id="boil-label">{`TWITCH: ${twitchStatusText}`}</span>
             </button>
 
             <button
               id="header-launch-btn"
               type="button"
-              onClick={() => setModalOpen(true)}
-              className="ink-btn fl-bg-ink fl-text-paper font-mono text-[10px] sm:text-xs font-bold tracking-[0.14em] uppercase px-3.5 py-1.5 rounded-sm fl-focus-ring"
+              onClick={() => {
+                if (document.activeElement instanceof HTMLElement) {
+                  lastFocusedRef.current = document.activeElement
+                }
+                setModalOpen(true)
+              }}
+              className={`font-mono text-[10px] sm:text-xs font-bold tracking-[0.14em] uppercase px-3.5 py-1.5 rounded-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                activeScene.inverted
+                  ? "ink-btn-inverted focus-visible:outline-background"
+                  : "ink-btn bg-foreground text-background focus-visible:outline-foreground"
+              }`}
             >
               Launch
             </button>
@@ -427,12 +372,9 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
                 e.preventDefault()
                 swiftJumpTo(scene.id)
               }}
-              className={`rail-dot w-2 h-2 rounded-full border fl-border-ink transition-all fl-focus-ring ${
-                isCurrent ? "is-active" : ""
+              className={`rail-dot w-2 h-2 rounded-full border border-frame transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
+                isCurrent ? "is-active bg-primary" : "bg-background/85"
               }`}
-              style={{
-                backgroundColor: isCurrent ? "var(--accent)" : "rgba(244, 241, 232, 0.82)",
-              }}
             />
           )
         })}
@@ -444,25 +386,26 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
       {modalOpen && (
         <div
           id="launch-modal"
+          ref={modalRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="launch-modal-title"
-          className="fixed inset-0 z-[130] flex items-center justify-center p-4"
-          style={{ backgroundColor: "rgba(13, 13, 12, 0.78)" }}
+          tabIndex={-1}
+          className="fl-modal-backdrop fixed inset-0 z-[130] flex items-center justify-center p-4"
           onClick={() => setModalOpen(false)}
         >
           <div
             className="ink-frame tex-paper w-full max-w-lg p-6 sm:p-8 relative"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 pb-4 border-b-2 fl-border-ink">
-              <div>
-                <p className="font-mono text-[11px] tracking-[0.2em] uppercase fl-text-ink-muted">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b-2 border-frame">
+              <div className="min-w-0">
+                <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
                   {"//"} LAUNCH WORKSPACE
                 </p>
                 <h2
                   id="launch-modal-title"
-                  className="font-serif font-black text-2xl sm:text-3xl fl-text-ink mt-1"
+                  className="font-serif font-black text-2xl sm:text-3xl text-foreground mt-1"
                 >
                   Pick a starting deck.
                 </h2>
@@ -472,7 +415,7 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close launch dialog"
-                className="ink-btn fl-bg-paper fl-text-ink font-mono text-xs font-bold px-2.5 py-1"
+                className="ink-btn bg-background text-foreground font-mono text-xs font-bold px-2.5 py-1 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground shrink-0"
               >
                 ESC
               </button>
@@ -483,46 +426,50 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
                 id="modal-open-library"
                 href="/subjects"
                 onClick={() => setModalOpen(false)}
-                className="ink-btn-gold w-full flex items-center justify-between px-4 py-3 font-mono text-xs font-bold tracking-[0.12em] uppercase"
+                className="ink-btn-gold w-full flex items-center justify-between gap-3 px-4 py-3 font-mono text-xs font-bold tracking-[0.12em] uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 <span>Open Subject Library &amp; Importer</span>
-                <span>→</span>
+                <span aria-hidden="true">→</span>
               </Link>
 
               <Link
                 id="modal-open-sysprog"
                 href="/?subject=system-programming"
                 onClick={() => setModalOpen(false)}
-                className="ink-btn w-full flex items-center justify-between fl-bg-paper fl-text-ink px-4 py-3 font-mono text-xs font-semibold"
+                className="ink-btn w-full flex items-center justify-between gap-3 bg-background text-foreground px-4 py-3 font-mono text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 <span>System Programming</span>
-                <span className="fl-text-ink-muted">200 Qs · Diagrams</span>
+                <span className="text-muted-foreground shrink-0">200 Qs · Diagrams</span>
               </Link>
 
               <Link
                 id="modal-open-robotics"
                 href="/?subject=robotics-engineering"
                 onClick={() => setModalOpen(false)}
-                className="ink-btn w-full flex items-center justify-between fl-bg-paper fl-text-ink px-4 py-3 font-mono text-xs font-semibold"
+                className="ink-btn w-full flex items-center justify-between gap-3 bg-background text-foreground px-4 py-3 font-mono text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 <span>Robotics Engineering</span>
-                <span className="fl-text-ink-muted">160 Qs · KaTeX</span>
+                <span className="text-muted-foreground shrink-0">160 Qs · KaTeX</span>
               </Link>
 
               <Link
                 id="modal-open-arabic"
                 href="/?subject=feasibility-study"
                 onClick={() => setModalOpen(false)}
-                className="ink-btn w-full flex items-center justify-between fl-bg-paper fl-text-ink px-4 py-3 font-mono text-xs font-semibold"
+                className="ink-btn w-full flex items-center justify-between gap-3 bg-background text-foreground px-4 py-3 font-mono text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 <span>Economic Feasibility (Arabic RTL)</span>
-                <span className="fl-text-ink-muted">20 Qs · 30 Cards</span>
+                <span className="text-muted-foreground shrink-0">20 Qs · 30 Cards</span>
               </Link>
             </div>
 
-            <div className="mt-5 pt-4 border-t border-black/20 flex items-center justify-between font-mono text-[11px] fl-text-ink-muted">
+            <div className="mt-5 pt-4 border-t border-frame/20 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
               <span>LOCAL-FIRST · NO SIGN-UP REQUIRED</span>
-              <Link href="/guide" onClick={() => setModalOpen(false)} className="underline fl-text-ink">
+              <Link
+                href="/guide"
+                onClick={() => setModalOpen(false)}
+                className="underline text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              >
                 Read Guide →
               </Link>
             </div>

@@ -45,27 +45,23 @@ function QuestionCardFrame({ children }: { children: React.ReactNode }) {
   const { state } = useQuestionCard()
   const streak = state.streak ?? 0
 
-  // Dynamic glow classes based on streak milestones
+  // Dynamic archival ink top stripe for streak milestones (zero blur, zero glow)
   const isSupercharged = streak >= 10
   const isCombustion = streak >= 5 && streak < 10
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 animate-slide-up w-full h-full">
-      <div 
+    <div key={state.currentQuestion?.id} className="flex flex-col flex-1 min-h-0 animate-ink-snap w-full h-full">
+      <div
         className={cn(
-          "relative bg-card border border-border flex flex-col flex-1 min-h-0 rounded shadow-xl transition-all duration-300",
+          "ink-frame relative bg-card flex flex-col flex-1 min-h-0 rounded-sm overflow-hidden transition-colors duration-200",
           isSupercharged
-            ? "border-red-500 shadow-[0_0_35px_rgba(239,68,68,0.25)] ring-1 ring-red-500/30"
+            ? "border-t-[6px] border-t-status-danger"
             : isCombustion
-              ? "border-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.15)] ring-1 ring-orange-500/20"
-              : "border-zinc-800/80 border-border"
+              ? "border-t-[6px] border-t-status-warning"
+              : ""
         )}
       >
-        {isSupercharged && (
-          <div className="absolute inset-0 bg-red-950/5 opacity-[0.03] pointer-events-none z-0 mix-blend-color-dodge animate-pulse" />
-        )}
-        <div className="scanlines absolute inset-0 opacity-20 pointer-events-none z-0" />
-        <div className="relative z-10 flex flex-col flex-1 overflow-y-auto custom-scrollbar p-4 md:p-6 lg:p-8 gap-4">
+        <div className="relative z-10 flex flex-col flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 gap-4 min-w-0">
           {children}
         </div>
       </div>
@@ -77,7 +73,7 @@ function QuestionCardFrame({ children }: { children: React.ReactNode }) {
 
 function QuestionCardHeader({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex justify-between items-start shrink-0 gap-4">
+    <div className="flex flex-wrap justify-between items-start shrink-0 gap-3 pb-3 border-b-2 border-frame/20">
       {children}
     </div>
   )
@@ -87,8 +83,8 @@ function QuestionCardCounter() {
   const { state } = useQuestionCard()
   const { currentQuestion, currentIndex } = state
   return (
-    <span className="font-mono text-[10px] tracking-[0.3em] text-zinc-500 uppercase">
-      CHALLENGE_ID: {formatLabel(currentQuestion.category ?? "")}_{String(currentIndex + 1).padStart(2, "0")}
+    <span className="ink-stamp inline-block bg-surface-deep text-foreground px-2.5 py-1 text-[10px] tracking-[0.14em] tabular-nums break-words max-w-full min-w-0">
+      CHALLENGE_ID: {formatLabel(currentQuestion.category ?? "")} #{String(currentIndex + 1).padStart(2, "0")}
     </span>
   )
 }
@@ -100,18 +96,25 @@ function QuestionCardTelemetry({
   showSkills?: boolean
   accuracyPct?: number
 }) {
-  const grade = calculateGrade(accuracyPct)
+  const { state } = useQuestionCard()
+  const { state: gameState } = useGameEngine()
+  const hasAnswered = (gameState.score + gameState.wrongAnswers) > 0
+  const grade = hasAnswered ? calculateGrade(accuracyPct) : "—"
+  void state
   return (
-    <div className="text-right shrink-0">
+    <div className="inline-flex flex-col items-end shrink-0 border-2 border-frame bg-surface-deep px-2.5 py-1 rounded-sm">
       <span
         className={cn(
-          "font-mono text-4xl font-black tracking-tighter leading-none block",
-          gradeColor(grade)
+          "font-mono text-3xl sm:text-4xl font-black tracking-tighter leading-none block tabular-nums",
+          hasAnswered ? gradeColor(grade as import("@/lib/mold-types").LetterGrade) : "text-muted-foreground"
         )}
       >
         {grade}
       </span>
-      <span className="font-mono text-[9px] tracking-widest uppercase text-[#4ae176]">
+      <span className={cn(
+        "font-mono text-[9px] font-bold tracking-[0.14em] uppercase",
+        hasAnswered ? "text-status-success" : "text-muted-foreground"
+      )}>
         {showSkills ? "MASTERY_TELEMETRY" : "CURRENT_PERFORMANCE"}
       </span>
     </div>
@@ -150,8 +153,11 @@ function QuestionCardHtmlContent() {
   const parts = React.useMemo(() => parseRichTextParts(currentQuestion.question), [currentQuestion.question])
 
   return (
-    <div className="space-y-2 shrink-0">
-      <h2 className="font-sans text-xl md:text-2xl font-bold text-foreground leading-tight tracking-tight text-pretty select-text">
+    <div className="space-y-2 shrink-0 min-w-0">
+      <h2
+        dir="auto"
+        className="font-serif text-xl sm:text-2xl font-bold text-foreground leading-snug tracking-tight text-pretty select-text break-words"
+      >
         <span id={currentQuestion.id}>
           {hasDedicatedDiagram ? (
             <span dangerouslySetInnerHTML={{
@@ -168,7 +174,7 @@ function QuestionCardHtmlContent() {
           )}
         </span>
       </h2>
-      <p className="font-mono text-[11px] text-zinc-500 uppercase tracking-widest">
+      <p className="font-mono text-[11px] font-bold text-muted-foreground uppercase tracking-[0.16em]">
         {currentQuestion.difficulty} &mdash; {currentQuestion.type === "TrueFalse" ? "True / False" : "MCQ"}
       </p>
     </div>
@@ -202,20 +208,20 @@ function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | "below"
   const isSingle = activeVisualsCount === 1
 
   const inner = (
-    <div className="flex flex-col gap-2 h-full min-h-0 w-full">
-      <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-zinc-500 select-none shrink-0">
+    <div className="flex flex-col gap-2 h-full min-h-0 w-full min-w-0">
+      <span className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase text-muted-foreground select-none shrink-0">
         VISUAL_SPECIMEN_PANEL
       </span>
       <div className={cn(
-        "flex-1 flex flex-col gap-4 pr-2 custom-scrollbar min-h-0 w-full",
-        mode === "below" 
-          ? "max-h-[320px] overflow-y-auto" 
+        "flex-1 flex flex-col gap-4 pr-1 min-h-0 w-full min-w-0",
+        mode === "below"
+          ? "max-h-[320px] overflow-y-auto"
           : "h-full overflow-y-auto"
       )}>
         {/* Section 1: Diagram */}
         {chart && (
           <div className={cn(
-            "flex flex-col gap-1.5 w-full",
+            "flex flex-col gap-1.5 w-full min-w-0",
             mode === "below"
               ? isSingle
                 ? "shrink-0 min-h-[280px] h-[280px]"
@@ -224,11 +230,11 @@ function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | "below"
                 ? "flex-1 min-h-0 h-full"
                 : "shrink-0 min-h-[300px] h-[300px]"
           )}>
-            <span className="font-mono text-[9px] tracking-wider text-muted-foreground/80 uppercase select-none shrink-0">
+            <span className="font-mono text-[9px] font-bold tracking-[0.14em] text-muted-foreground uppercase select-none shrink-0">
               [VISUAL_1: MERMAID_DIAGRAM]
             </span>
-            <div 
-              className="bg-panel border border-border p-3 flex-1 overflow-auto rounded relative w-full h-full"
+            <div
+              className="bg-surface-deep border-2 border-frame p-3 flex-1 overflow-auto rounded-sm relative w-full h-full"
             >
               <MermaidDiagram
                 chart={chart}
@@ -242,7 +248,7 @@ function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | "below"
         {/* Section 2: LaTeX (centered KaTeX display block) */}
         {hasVisualLatex && (
           <div className={cn(
-            "flex flex-col gap-1.5 w-full",
+            "flex flex-col gap-1.5 w-full min-w-0",
             mode === "below"
               ? isSingle
                 ? "shrink-0 min-h-[280px] h-[280px]"
@@ -251,11 +257,11 @@ function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | "below"
                 ? "flex-1 min-h-0 h-full"
                 : "shrink-0 min-h-[300px] h-[300px]"
           )}>
-            <span className="font-mono text-[9px] tracking-wider text-muted-foreground/80 uppercase select-none shrink-0">
+            <span className="font-mono text-[9px] font-bold tracking-[0.14em] text-muted-foreground uppercase select-none shrink-0">
               [VISUAL_2: LATEX_FORMULA]
             </span>
-            <div 
-              className="bg-panel border border-border p-4 text-center rounded overflow-auto text-foreground w-full h-full flex items-center justify-center"
+            <div
+              className="bg-surface-deep border-2 border-frame p-4 text-center rounded-sm overflow-auto text-foreground w-full h-full flex items-center justify-center"
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(renderMath(`$$${currentQuestion.visualLatex}$$`))
               }}
@@ -266,7 +272,7 @@ function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | "below"
         {/* Section 3: HTML Block */}
         {hasVisualHtml && (
           <div className={cn(
-            "flex flex-col gap-1.5 w-full",
+            "flex flex-col gap-1.5 w-full min-w-0",
             mode === "below"
               ? isSingle
                 ? "shrink-0 min-h-[280px] h-[280px]"
@@ -275,13 +281,14 @@ function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | "below"
                 ? "flex-1 min-h-0 h-full"
                 : "shrink-0 min-h-[300px] h-[300px]"
           )}>
-            <span className="font-mono text-[9px] tracking-wider text-muted-foreground/80 uppercase select-none shrink-0">
+            <span className="font-mono text-[9px] font-bold tracking-[0.14em] text-muted-foreground uppercase select-none shrink-0">
               [VISUAL_3: SPECIMEN_HTML]
             </span>
-            <div 
-              className="bg-panel border border-border p-4 rounded text-left text-sm text-foreground overflow-auto font-sans w-full h-full"
+            <div
+              dir="auto"
+              className="bg-surface-deep border-2 border-frame p-4 rounded-sm text-start text-sm text-foreground overflow-auto font-sans w-full h-full break-words"
               dangerouslySetInnerHTML={{
-                __html: renderMath(DOMPurify.sanitize(currentQuestion.visualHtml ?? ""))
+                __html: DOMPurify.sanitize(renderMath(currentQuestion.visualHtml ?? ""))
               }}
             />
           </div>
@@ -385,61 +392,88 @@ function OptionButton({
     return `+1 STREAK! 📈`
   }
 
+  const ariaStatusSuffix = !isRevealed
+    ? ""
+    : isCorrect && isSelected
+      ? ", Your answer — Correct"
+      : isCorrect
+        ? ", Correct answer"
+        : isWrong
+          ? ", Your answer — Incorrect"
+          : ""
+
   return (
-    <button type="button"
+    <button
+      type="button"
       role="radio"
       {...checkedProps}
       disabled={isRevealed}
-      aria-label={`Option ${label}: ${text ?? label}`}
+      aria-label={`Option ${label}: ${text ?? label}${ariaStatusSuffix}`}
       title={`Select Option ${label} (Press ${idx + 1} or ${label})`}
       onClick={onSelect}
       className={cn(
-        "relative flex items-start justify-between p-4 text-left transition-all duration-100 btn-depress group shrink-0 border border-border/50",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        !isRevealed && !isSelected && "bg-secondary/70 hover:bg-secondary border-l-4 border-l-transparent hover:border-l-primary/50",
-        !isRevealed && isSelected && "bg-secondary border-l-4 border-l-primary glow-primary",
-        isRevealed && isCorrect && "bg-emerald-500/10 border-l-4 border-l-emerald-500",
-        isRevealed && isWrong && "bg-destructive/10 border-l-4 border-l-destructive",
-        isDimmed && "bg-secondary/40 border-l-4 border-l-transparent",
+        "relative flex items-start justify-between gap-3 p-3.5 sm:p-4 text-start w-full min-w-0 group shrink-0 cursor-pointer disabled:cursor-default",
+        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+        !isRevealed && !isSelected && "ink-btn bg-card hover:bg-secondary text-foreground border-l-4 border-l-frame",
+        !isRevealed && isSelected && "ink-btn bg-primary/15 text-foreground border-l-[6px] border-l-primary",
+        isRevealed && isCorrect && "bg-status-success/10 text-foreground border-2 border-status-success border-l-[6px] rounded-sm animate-ink-correct",
+        isRevealed && isWrong && "bg-status-danger/10 text-foreground border-2 border-status-danger border-l-[6px] rounded-sm animate-ink-wrong",
+        isDimmed && "bg-surface-deep/60 text-muted-foreground border-2 border-border rounded-sm",
       )}
     >
       <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className={cn(
-            "font-mono text-[10px] tracking-widest uppercase",
-            !isRevealed && isSelected ? "text-primary font-bold" :
-              isRevealed && isCorrect ? "text-emerald-600 dark:text-emerald-400 font-bold" :
-                isRevealed && isWrong ? "text-destructive font-bold" :
+            "font-mono text-[10px] tracking-[0.14em] uppercase font-bold",
+            !isRevealed && isSelected ? "text-foreground" :
+              isRevealed && isCorrect ? "text-status-success" :
+                isRevealed && isWrong ? "text-status-danger" :
                   "text-muted-foreground"
           )}>
             OPTION_{String(idx + 1).padStart(2, "0")}
           </span>
-          <span 
-            className="font-mono text-[9px] font-bold px-1 py-0.2 bg-secondary text-muted-foreground border border-border rounded select-none group-hover:border-primary/40 group-hover:text-primary transition-colors" 
+          <span
+            className="font-mono text-[9px] font-bold px-1.5 py-0.5 bg-surface-deep text-foreground border-2 border-frame rounded-sm select-none leading-none"
             aria-hidden="true"
           >
             [{idx + 1}]
           </span>
+          {!isRevealed && isSelected && (
+            <span className="ink-stamp bg-primary text-primary-foreground px-1.5 py-0.5 text-[9px] leading-none">
+              → SELECTED
+            </span>
+          )}
+          {isRevealed && isCorrect && (
+            <span className="ink-stamp bg-status-success text-status-success-foreground border-status-success px-1.5 py-0.5 text-[9px] leading-none">
+              ✓ CORRECT
+            </span>
+          )}
+          {isRevealed && isWrong && (
+            <span className="ink-stamp bg-status-danger text-status-danger-foreground border-status-danger px-1.5 py-0.5 text-[9px] leading-none">
+              ✕ INCORRECT
+            </span>
+          )}
         </div>
         <span
+          dir="auto"
           className={cn(
-            "font-sans text-sm font-bold leading-snug",
-            !isRevealed && isSelected ? "text-foreground font-extrabold" :
-              isRevealed && isCorrect ? "text-emerald-600 dark:text-emerald-400 font-extrabold" :
-                isRevealed && isWrong ? "text-destructive font-extrabold" :
+            "font-sans text-sm leading-snug break-words min-w-0",
+            !isRevealed && isSelected ? "text-foreground font-bold" :
+              isRevealed && isCorrect ? "text-foreground font-bold" :
+                isRevealed && isWrong ? "text-foreground font-bold" :
                   isDimmed ? "text-muted-foreground font-medium" :
-                    "text-foreground"
+                    "text-foreground font-semibold"
           )}
           dangerouslySetInnerHTML={{
             __html: DOMPurify.sanitize(renderMath(text ?? label))
           }}
         />
       </div>
-      <div className="ml-3 mt-0.5 shrink-0">
-        {isRevealed && isCorrect && <CheckCircleIcon className="w-5 h-5 text-emerald-500" />}
-        {isRevealed && isWrong && <XIcon className="w-5 h-5 text-destructive" />}
-        {!isRevealed && isSelected && <CheckCircleIcon className="w-5 h-5 text-primary" />}
-        {!isRevealed && !isSelected && <RadioIcon className="w-5 h-5 text-muted-foreground/40" />}
+      <div className="ms-2 mt-0.5 shrink-0" aria-hidden="true">
+        {isRevealed && isCorrect && <CheckCircleIcon className="w-5 h-5 text-status-success" />}
+        {isRevealed && isWrong && <XIcon className="w-5 h-5 text-status-danger" />}
+        {!isRevealed && isSelected && <CheckCircleIcon className="w-5 h-5 text-foreground" />}
+        {!isRevealed && !isSelected && <RadioIcon className="w-5 h-5 text-muted-foreground" />}
       </div>
       {isRevealed && isCorrect && isSelected && (
         <>
@@ -454,7 +488,10 @@ function OptionButton({
               animation: floatUp 1.8s ease-in-out forwards;
             }
           `}</style>
-          <span className="absolute -top-4 right-10 bg-primary text-primary-foreground font-mono text-[9px] font-black px-2 py-0.5 rounded shadow-md animate-float-up pointer-events-none select-none z-30 uppercase tracking-wider">
+          <span
+            aria-hidden="true"
+            className="ink-stamp absolute -top-4 right-10 bg-primary text-primary-foreground text-[9px] font-black px-2 py-0.5 animate-float-up pointer-events-none select-none z-30"
+          >
             {getFloatText()}
           </span>
         </>
@@ -472,9 +509,22 @@ function QuestionCardFooter({ showHint = false }: { showHint?: boolean }) {
   const { state: gameState } = useGameEngine()
   const { currentQuestion, isRevealed, hintTimeRemaining } = state
   const streak = gameState.streak
+  const footerRef = React.useRef<HTMLDivElement | null>(null)
 
   const hasHint = showHint && !!currentQuestion.hint
   const hasExplanation = isRevealed && !!currentQuestion.explanation
+
+  React.useEffect(() => {
+    if (!hasExplanation || !footerRef.current) return
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    footerRef.current.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      block: "nearest",
+    })
+  }, [hasExplanation, currentQuestion.id])
 
   if (!hasHint && !hasExplanation) return null
 
@@ -482,41 +532,57 @@ function QuestionCardFooter({ showHint = false }: { showHint?: boolean }) {
 
   return (
     <div
+      ref={footerRef}
       role="region"
       aria-label={hasExplanation ? "System Explanation" : "System Hint"}
       aria-live="polite"
-      className="bg-secondary/70 border border-border rounded p-4 flex items-start gap-3.5 animate-slide-up shadow-sm shrink-0 mt-3"
+      className={cn(
+        "ink-frame-sm bg-surface-deep border-l-[6px] rounded-sm p-4 flex items-start gap-3.5 animate-slide-up shrink-0 mt-3 min-w-0",
+        hasExplanation ? "border-l-status-success" : "border-l-status-info"
+      )}
     >
-      <LightbulbIcon className="w-5 h-5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-      <div className="space-y-1.5 flex-1 min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-1.5">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-bold tracking-widest text-foreground uppercase">
-              {hasExplanation ? "SYSTEM_EXPLANATION" : "SYSTEM_HINT"}
+      <LightbulbIcon
+        className={cn(
+          "w-5 h-5 mt-0.5 shrink-0",
+          hasExplanation ? "text-status-success" : "text-status-info"
+        )}
+        aria-hidden="true"
+      />
+      <div className="space-y-2 flex-1 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-border pb-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={cn(
+              "ink-stamp px-2 py-0.5 text-[10px] leading-none",
+              hasExplanation
+                ? "bg-status-success text-status-success-foreground border-status-success"
+                : "bg-status-info text-status-info-foreground border-status-info"
+            )}>
+              {hasExplanation ? "✓ SYSTEM_EXPLANATION" : "? SYSTEM_HINT"}
             </span>
             {streak >= 3 && (
               <span className={cn(
-                "font-mono text-[9px] font-bold uppercase tracking-wider animate-pulse",
-                streak >= 12 ? "text-emerald-600 dark:text-emerald-400" : streak >= 8 ? "text-destructive" : streak >= 5 ? "text-orange-500" : "text-primary"
+                "font-mono text-[9px] font-bold uppercase tracking-[0.12em] animate-pulse tabular-nums",
+                streak >= 12 ? "text-status-success" : streak >= 8 ? "text-status-danger" : streak >= 5 ? "text-status-warning" : "text-status-info"
               )}>
-                {streak >= 12 
-                  ? `⚡ MASTERY ACTIVE ×${streak}` 
-                  : streak >= 8 
-                    ? `⚡ OVERCLOCK MODE ×${streak}` 
-                    : streak >= 5 
-                      ? `🔥 PRECISION BURST ×${streak}` 
+                {streak >= 12
+                  ? `⚡ MASTERY ACTIVE ×${streak}`
+                  : streak >= 8
+                    ? `⚡ OVERCLOCK MODE ×${streak}`
+                    : streak >= 5
+                      ? `🔥 PRECISION BURST ×${streak}`
                       : `🔥 LOCKED IN ×${streak}`}
               </span>
             )}
           </div>
           {showCountdown && (
-            <span className="font-mono text-[9px] text-amber-600 dark:text-amber-400 font-bold tracking-widest uppercase animate-pulse">
+            <span className="font-mono text-[9px] text-status-warning font-bold tracking-[0.14em] uppercase animate-pulse tabular-nums">
               EXPIRING IN {hintTimeRemaining}S
             </span>
           )}
         </div>
         <p
-          className="font-sans text-xs md:text-sm text-foreground leading-relaxed select-text font-medium"
+          dir="auto"
+          className="font-sans text-xs md:text-sm text-foreground leading-relaxed select-text font-medium break-words"
           dangerouslySetInnerHTML={{
             __html: DOMPurify.sanitize(renderMath(hasExplanation ? currentQuestion.explanation ?? "" : currentQuestion.hint ?? ""))
           }}

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { formatTime } from "@/lib/mold-types"
+import { formatTime, gradeColor, gradeBgClass, type LetterGrade } from "@/lib/mold-types"
 import { cn } from "@/lib/utils"
 
 // ─── Stats Grid ──────────────────────────────────────────────────────────────
@@ -13,26 +13,26 @@ export interface StatsGridProps {
 
 export function StatsGrid({ elapsedSeconds, avgTimeSec, bestStreak, xpYield }: StatsGridProps) {
   return (
-    <div className="lg:col-span-4 grid grid-cols-2 gap-[1px] bg-border">
-      <div className="bg-panel p-6 flex flex-col justify-between h-32">
-        <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">TIME ELAPSED</span>
-        <span className="font-mono text-xl text-foreground">
+    <div className="lg:col-span-4 ink-frame bg-frame grid grid-cols-2 gap-[2px] overflow-hidden rounded-sm">
+      <div className="bg-card p-4 sm:p-5 flex flex-col justify-between min-h-[7.5rem] min-w-0">
+        <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">TIME ELAPSED</span>
+        <span className="font-mono text-xl font-black text-foreground tabular-nums">
           {elapsedSeconds > 0 ? formatTime(elapsedSeconds) : "0:00"}
         </span>
       </div>
-      <div className="bg-panel p-6 flex flex-col justify-between h-32">
-        <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">AVG. TIME / QUESTION</span>
-        <span className="font-mono text-xl text-foreground">
+      <div className="bg-card p-4 sm:p-5 flex flex-col justify-between min-h-[7.5rem] min-w-0">
+        <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">AVG. TIME / QUESTION</span>
+        <span className="font-mono text-xl font-black text-foreground tabular-nums">
           {avgTimeSec !== null ? `${avgTimeSec}S` : "—"}
         </span>
       </div>
-      <div className="bg-panel p-6 flex flex-col justify-between h-32">
-        <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">BEST STREAK</span>
-        <span className="font-mono text-xl text-primary">{bestStreak}</span>
+      <div className="bg-card p-4 sm:p-5 flex flex-col justify-between min-h-[7.5rem] min-w-0">
+        <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">BEST STREAK</span>
+        <span className="font-mono text-xl font-black text-status-warning tabular-nums">{bestStreak}</span>
       </div>
-      <div className="bg-panel p-6 flex flex-col justify-between h-32">
-        <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">POINTS EARNED</span>
-        <span className="font-mono text-xl text-emerald-500">+{xpYield.toLocaleString()}</span>
+      <div className="bg-card p-4 sm:p-5 flex flex-col justify-between min-h-[7.5rem] min-w-0">
+        <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">POINTS EARNED</span>
+        <span className="font-mono text-xl font-black text-status-success tabular-nums">+{xpYield.toLocaleString()}</span>
       </div>
     </div>
   )
@@ -50,57 +50,75 @@ export interface SequenceMapProps {
 }
 
 export function SequenceMap({ pixels, total, pixelCount, score, wrongCountVal, skipCount }: SequenceMapProps) {
+  const columns = Math.max(1, Math.min(pixelCount, 20))
+
   return (
-    <div className="lg:col-span-8 bg-panel border border-border p-6 md:p-8 relative overflow-hidden">
-      <div className="scanlines absolute inset-0 pointer-events-none opacity-5" aria-hidden="true" />
+    <div className="lg:col-span-8 ink-frame bg-card p-5 sm:p-6 md:p-8 relative overflow-hidden rounded-sm min-w-0">
       <div className="relative z-10 flex flex-col gap-5">
-        <div className="flex justify-between items-center">
-          <h3 className="font-sans font-bold text-lg tracking-tight uppercase text-foreground">
+        <div className="flex flex-wrap justify-between items-center gap-2 border-b-2 border-frame/20 pb-3">
+          <h3 className="font-serif font-bold text-lg sm:text-xl tracking-tight uppercase text-foreground">
             QUESTION RESULTS MAP
           </h3>
-          <span className="font-mono text-[10px] tracking-widest text-muted-foreground">
+          <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-muted-foreground tabular-nums">
             QUESTION INDEX: {String(1).padStart(3, "0")} - {String(total).padStart(3, "0")}
           </span>
         </div>
 
         {/* Pixel grid — up to 100 cells, auto-cols to fit container */}
-        <style>{`
-          .seq-map-grid {
-            grid-template-columns: repeat(${Math.min(pixelCount, 20)}, 1fr);
-          }
-        `}</style>
-        <div className="grid gap-[4px] seq-map-grid">
+        <div
+          className="grid gap-1"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          aria-hidden="true"
+        >
           {pixels.map((state, i) => (
             <div
               key={i}
+              data-status={state}
               title={`Q${i + 1}: ${state === "correct" ? "Correct" : state === "wrong" ? "Wrong" : "Skipped"}`}
               className={cn(
-                "aspect-square rounded-[2px]",
-                state === "correct" ? "bg-[#4ae176]" :
-                  state === "wrong" ? "bg-[#93000a]" :
-                    "bg-[#353534]"
+                "aspect-square rounded-[2px] min-h-[10px]",
+                state === "correct"
+                  ? "bg-status-success border border-frame"
+                  : state === "wrong"
+                    ? "bg-status-danger border-2 border-frame"
+                    : "bg-surface-deep border border-dashed border-frame/60"
               )}
             />
           ))}
         </div>
 
-        {/* Legend */}
-        <div className="flex gap-6 flex-wrap">
+        {/* Legend (WCAG 1.4.1 symbols + borders + text labels) */}
+        <div className="flex gap-x-5 gap-y-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-[#4ae176]" />
-            <span className="font-mono text-[10px] tracking-widest text-zinc-400">
+            <span
+              className="w-4 h-4 bg-status-success text-status-success-foreground border border-frame rounded-[2px] inline-flex items-center justify-center font-mono text-[9px] font-black leading-none"
+              aria-hidden="true"
+            >
+              ✓
+            </span>
+            <span className="font-mono text-[10px] font-bold tracking-[0.12em] text-foreground tabular-nums">
               CORRECT [{score}]
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-[#93000a]" />
-            <span className="font-mono text-[10px] tracking-widest text-zinc-400">
+            <span
+              className="w-4 h-4 bg-status-danger text-status-danger-foreground border border-frame rounded-[2px] inline-flex items-center justify-center font-mono text-[9px] font-black leading-none"
+              aria-hidden="true"
+            >
+              ✕
+            </span>
+            <span className="font-mono text-[10px] font-bold tracking-[0.12em] text-foreground tabular-nums">
               WRONG [{wrongCountVal}]
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-[#353534]" />
-            <span className="font-mono text-[10px] tracking-widest text-zinc-400">
+            <span
+              className="w-4 h-4 bg-surface-deep text-foreground border border-dashed border-frame rounded-[2px] inline-flex items-center justify-center font-mono text-[9px] font-black leading-none"
+              aria-hidden="true"
+            >
+              –
+            </span>
+            <span className="font-mono text-[10px] font-bold tracking-[0.12em] text-foreground tabular-nums">
               SKIPPED [{skipCount}]
             </span>
           </div>
@@ -116,53 +134,65 @@ export interface ModulePerformanceProps {
   modules: {
     id: string
     name: string
-    pct: number
+    pct: number | null
     grade: string
   }[]
-  resolveGradeColor: (g: string) => string
+  resolveGradeColor?: (g: string) => string
 }
 
-export function ModulePerformance({ modules, resolveGradeColor }: ModulePerformanceProps) {
+export function ModulePerformance({ modules }: ModulePerformanceProps) {
   if (modules.length === 0) return null
 
   return (
     <section className="flex flex-col gap-4">
-      <style>{`
-        ${modules.map((mod) => `
-          .mod-color-${mod.id} {
-            color: ${resolveGradeColor(mod.grade)};
-          }
-          .mod-bar-fill-${mod.id} {
-            width: ${mod.pct}%;
-            background-color: ${resolveGradeColor(mod.grade)};
-          }
-        `).join("\n")}
-      `}</style>
-      <h2 className="font-sans font-bold text-xl tracking-tight uppercase text-foreground">
+      <h2 className="font-serif font-bold text-xl sm:text-2xl tracking-tight uppercase text-foreground">
         CATEGORY SUMMARY
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {modules.map((mod) => (
-          <div key={mod.id} className="bg-panel border border-border rounded p-6 relative flex flex-col gap-4 shadow-sm">
-            <span className="absolute top-2 right-2 font-mono text-[10px] text-muted-foreground font-bold">
-              {mod.id}
-            </span>
-            <h4 className="font-sans font-bold text-sm text-foreground uppercase tracking-wide">
-              {mod.name}
-            </h4>
-            <div className="space-y-2">
-              <div className="flex justify-between items-end">
-                <span className="font-mono text-[10px] text-muted-foreground uppercase font-bold">ACCURACY</span>
-                <span className={cn("font-mono text-base font-black", `mod-color-${mod.id}`)}>
-                  {mod.grade}
+        {modules.map((mod) => {
+          const hasData = mod.pct !== null
+          const clampedPct = hasData ? Math.max(0, Math.min(100, mod.pct as number)) : 0
+          return (
+            <div key={mod.id} className="ink-frame-sm bg-card p-5 sm:p-6 flex flex-col gap-4 rounded-sm min-w-0">
+              <div className="flex items-start justify-between gap-2 min-w-0">
+                <h4 className="font-sans font-bold text-sm text-foreground uppercase tracking-wide break-words min-w-0 flex-1">
+                  {mod.name}
+                </h4>
+                <span className="ink-stamp shrink-0 bg-surface-deep text-foreground px-1.5 py-0.5 text-[9px] leading-none tabular-nums">
+                  {mod.id}
                 </span>
               </div>
-              <div className="h-[2px] w-full bg-muted rounded overflow-hidden">
-                <div className={cn("h-full transition-all duration-700 ease-out", `mod-bar-fill-${mod.id}`)} />
+              <div className="space-y-2 mt-auto">
+                <div className="flex justify-between items-end gap-2">
+                  <span className="font-mono text-[10px] text-muted-foreground uppercase font-bold tracking-[0.14em] tabular-nums">
+                    {hasData ? `ACCURACY ${clampedPct}%` : "UNANSWERED"}
+                  </span>
+                  <span className={cn("font-mono text-base font-black tabular-nums", hasData ? gradeColor(mod.grade as LetterGrade) : "text-muted-foreground")}>
+                    {mod.grade}
+                  </span>
+                </div>
+                {/* h-4 (16px) - border-2 (4px) - p-0.5 (4px) = 8px inner fill height */}
+                <div
+                  role="progressbar"
+                  aria-valuenow={clampedPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={hasData ? `${mod.name} accuracy: ${clampedPct}%` : `${mod.name}: no answered questions`}
+                  className="h-4 w-full p-0.5 bg-surface-deep border-2 border-frame rounded-sm overflow-hidden"
+                >
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      "h-full rounded-[1px] transition-all duration-700 ease-out",
+                      hasData ? gradeBgClass(mod.grade as LetterGrade) : "bg-surface-deep"
+                    )}
+                    style={{ width: `${clampedPct}%` }}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </section>
   )

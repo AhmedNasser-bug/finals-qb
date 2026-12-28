@@ -1,125 +1,64 @@
 ---
 name: hardcoded-styles-triage
-description: Systematically scans, audits, triages, and refactors hardcoded colors, arbitrary hex classes, and non-semantic Tailwind styles across the codebase to ensure 100% compliance with dynamic theme changing and dark/light modes. Use whenever asked to "triage hardcoded styles", "refactor styles", "remove hardcoded colors", "fix theme styling", "audit styling", "theme compatibility pass", "make styles dynamic", or "run daily styles pass".
+description: Systematically scans, audits, triages, and refactors hardcoded colors, arbitrary hex classes, non-semantic Tailwind scales, rgba shadows, and legacy MOLD V2 terminal classes across finals-qb to enforce 100% Archival Scratchy Ink multi-theme compliance. Use whenever asked to "triage hardcoded styles", "refactor styles", "remove hardcoded colors", "fix theme styling", "audit styling", "theme compatibility pass", "make styles dynamic", or "run daily styles pass".
+file_names:
+    - references/token-map.md
+    - scripts/triage_styles.py
 ---
-
 # Hardcoded Styles Triage & Refactor Skill (`hardcoded-styles-triage`)
 
-An autonomous, precision engineering protocol to search, isolate, and refactor hardcoded styling patterns across the MOLD V2 codebase into dynamic HSL semantic design tokens.
+Autonomous audit and refactor protocol enforcing zero hardcoded styles and zero legacy dark-terminal utilities across all **12 Archival Scratchy Ink themes** in `finals-qb`.
 
 ---
 
-## 1. Trigger & Scope Conditions
+## 1. Detection Categories (6 Classes)
 
-Trigger this skill whenever:
-- The user or a daily sleeper agent requests styling triage, theme audits, or hardcoded color elimination.
-- A new component or feature has introduced raw hex codes (`#[0-9a-fA-F]{3,8}`) or static color scales (`zinc-*`, `amber-*`, `emerald-*`).
-- Testing theme switching reveals visual clashes in alternative themes (e.g. Cyber Emerald, Crimson Dracula, Nordic Frost) or Light Mode.
+1. **Arbitrary Hex Classes (`arbitrary-hex-class`)**: `bg-[#...]`, `text-[#...]`, `border-[#...]`, `border-t-[#...]`, `ring-[#...]`, `fill-[#...]`, `stroke-[#...]`.
+2. **Raw Hex Codes (`raw-hex-code`) & SVG Hexes (`svg-hardcoded-hex`)**: Legacy MOLD V2 hexes (`#fecc17`, `#4ae176`, `#07080a`, `#101115`, `#930013`, `#ff4d4d`) AND raw Archival hexes (`#F4F1E8`, `#F4F1EA`, `#E7E1D2`, `#0D0D0C`, `#565249`, `#E5A900`, `#F7C600`).
+3. **Static Non-Semantic Palettes (`hardcoded-palette`)**: `zinc-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*`, `amber-*`, `emerald-*`, `red-*`, `orange-*`, `blue-*`, `cyan-*`, `violet-*`, `purple-*`, `rose-*`, `teal-*`, `indigo-*`, `lime-*`, `yellow-*`, `green-*`, `pink-*`, `fuchsia-*` (including `hover:`, `focus:`, `dark:`, `border-t-`, `border-l-`, `from-`, `to-`, `via-`).
+4. **Literal White / Black (`literal-white-black`)**: `text-white`, `text-black`, `bg-black` (with explicit print-only exemption inside `print-layout.tsx`).
+5. **Hardcoded RGBA Shadows (`hardcoded-rgba-shadow`)**: Any `shadow-[...rgba(...)...]`.
+6. **Legacy Terminal Classes (`legacy-terminal-class`)**: `scanlines`, `border-glow`, `border-glow-danger`, `border-glow-success`, `cta-gradient`, `input-hud`, `ghost-border`.
 
----
-
-## 2. Core Detection Categories
-
-The scanner and agent target 5 primary classes of styling regressions:
-
-1. **Arbitrary Hex Classes**:
-   - `bg-[#07080a]`, `bg-[#101115]`, `bg-[#111215]`, `bg-[#0d0e11]`, `bg-[#1b1b1f]`, `bg-[#2a2a2a]`
-   - `text-[#fecc17]`, `text-[#4ae176]`, `text-[#a4acba]`, `text-[#e5e2e1]`, `text-[#930013]`
-   - `border-[#fecc17]`, `border-[#4ae176]`, `border-[#353534]`
-2. **Static Neutral & Monochromatic Scales**:
-   - `text-zinc-300`, `text-zinc-400`, `text-zinc-500`, `text-zinc-600`, `text-zinc-700`
-   - `bg-zinc-800`, `bg-zinc-900`, `bg-zinc-950`
-   - `border-zinc-700`, `border-zinc-800`
-   - `hover:border-zinc-700/80`, `hover:bg-zinc-800/20`
-3. **Literal White / Black Classes**:
-   - `text-white`, `hover:text-white` (breaks in Light Mode)
-   - `bg-black`, `bg-black/30`, `bg-black/40`
-   - `text-black` on primary accents without `text-primary-foreground`
-4. **Hardcoded RGBA Glows & Shadows**:
-   - `shadow-[0_0_15px_rgba(254,204,23,...)]` (hardcodes amber glow; breaks in emerald/crimson/nordic themes)
-5. **Inline SVG Hardcoded Colors**:
-   - `fill="#fecc17"`, `stroke="#fecc17"` instead of `currentColor` or `hsl(var(--primary))`
+Default scan directories: `components/`, `app/`, and `lib/types/`.
 
 ---
 
-## 3. Execution Workflow
+## 2. Execution Workflow
 
 ### Step 1: Run Automated Triage Scanner
-Execute the bundled triage scanner to discover all offending files and sort by violation density:
 ```bash
-python .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py --min 1
-```
-For JSON output:
-```bash
-python .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py --json
-```
+# Full repository audit
+python3 .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py --min 1
 
-### Step 2: Select Target Component Batch
-Prioritize high-impact components based on the scan results:
-1. Core UI screens: `components/mold/home/`, `components/mold/game/`, `components/mold/subject/`
-2. Common overlays & wizards: `add-questions-wizard.tsx`, `subject-importer-steps.tsx`
-3. Shared telemetry & results: `game-header.tsx`, `results-screen-components.tsx`, `stats-screen.tsx`
+# Target specific wave files
+python3 .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py components/mold/home/top-nav-bar.tsx
 
-### Step 3: Refactor Using the Translation Matrix
-Consult `.agents/skills/hardcoded-styles-triage/references/token-map.md` and apply targeted replacements using `replace_file_content`:
+# JSON output
+python3 .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py --json
 
-| Hardcoded Pattern | Target Dynamic Semantic Token |
-|---|---|
-| `bg-[#07080a]` | `bg-card` |
-| `bg-[#0d0e11]` | `bg-card` or `bg-secondary/40` |
-| `bg-[#101115]`, `bg-[#111215]` | `bg-panel` |
-| `bg-[#121318]/50` | `hover:bg-secondary/60` |
-| `text-[#fecc17]`, `bg-[#fecc17]` | `text-primary`, `bg-primary` |
-| `text-[#4ae176]`, `bg-[#4ae176]` | `text-primary`, `bg-primary` (or `text-emerald-400` for pure semantic status) |
-| `text-[#a4acba]` | `text-muted-foreground` |
-| `text-zinc-300` | `text-foreground` |
-| `text-zinc-400`, `text-zinc-500` | `text-muted-foreground` |
-| `text-white` | `text-foreground` |
-| `text-black` (on primary badge) | `text-primary-foreground` |
-| `border-zinc-700`, `border-zinc-800` | `border-border` |
-| `hover:border-zinc-700/80` | `hover:border-primary/50` |
-| `hover:bg-zinc-800/20` | `hover:bg-secondary/60` |
-| `rgba(254, 204, 23, ...)` | `hsl(var(--primary)/...)` or `border-glow` |
-
-### Step 4: Verify Zero Regressions
-Ensure that the refactor did not break existing functionality or types:
-```bash
-# 1. Run full unit test suite (Must pass 100%)
-pnpm test
-
-# 2. Verify clean production build
-pnpm build
+# Strict CI / wave completion gate (exits 1 if total_violations > 0)
+python3 .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py --strict
 ```
 
-### Step 5: Update Triage Ledger
-Record the refactored files and count reductions in `.agents/triages/hardcoded-styles-registry.json`.
+### Step 2: Refactor Using the Translation Matrix
+Consult [references/token-map.md](./references/token-map.md) and [archival-ink-design-system](../archival-ink-design-system/SKILL.md). Replace offending classes with dynamic semantic tokens and Archival Scratchy Ink primitives (`.tex-surface*`, `.ink-frame*`, `.ink-btn*`, `.ink-input`).
+
+### Step 3: Verify Zero Regressions (PNPM Only, Semicolon Chaining)
+```bash
+python3 .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py --strict <modified_files>
+pnpm lint ; pnpm test
+rm -rf .next ; pnpm build
+```
+
+### Step 4: Update Triage Ledger
+Record completed wave/batch reductions in `.agents/triages/hardcoded-styles-registry.json`.
 
 ---
 
-## 4. Ledger File Schema (`.agents/triages/hardcoded-styles-registry.json`)
-
-```json
-{
-  "lastAudit": "2026-09-18T18:00:00Z",
-  "totalRefactorsCompleted": 12,
-  "history": [
-    {
-      "date": "2026-09-18",
-      "component": "components/mold/subject/subject-importer-steps.tsx",
-      "violationsRemoved": 42,
-      "tokensApplied": ["bg-card", "bg-panel", "text-foreground", "text-muted-foreground", "text-primary", "border-primary"],
-      "testsPassing": true
-    }
-  ]
-}
-```
-
----
-
-## 5. Completion Checklist
-- [ ] Automated scan completed.
-- [ ] Target file refactored using semantic HSL tokens.
-- [ ] No raw hex classes remaining in target file.
+## 3. Completion Checklist
+- [ ] Automated scan completed across target files (or full repo for final gate).
+- [ ] `triage_styles.py --strict` exits 0 with **0 violations**.
+- [ ] `pnpm lint` exits 0.
 - [ ] `pnpm test` passes 100% with 0 failures.
-- [ ] `pnpm build` compiles cleanly.
 - [ ] Triage ledger updated.

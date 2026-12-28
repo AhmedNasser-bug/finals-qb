@@ -29,7 +29,7 @@ export function SetupPanel({
 
   return (
     <section className={cn("flex flex-col gap-4", className)}>
-      <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase font-semibold">
+      <h2 className="text-[11px] font-mono tracking-[0.16em] text-muted-foreground uppercase font-bold">
         Configuration
       </h2>
 

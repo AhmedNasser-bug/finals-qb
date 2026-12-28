@@ -4,18 +4,19 @@ export interface SceneMeta {
   tempo: number
   label: string
   railTitle: string
+  inverted?: boolean
 }
 
 export const LANDING_SCENES: SceneMeta[] = [
   { id: "s-01", idx: 0, tempo: 165, label: "01 / 09 · CALM", railTitle: "01 · Calm" },
-  { id: "s-02", idx: 1, tempo: 145, label: "02 / 09 · PRACTICE", railTitle: "02 · Practice" },
+  { id: "s-02", idx: 1, tempo: 145, label: "02 / 09 · PRACTICE", railTitle: "02 · Practice", inverted: true },
   { id: "s-03", idx: 2, tempo: 135, label: "03 / 09 · KEEP YOURS", railTitle: "03 · Keep Yours" },
-  { id: "s-04", idx: 3, tempo: 125, label: "04 / 09 · SHARE CLASS", railTitle: "04 · Share Class" },
+  { id: "s-04", idx: 3, tempo: 125, label: "04 / 09 · SHARE CLASS", railTitle: "04 · Share Class", inverted: true },
   { id: "s-05", idx: 4, tempo: 115, label: "05 / 09 · FOCUS & PRINT", railTitle: "05 · Focus & Print" },
   { id: "s-06", idx: 5, tempo: 105, label: "06 / 09 · ANY AI $0", railTitle: "06 · Any AI $0" },
-  { id: "s-07", idx: 6, tempo: 95, label: "07 / 09 · STUDY MAP", railTitle: "07 · Study Map" },
+  { id: "s-07", idx: 6, tempo: 95, label: "07 / 09 · STUDY MAP", railTitle: "07 · Study Map", inverted: true },
   { id: "s-08", idx: 7, tempo: 120, label: "08 / 09 · PLANS", railTitle: "08 · Plans" },
-  { id: "s-09", idx: 8, tempo: 150, label: "09 / 09 · FINALS READY", railTitle: "09 · Finals Ready" },
+  { id: "s-09", idx: 8, tempo: 150, label: "09 / 09 · FINALS READY", railTitle: "09 · Finals Ready", inverted: true },
 ]
 
 export const QUICKSTART_AI_PROMPT = `Generate a valid Finalist FullSubjectData JSON object for "[YOUR COURSE]".
@@ -110,7 +111,7 @@ export const LANDING_FAQS: LandingFaqItem[] = [
     id: "faq-free",
     question: "How does pricing work?",
     answer:
-      "The core Finalist engine is free forever with zero account wall. All 7 game modes, all 11 preloaded courses (848 questions and 324 flashcards), SM-2 flashcards, and unlimited BYO JSON imports cost $0. Finalists AI Pass is strictly optional for one-click server-side AI syllabus generation.",
+      "The core Finalist engine is free forever with zero account wall. All 7 game modes, all 11 preloaded courses (848 questions and 324 flashcards), SM-2 flashcards, and unlimited BYO JSON imports cost $0. Finalist AI Pass is strictly optional for one-click server-side AI syllabus generation.",
   },
   {
     id: "faq-start",
@@ -134,6 +135,6 @@ export const LANDING_FAQS: LandingFaqItem[] = [
     id: "faq-share",
     question: "Can I share a generated bank with classmates?",
     answer:
-      "Yes. Export any course as a compressed #share= URL or scannable QR code. Anyone who opens the link imports the exact deck in one click without signing up.",
+      "Yes. Export any course as a compressed #share= URL or downloadable JSON file. Anyone who opens the link imports the exact deck in one click without signing up.",
   },
 ]

@@ -71,10 +71,20 @@ export default function SubjectsPage() {
 
   if (view === "loading") {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <span className="text-xs font-mono text-muted-foreground tracking-widest animate-pulse">
-          INITIALISING...
-        </span>
+      <div className="min-h-screen tex-surface flex items-center justify-center p-4">
+        <div
+          role="status"
+          aria-live="polite"
+          className="ink-frame-sm bg-card px-5 py-3 flex items-center gap-3 rounded-sm"
+        >
+          <span
+            className="w-2 h-2 rounded-full bg-primary border border-frame animate-pulse shrink-0"
+            aria-hidden="true"
+          />
+          <span className="text-xs font-mono font-bold uppercase text-foreground tracking-[0.18em]">
+            INITIALISING...
+          </span>
+        </div>
       </div>
     )
   }

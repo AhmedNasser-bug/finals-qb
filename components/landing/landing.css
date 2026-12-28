@@ -1,158 +1,59 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   FINALIST · 9-Scene 3D Parallax Cardstock Fold & Twitchy Ink-Boil Styles
-   Scoped cleanly under .fl-landing so MOLD V2 app routes remain untouched.
-   Explicitly overrides app/globals.css `* { border-radius: 0 !important; }`
-   for intentional pill/rounded badges and dots.
+   FINALIST · 9-Scene 3D Parallax Cardstock Fold Styles
+   Unified with app/globals.css archival ink surfaces, borders, buttons,
+   textures, FAQ accordion, and global InkAtmosphereLayer (#scratch-canvas).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .fl-landing {
-  --paper: #f4f1ea;
-  --paper-deep: #e7e1d2;
-  --ink: #0d0d0c;
-  --ink-muted: #565249;
-  --accent: #e5a900;
-  --accent-bright: #f7c600;
+  /* Semantic aliases mapped to the active Archival Print-Edition theme */
+  --paper: hsl(var(--background));
+  --paper-deep: hsl(var(--surface-deep));
+  --ink: hsl(var(--foreground));
+  --ink-muted: hsl(var(--muted-foreground));
+  --accent: hsl(var(--primary));
+  --accent-bright: hsl(var(--primary-bright));
+  /* Deep physical shadow base stays dark in both light and dark modes */
+  --fold-shadow: var(--foreground);
 
   position: relative;
   width: 100%;
   min-height: 100vh;
   background-color: var(--paper);
   color: var(--ink);
-  font-family: "Space Grotesk", var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
+[data-theme-mode="dark"] .fl-landing {
+  --fold-shadow: var(--background);
+}
+
 .fl-landing .font-serif {
-  font-family: "Playfair Display", Georgia, serif !important;
+  font-family: var(--font-serif);
   font-variant-numeric: lining-nums;
 }
 
 .fl-landing .font-sans {
-  font-family: "Space Grotesk", var(--font-geist-sans), system-ui, sans-serif !important;
+  font-family: var(--font-sans);
 }
 
 .fl-landing .font-mono {
-  font-family: "JetBrains Mono", var(--font-geist-mono), monospace !important;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .fl-landing ::selection {
-  background-color: var(--accent);
-  color: var(--ink);
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }
 
-/* Override globals.css `* { border-radius: 0 !important; }` for intentional pills/dots */
-.fl-landing .rounded-full {
-  border-radius: 9999px !important;
-}
-
-.fl-landing .rounded-sm {
-  border-radius: 2px !important;
-}
-
-.fl-landing .rounded-\[2px\] {
-  border-radius: 2px !important;
-}
-
-/* Scoped color utilities matching Tailwind config from template */
-.fl-bg-paper { background-color: var(--paper); }
-.fl-bg-paper-deep { background-color: var(--paper-deep); }
-.fl-bg-ink { background-color: var(--ink); }
-.fl-bg-gold { background-color: var(--accent); }
-.fl-bg-gold-bright { background-color: var(--accent-bright); }
-.fl-text-paper { color: var(--paper); }
-.fl-text-ink { color: var(--ink); }
-.fl-text-ink-muted { color: var(--ink-muted); }
-.fl-text-gold { color: var(--accent); }
-.fl-border-ink { border-color: var(--ink); }
-
-.fl-focus-ring:focus-visible {
-  outline: 2px solid var(--accent) !important;
-  outline-offset: 2px !important;
+.fl-modal-backdrop {
+  background-color: hsl(var(--scrim) / 0.78);
 }
 
 /* ============================================================
-   1. MULTI-TIER TWITCHY INK-BOIL FILTERS (DYNAMIC TEMPO)
-   ============================================================ */
-.fl-landing[data-boil="on"][data-boil-frame="0"] .ink-boil { filter: url(#ink-boil-0); }
-.fl-landing[data-boil="on"][data-boil-frame="1"] .ink-boil { filter: url(#ink-boil-1); }
-.fl-landing[data-boil="on"][data-boil-frame="2"] .ink-boil { filter: url(#ink-boil-2); }
-
-.fl-landing[data-boil="on"][data-boil-frame="0"] .ink-boil-twitch { filter: url(#ink-twitch-0); }
-.fl-landing[data-boil="on"][data-boil-frame="1"] .ink-boil-twitch { filter: url(#ink-twitch-1); }
-.fl-landing[data-boil="on"][data-boil-frame="2"] .ink-boil-twitch { filter: url(#ink-twitch-2); }
-
-.fl-landing[data-boil="off"] .ink-boil,
-.fl-landing[data-boil="off"] .ink-boil-twitch {
-  filter: none !important;
-}
-
-/* ============================================================
-   2. TACTILE CROSSHATCH & PAPER TEXTURE PLANES
-   ============================================================ */
-.tex-paper {
-  background-color: var(--paper);
-  color: var(--ink);
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(13, 13, 12, 0.048) 0px,
-      rgba(13, 13, 12, 0.048) 1px,
-      transparent 1px,
-      transparent 7px
-    ),
-    repeating-linear-gradient(
-      45deg,
-      rgba(13, 13, 12, 0.025) 0px,
-      rgba(13, 13, 12, 0.025) 1px,
-      transparent 1px,
-      transparent 11px
-    );
-}
-
-.tex-paper-deep {
-  background-color: var(--paper-deep);
-  color: var(--ink);
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(13, 13, 12, 0.06) 0px,
-      rgba(13, 13, 12, 0.06) 1px,
-      transparent 1px,
-      transparent 6px
-    ),
-    repeating-linear-gradient(
-      45deg,
-      rgba(229, 169, 0, 0.05) 0px,
-      rgba(229, 169, 0, 0.05) 1px,
-      transparent 1px,
-      transparent 13px
-    );
-}
-
-.tex-obsidian {
-  background-color: var(--ink);
-  color: var(--paper);
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(244, 241, 232, 0.06) 0px,
-      rgba(244, 241, 232, 0.06) 1px,
-      transparent 1px,
-      transparent 8px
-    ),
-    repeating-linear-gradient(
-      45deg,
-      rgba(229, 169, 0, 0.05) 0px,
-      rgba(229, 169, 0, 0.05) 1px,
-      transparent 1px,
-      transparent 14px
-    );
-}
-
-/* ============================================================
-   3. 3D PARALLAX CARDSTOCK FOLDING SYSTEM
+   1. 3D PARALLAX CARDSTOCK FOLDING SYSTEM
    ============================================================ */
 .fold-wrap {
   position: relative;
@@ -174,7 +75,11 @@
   transform-origin: center top;
   will-change: transform;
   overflow-x: clip;
-  box-shadow: 0 -22px 50px rgba(13, 13, 12, 0.28);
+  box-shadow: 0 -22px 50px hsl(var(--fold-shadow) / 0.28);
+}
+
+html[data-shadows="off"] .fl-landing .fold-sheet {
+  box-shadow: none;
 }
 
 .fold-shade {
@@ -185,8 +90,8 @@
   opacity: 0;
   background: linear-gradient(
     180deg,
-    rgba(13, 13, 12, 0.25) 0%,
-    rgba(13, 13, 12, 0.72) 100%
+    hsl(var(--fold-shadow) / 0.25) 0%,
+    hsl(var(--fold-shadow) / 0.72) 100%
   );
   will-change: opacity;
 }
@@ -207,70 +112,8 @@
 }
 
 /* ============================================================
-   4. HARD-INK CARDS, BUTTONS & SCRIBBLE PATHS
+   2. SCRIBBLE PATH REVEALS & PROGRESSION RAIL
    ============================================================ */
-.ink-frame {
-  border: 2.5px solid var(--ink);
-  box-shadow: 7px 7px 0 var(--ink);
-}
-
-.ink-frame-dark {
-  border: 2.5px solid rgba(244, 241, 232, 0.85);
-  box-shadow: 7px 7px 0 var(--accent);
-}
-
-.ink-btn {
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, color 0.14s ease;
-}
-
-.ink-btn:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
-}
-
-.ink-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
-.ink-btn-gold {
-  background-color: var(--accent);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
-}
-
-.ink-btn-gold:hover {
-  background-color: var(--accent-bright);
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
-}
-
-.ink-btn-gold:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
-.ink-btn-paper {
-  background-color: var(--paper);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--accent);
-  cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
-}
-
-.ink-btn-paper:hover {
-  background-color: var(--accent-bright);
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--accent);
-}
-
 .draw-path {
   stroke-dasharray: 900;
   stroke-dashoffset: 900;
@@ -281,53 +124,31 @@
   stroke-dashoffset: 0;
 }
 
-#scratch-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 120;
-  opacity: 0.45;
-  mix-blend-mode: multiply;
-}
-
-.faq-content {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.faq-item[data-open="true"] .faq-content {
-  grid-template-rows: 1fr;
-}
-
-.faq-inner {
-  overflow: hidden;
-}
-
-.faq-item[data-open="true"] .faq-plus {
-  transform: rotate(45deg);
-}
-
 .rail-dot {
   display: block;
 }
 
-.rail-dot.is-active {
-  width: 11px !important;
-  height: 11px !important;
-  background-color: var(--accent) !important;
-  border-width: 2px !important;
+.fl-landing .rail-dot.is-active {
+  width: 11px;
+  height: 11px;
+  background-color: var(--accent);
+  border-width: 2px;
 }
 
-/* Pricing table styling */
+/* ============================================================
+   3. PRICING COMPARISON MATRIX
+   ============================================================ */
 .fl-plan-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border: 2.5px solid var(--ink);
-  box-shadow: 7px 7px 0 var(--ink);
+  border: 2.5px solid hsl(var(--frame-border));
+  box-shadow: 7px 7px 0 hsl(var(--shadow-ink));
+  border-radius: var(--radius);
   background: var(--paper);
+}
+
+html[data-shadows="off"] .fl-landing .fl-plan-table-wrap {
+  box-shadow: none;
 }
 
 .fl-plan-table {
@@ -340,18 +161,18 @@
 .fl-plan-table th,
 .fl-plan-table td {
   padding: 0.95rem 1.1rem;
-  border-bottom: 1.5px solid rgba(13, 13, 12, 0.16);
+  border-bottom: 1.5px solid hsl(var(--foreground) / 0.16);
 }
 
 .fl-plan-table thead th {
-  border-bottom: 2.5px solid var(--ink);
-  font-family: "Playfair Display", Georgia, serif;
+  border-bottom: 2.5px solid hsl(var(--frame-border));
+  font-family: var(--font-serif);
   font-weight: 900;
   font-size: 1.25rem;
 }
 
 .fl-plan-table thead th:first-child {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -359,7 +180,7 @@
 }
 
 .fl-plan-popular {
-  background-color: rgba(229, 169, 0, 0.14);
+  background-color: hsl(var(--primary) / 0.14);
 }
 
 @media (max-width: 767px) {
@@ -378,10 +199,6 @@
   .p-layer {
     transform: none !important;
   }
-  .ink-boil,
-  .ink-boil-twitch {
-    filter: none !important;
-  }
   .draw-path {
     stroke-dashoffset: 0 !important;
   }
@@ -392,4 +209,3 @@
   overflow-wrap: anywhere;
   max-width: 100%;
 }
-

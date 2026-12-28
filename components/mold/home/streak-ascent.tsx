@@ -14,13 +14,13 @@ export type StreakTier = {
 }
 
 export const STREAK_TIERS: StreakTier[] = [
-  { min: 0,   label: "SPARK",    colorClass: "text-orange-400", glowClass: "border-glow-orange", bgClass: "bg-orange-400/20", baseBgClass: "bg-orange-400" },
-  { min: 3,   label: "FLAME",    colorClass: "text-orange-500", glowClass: "border-glow-orange", bgClass: "bg-orange-500/20", baseBgClass: "bg-orange-500" },
-  { min: 7,   label: "BLAZE",    colorClass: "text-red-500",    glowClass: "border-glow-danger", bgClass: "bg-red-500/20", baseBgClass: "bg-red-500" },
-  { min: 14,  label: "INFERNO",  colorClass: "text-purple-500", glowClass: "shadow-[0_0_20px_theme(colors.purple.500/.4)]", bgClass: "bg-purple-500/20", baseBgClass: "bg-purple-500" },
-  { min: 30,  label: "PHOENIX",  colorClass: "text-pink-500",   glowClass: "shadow-[0_0_25px_theme(colors.pink.500/.4)]", bgClass: "bg-pink-500/20", baseBgClass: "bg-pink-500" },
-  { min: 50,  label: "SOLAR",    colorClass: "text-yellow-400", glowClass: "border-glow", bgClass: "bg-yellow-400/20", baseBgClass: "bg-yellow-400" },
-  { min: 100, label: "ETERNAL",  colorClass: "text-cyan-400",   glowClass: "shadow-[0_0_30px_theme(colors.cyan.400/.4)]", bgClass: "bg-cyan-400/20", baseBgClass: "bg-cyan-400" },
+  { min: 0,   label: "SPARK",    colorClass: "text-status-warning", glowClass: "ink-frame-sm border-status-warning", bgClass: "bg-status-warning/15", baseBgClass: "bg-status-warning" },
+  { min: 3,   label: "FLAME",    colorClass: "text-grade-c-plus",   glowClass: "ink-frame-sm border-grade-c-plus",   bgClass: "bg-grade-c-plus/15",   baseBgClass: "bg-grade-c-plus" },
+  { min: 7,   label: "BLAZE",    colorClass: "text-status-danger",  glowClass: "ink-frame-sm border-status-danger",  bgClass: "bg-status-danger/15",  baseBgClass: "bg-status-danger" },
+  { min: 14,  label: "INFERNO",  colorClass: "text-grade-f",        glowClass: "ink-frame-sm border-grade-f",        bgClass: "bg-grade-f/15",        baseBgClass: "bg-grade-f" },
+  { min: 30,  label: "PHOENIX",  colorClass: "text-grade-b-plus",   glowClass: "ink-frame-sm border-grade-b-plus",   bgClass: "bg-grade-b-plus/15",   baseBgClass: "bg-grade-b-plus" },
+  { min: 50,  label: "SOLAR",    colorClass: "text-grade-s-plus",   glowClass: "ink-frame-sm border-grade-s-plus",   bgClass: "bg-primary/15",        baseBgClass: "bg-primary" },
+  { min: 100, label: "ETERNAL",  colorClass: "text-status-success", glowClass: "ink-frame-sm border-status-success", bgClass: "bg-status-success/15", baseBgClass: "bg-status-success" },
 ]
 
 export function getStreakTier(streak: number): StreakTier {
@@ -54,98 +54,105 @@ export function StreakAscent({ currentStreak, bestStreak, isAtRisk = false, clas
   const visibleMilestones = STREAK_TIERS.filter(t => t.min > 0 && t.min <= Math.max(nextMilestone || 100, 30))
 
   return (
-    <div className={cn("relative flex flex-col items-center py-6 overflow-hidden scale-90 sm:scale-100 origin-top rounded border border-border bg-panel scanlines", className)}>
-
-      {/* Background ambient glow based on tier */}
-      <div
-        className={cn(
-          "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[200px] rounded-full blur-[60px] opacity-20 pointer-events-none transition-colors duration-1000",
-          currentTier.baseBgClass
-        )}
-      />
-
-      {/* The Central Path (Ascent Line) */}
-      <div className="absolute top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-border to-transparent" />
+    <div className={cn("ink-frame tex-surface relative flex flex-col items-center pt-6 px-4 pb-5 rounded-sm overflow-hidden", className)}>
+      {/* The Central Path (Ascent Rule) */}
+      <div className="absolute top-6 bottom-16 left-1/2 -translate-x-1/2 w-0 border-l-2 border-dashed border-frame/35 pointer-events-none" aria-hidden="true" />
 
       {/* Upcoming Milestone (Aspirational) */}
       {nextMilestone && (
-        <div className="relative z-10 flex flex-col items-center mb-8 opacity-80">
-           <div className="text-[10px] font-mono text-muted-foreground font-bold tracking-widest mb-2">UPCOMING MILESTONE</div>
-           <div className={cn("w-10 h-10 flex items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm")}>
-              <span className="font-mono text-sm font-bold">{nextMilestone}</span>
-           </div>
-           <div className="mt-2 text-xs font-mono font-bold text-foreground">{STREAK_TIERS.find(t => t.min === nextMilestone)?.label}</div>
-           <div className="text-[10px] text-muted-foreground mt-1">{nextMilestone - currentStreak} days remaining</div>
+        <div className="relative z-10 flex flex-col items-center mb-6">
+          <div className="text-[10px] font-mono text-muted-foreground font-bold uppercase tracking-[0.16em] mb-2">
+            UPCOMING MILESTONE
+          </div>
+          <div className="ink-frame-sm w-11 h-11 flex items-center justify-center rounded-sm bg-card text-foreground">
+            <span className="font-mono text-sm font-bold tabular-nums">{nextMilestone}</span>
+          </div>
+          <div className="mt-2 text-xs font-mono font-bold uppercase tracking-[0.14em] text-foreground">
+            {STREAK_TIERS.find(t => t.min === nextMilestone)?.label}
+          </div>
+          <div className="text-[10px] font-mono text-muted-foreground mt-0.5 tabular-nums">
+            {nextMilestone - currentStreak} days remaining
+          </div>
         </div>
       )}
 
-      {/* Current Streak Node (The Flame Avatar) */}
-      <div className="relative z-20 flex flex-col items-center my-8">
-
-        {/* Particle System for Flame */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none">
-           {currentStreak > 0 && (
-             <>
-                <div className={cn("absolute top-1/2 left-[40%] w-2 h-2 rounded-full particle-1", currentTier.baseBgClass)} />
-                <div className={cn("absolute top-1/2 left-[60%] w-1.5 h-1.5 rounded-full particle-2", currentTier.baseBgClass)} />
-                <div className={cn("absolute top-1/2 left-[50%] w-2 h-2 rounded-full particle-3", currentTier.baseBgClass)} />
-             </>
-           )}
+      {/* Current Streak Node (Archival Flame Stamp) */}
+      <div className="relative z-20 flex flex-col items-center my-5">
+        {/* Decorative rising ink specks */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none" aria-hidden="true">
+          {currentStreak > 0 && (
+            <>
+              <div className={cn("absolute top-1/2 left-[38%] w-2 h-2 rounded-full border border-frame particle-1", currentTier.baseBgClass)} />
+              <div className={cn("absolute top-1/2 left-[62%] w-1.5 h-1.5 rounded-full border border-frame particle-2", currentTier.baseBgClass)} />
+              <div className={cn("absolute top-1/2 left-[50%] w-2 h-2 rounded-full border border-frame particle-3", currentTier.baseBgClass)} />
+            </>
+          )}
         </div>
 
-        <div className={cn(
-          "relative w-24 h-24 flex flex-col items-center justify-center rounded-full border-2 transition-all duration-500",
-          currentStreak > 0 ? currentTier.glowClass : "border-border/50 bg-background/50",
-          currentStreak > 0 && isAtRisk ? "border-dashed animate-flame-intense opacity-80" : "border-solid",
-          currentStreak > 0 && !isAtRisk ? "animate-flame" : "",
-          currentTier.bgClass
-        )}>
-           <span className="text-3xl font-mono font-bold leading-none mb-1 shadow-black drop-shadow-md">
-             {currentStreak}
-           </span>
-           <span className="text-[10px] font-mono tracking-widest text-foreground/80 leading-none">DAY STREAK</span>
+        <div
+          className={cn(
+            "relative w-28 h-24 flex flex-col items-center justify-center rounded-sm border-2 transition-colors duration-300",
+            currentStreak > 0 ? cn(currentTier.glowClass, currentTier.bgClass) : "border-frame/50 bg-surface-deep",
+            currentStreak > 0 && isAtRisk ? "border-dashed animate-flame-intense" : "border-solid",
+            currentStreak > 0 && !isAtRisk ? "animate-flame" : ""
+          )}
+        >
+          <span className="text-3xl font-mono font-bold leading-none mb-1.5 text-foreground tabular-nums">
+            {currentStreak}
+          </span>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-foreground leading-none">
+            DAY STREAK
+          </span>
         </div>
 
-        <div className="mt-4 text-center">
-           <div className={cn("text-lg font-bold tracking-widest mb-1 shadow-black drop-shadow-md", currentTier.colorClass)}>
-              {currentTier.label} RANK
-           </div>
-           {isAtRisk && (
-             <div className="text-xs text-destructive animate-pulse font-mono flex items-center gap-1.5 justify-center mt-2">
-               <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
-               STREAK AT RISK
-             </div>
-           )}
+        <div className="mt-4 text-center flex flex-col items-center gap-2">
+          <div className={cn("text-lg font-serif font-black tracking-tight uppercase", currentTier.colorClass)}>
+            {currentTier.label} RANK
+          </div>
+          {isAtRisk && (
+            <div className="ink-stamp bg-status-danger text-status-danger-foreground text-[10px] px-2.5 py-0.5 flex items-center gap-1.5 justify-center">
+              <span className="w-1.5 h-1.5 rounded-full bg-status-danger-foreground shrink-0" aria-hidden="true" />
+              <span>! STREAK AT RISK</span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Conquered Milestones Below */}
-      <div className="relative z-10 flex flex-col items-center mt-8 gap-6 opacity-60">
-        {(() => {
-          const result = [];
-          for (let i = visibleMilestones.length - 1; i >= 0; i--) {
-            const tier = visibleMilestones[i];
-            if (tier.min <= currentStreak) {
-              result.push(
-                <div key={tier.min} className="flex flex-col items-center">
-                  <div className={cn("w-8 h-8 flex items-center justify-center rounded-full border border-border bg-background", tier.colorClass)}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
+      {visibleMilestones.some((tier) => tier.min <= currentStreak) && (
+        <div className="relative z-10 flex flex-col items-center mt-4 mb-2 gap-4">
+          {(() => {
+            const result = []
+            for (let i = visibleMilestones.length - 1; i >= 0; i--) {
+              const tier = visibleMilestones[i]
+              if (tier.min <= currentStreak) {
+                result.push(
+                  <div key={tier.min} className="flex flex-col items-center">
+                    <div className={cn("w-8 h-8 flex items-center justify-center rounded-sm border-2 border-frame bg-card", tier.colorClass)}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </div>
+                    <div className="mt-1 text-[10px] font-mono font-bold text-foreground tabular-nums">
+                      ✓ {tier.min} {tier.min === 1 ? "DAY" : "DAYS"} · {tier.label}
+                    </div>
                   </div>
-                  <div className="mt-1 text-[10px] font-mono text-muted-foreground">{tier.min} DAYS</div>
-                </div>
-              );
+                )
+              }
             }
-          }
-          return result;
-        })()}
-      </div>
+            return result
+          })()}
+        </div>
+      )}
 
-      {/* Protected History Info */}
-      <div className="absolute bottom-4 right-4 text-right">
-         <div className="text-[10px] font-mono text-muted-foreground tracking-widest">HIGHEST ASCENT</div>
-         <div className="text-sm font-mono text-foreground/80">{bestStreak} DAYS</div>
+      {/* Protected History Footer */}
+      <div className="relative z-10 w-full mt-6 pt-3 border-t-2 border-frame/25 flex items-center justify-between gap-2">
+        <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-[0.14em]">
+          HIGHEST ASCENT
+        </span>
+        <span className="ink-stamp bg-surface-deep text-foreground px-2 py-0.5 text-[10px] tabular-nums">
+          {bestStreak} {bestStreak === 1 ? "DAY" : "DAYS"}
+        </span>
       </div>
     </div>
   )

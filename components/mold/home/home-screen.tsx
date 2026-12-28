@@ -8,6 +8,7 @@ import { AchievementGallery } from "@/components/mold/achievement/achievement-ga
 import { EncyclopediaOverlay } from "@/components/mold/common/encyclopedia-overlay"
 import dynamic from "next/dynamic"
 import { Footer } from "@/components/mold/common/footer"
+import { InkHingeDivider } from "@/components/mold/common/ink-ornaments"
 import { useAchievements } from "@/lib/achievement-engine"
 import { toSubjectData } from "@/lib/subject-persistence"
 import { downloadSubjectHtml, downloadSubjectPdf, downloadSubjectSolvedPdf } from "@/lib/subject/subject-sharing"
@@ -170,6 +171,12 @@ export function HomeScreen({
         return
       }
 
+      if (e.key === "/") {
+        e.preventDefault()
+        setShowEncyclopedia(true)
+        return
+      }
+
       if (e.key === "Enter") {
         e.preventDefault()
         handleInitialize()
@@ -208,6 +215,13 @@ export function HomeScreen({
   }
 
   const LayoutComponent = activeLayout.Component
+  const isSidebarlessLayout =
+    activeLayout.id === "zen-minimal-dock" || activeLayout.id === "zen-focus"
+  const quickToolsVisibilityClass = isSidebarlessLayout
+    ? "hidden sm:flex"
+    : activeLayout.id === "split-terminal"
+      ? "hidden sm:flex lg:hidden"
+      : "hidden sm:flex md:hidden"
 
   return (
     <>
@@ -218,6 +232,10 @@ export function HomeScreen({
             onShowEncyclopedia={() => setShowEncyclopedia(true)}
             onShowGallery={() => setShowGallery(true)}
             onImportNew={() => setShowImporter(true)}
+            onAddQuestions={() => setShowAiWizard(true)}
+            onDownloadHtml={() => downloadSubjectHtml(activeSubject)}
+            onDownloadPdf={() => downloadSubjectPdf(activeSubject)}
+            onDownloadSolvedPdf={() => downloadSubjectSolvedPdf(activeSubject)}
             onShowThemeModal={() => setShowThemeModal(true)}
             onShowLayoutModal={() => setShowLayoutModal(true)}
           />
@@ -253,6 +271,58 @@ export function HomeScreen({
         }
         footer={<Footer rightText="BUILD 2026.06_CC" />}
       >
+        <nav
+          aria-label="Quick study tools"
+          className={`${quickToolsVisibilityClass} flex-wrap items-center justify-between gap-2 mb-5 px-3 py-2 ink-frame-sm bg-surface-deep rounded-sm font-mono text-[10px] font-bold uppercase tracking-[0.12em]`}
+        >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowEncyclopedia(true)}
+                className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground px-2.5 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Encyclopedia
+              </button>
+              <button
+                type="button"
+                onClick={onChangeSubject}
+                className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground px-2.5 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Switch Subject
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAiWizard(true)}
+                className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground px-2.5 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Add Questions
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => downloadSubjectHtml(activeSubject)}
+                className="ink-btn bg-card text-foreground hover:bg-secondary px-2 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                HTML Sheet
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadSubjectPdf(activeSubject)}
+                className="ink-btn bg-card text-foreground hover:bg-secondary px-2 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Questions PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadSubjectSolvedPdf(activeSubject)}
+                className="ink-btn bg-card text-foreground hover:bg-secondary px-2 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Solved PDF
+              </button>
+            </div>
+          </nav>
+
         {view === "stats" ? (
           <StatsScreen onReturnHome={() => setView("home")} />
         ) : (
@@ -281,16 +351,21 @@ export function HomeScreen({
               setShowGallery={setShowGallery}
             />
 
-            {/* Performance runs table list below the main grid split */}
-            <div className="flex items-center gap-4 py-8 select-none">
-              <div className="flex-1 h-px bg-border" />
-              <span className="text-[10px] font-mono text-muted-foreground tracking-widest uppercase font-bold">
-                QUIZ HISTORY
-              </span>
-              <div className="flex-1 h-px bg-border" />
-            </div>
+            {/* Performance runs table list inside a torn-paper recessed cardstock band */}
+            <div className="mt-8">
+              <InkHingeDivider seed={0} inline fillClass="fill-surface-deep" />
+              <section className="tex-surface-deep border-x-2 border-b-2 border-frame px-4 sm:px-6 pt-6 pb-8 rounded-b-sm">
+                <div className="flex items-center gap-4 pb-6 select-none">
+                  <div className="flex-1 h-[2px] bg-frame/40" aria-hidden="true" />
+                  <span className="ink-stamp bg-card text-foreground border-frame px-3 py-1 text-[10px] tracking-[0.16em] shadow-ink-sm whitespace-nowrap">
+                    QUIZ HISTORY
+                  </span>
+                  <div className="flex-1 h-[2px] bg-frame/40" aria-hidden="true" />
+                </div>
 
-            <PerformanceTable runs={runs} stats={stats} />
+                <PerformanceTable runs={runs} stats={stats} />
+              </section>
+            </div>
           </>
         )}
       </LayoutComponent>

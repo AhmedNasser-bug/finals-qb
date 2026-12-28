@@ -28,11 +28,11 @@ export function HeroHeader({
   const total = achievements.length
 
   return (
-    <header className={cn("border-b border-border bg-panel", className)}>
+    <header className={cn("tex-surface-deep border-b-[2.5px] border-frame", className)}>
       {/* Unified Control Center Top Bar */}
-      <div className="flex flex-wrap items-center gap-4 px-6 py-3 border-b border-border/50 bg-muted/40">
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 border-b-2 border-frame/40 bg-card/70">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-status-success border border-frame shrink-0" aria-hidden="true" />
           <Image
             src="/logo.png"
             alt=""
@@ -40,10 +40,10 @@ export function HeroHeader({
             aria-hidden="true"
             width={22}
             height={22}
-            className="shrink-0 drop-shadow-[0_0_5px_hsl(var(--primary)/0.6)]"
+            className="shrink-0 rounded-sm border border-frame/60"
             priority
           />
-          <span className="text-[10px] font-mono tracking-widest text-primary uppercase font-bold shrink-0">
+          <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] shrink-0">
             MASTERY_PROTOCOL //
           </span>
           <span className="text-xs font-mono font-bold text-foreground uppercase truncate max-w-[180px] sm:max-w-[280px]">
@@ -51,29 +51,31 @@ export function HeroHeader({
           </span>
         </div>
 
-        <div className="hidden md:flex items-center gap-3 text-[10px] font-mono text-muted-foreground">
-          <span className="text-border select-none opacity-40">|</span>
+        <div className="hidden md:flex items-center gap-3 text-[10px] font-mono font-bold text-muted-foreground tabular-nums">
+          <span className="text-frame/40 select-none" aria-hidden="true">|</span>
           <span>{subject.totalQuestions} QUESTIONS</span>
           <span>{subject.categories.length} SECTORS</span>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {onChangeSubject && (
-            <button type="button"
+            <button
+              type="button"
               onClick={onChangeSubject}
               title="Change active subject"
               aria-label="Switch active subject"
-              className="text-[10px] font-mono font-bold px-3 py-1.5 border border-border bg-secondary text-foreground hover:border-primary/80 hover:text-primary transition-all duration-150 focus-ring min-h-[32px] cursor-pointer"
+              className="ink-btn bg-card text-foreground hover:bg-secondary text-[10px] font-mono font-bold uppercase tracking-[0.14em] px-3 py-1.5 rounded-sm focus-ring min-h-[32px] cursor-pointer whitespace-nowrap"
             >
               SWITCH SUBJECT
             </button>
           )}
           {onImportNew && (
-            <button type="button"
+            <button
+              type="button"
               onClick={onImportNew}
               title="Import a new subject JSON file"
               aria-label="Import a new subject"
-              className="text-[10px] font-mono font-bold px-3 py-1.5 border border-border bg-secondary text-foreground hover:border-primary/80 hover:text-primary transition-all duration-150 focus-ring min-h-[32px] cursor-pointer"
+              className="ink-btn bg-card text-foreground hover:bg-secondary text-[10px] font-mono font-bold uppercase tracking-[0.14em] px-3 py-1.5 rounded-sm focus-ring min-h-[32px] cursor-pointer whitespace-nowrap"
             >
               IMPORT NEW
             </button>
@@ -83,29 +85,32 @@ export function HeroHeader({
             href="/analytics"
             title="Open Microsoft Clarity & Lighthouse Analytics Lab"
             aria-label="Open Telemetry and Lighthouse Analytics Lab"
-            className="text-[10px] font-mono font-bold px-3 py-1.5 border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 hover:border-primary transition-all duration-150 focus-ring min-h-[32px] flex items-center justify-center cursor-pointer rounded"
+            className="ink-btn-primary text-[10px] font-mono font-bold uppercase tracking-[0.14em] px-3 py-1.5 rounded-sm focus-ring min-h-[32px] flex items-center justify-center cursor-pointer whitespace-nowrap"
           >
             ANALYTICS LAB
           </Link>
 
           {hasClerk && (
             <>
-              <span className="text-border select-none opacity-40">|</span>
+              <span className="text-frame/40 select-none" aria-hidden="true">|</span>
               <Show when="signed-out">
                 <SignInButton mode="modal">
-                  <button type="button" className="text-[10px] font-mono text-primary border border-primary/20 bg-primary/5 px-2.5 py-1 hover:bg-primary/10 transition-colors focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none cursor-pointer">
+                  <button
+                    type="button"
+                    className="ink-btn bg-card text-foreground hover:bg-secondary text-[10px] font-mono font-bold uppercase tracking-[0.12em] px-2.5 py-1 rounded-sm focus-ring cursor-pointer min-h-[32px]"
+                  >
                     SIGN IN
                   </button>
                 </SignInButton>
               </Show>
               <Show when="signed-in">
-                <UserButton 
+                <UserButton
                   appearance={{
                     elements: {
-                      userButtonAvatarBox: "w-5 h-5 border border-primary/30 rounded-none",
-                      userButtonTrigger: "focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none"
-                    }
-                  }} 
+                      userButtonAvatarBox: "w-6 h-6 border-2 border-frame rounded-sm",
+                      userButtonTrigger: "focus-ring cursor-pointer",
+                    },
+                  }}
                 />
               </Show>
             </>
@@ -114,64 +119,78 @@ export function HeroHeader({
       </div>
 
       {/* Main hero */}
-      <div className="px-6 py-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-          <p className="text-xs font-mono tracking-widest text-primary uppercase">
+      <div className="px-4 sm:px-6 py-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2 min-w-0 flex-1">
+          <p className="ink-stamp self-start bg-card text-foreground border-frame px-2.5 py-0.5 text-[10px] tracking-[0.16em]">
             SUBJECT_LOADED
           </p>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground text-balance leading-tight font-display break-words">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-black tracking-tight text-foreground text-balance leading-tight break-words">
             {subject.name}
           </h1>
-          <p className="text-sm text-muted-foreground text-pretty max-w-xl leading-relaxed">
+          <p className="text-sm font-sans text-muted-foreground text-pretty max-w-xl leading-relaxed">
             {subject.description}
           </p>
         </div>
 
         {/* Trophy counter */}
-        <div className="flex items-center gap-3 mt-4 sm:mt-0 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
           <div className="flex flex-col items-end gap-1" role="status" aria-live="polite">
-            <p className="text-[10px] font-mono text-muted-foreground tracking-wider uppercase">ACHIEVEMENTS</p>
-            <p className="text-xl sm:text-2xl font-mono font-bold text-primary leading-none">
+            <p className="text-[10px] font-mono font-bold text-muted-foreground tracking-[0.14em] uppercase">
+              ACHIEVEMENTS
+            </p>
+            <p className="text-xl sm:text-2xl font-mono tabular-nums font-bold text-foreground leading-none">
               {unlocked}
               <span className="text-muted-foreground text-sm font-normal">/{total}</span>
             </p>
             {/* Visual Progress Track */}
-            <div 
-              className="w-20 sm:w-24 h-1 bg-secondary border border-border/50 rounded-full overflow-hidden mt-0.5" 
-              role="meter" aria-valuemin={0} aria-valuemax={total} aria-valuenow={unlocked}
+            <div
+              className="w-20 sm:w-24 h-2 bg-card border-2 border-frame rounded-sm overflow-hidden mt-0.5"
+              role="meter"
+              aria-label={`Achievement progress: ${unlocked} of ${total}`}
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-valuenow={unlocked}
             >
-              <div 
-                className="h-full bg-primary transition-all duration-500 ease-out" 
-                style={{ width: `${total > 0 ? (unlocked / total) * 100 : 0}%` }} 
+              <div
+                className={cn(
+                  "h-full transition-all duration-500 ease-out",
+                  total > 0 && unlocked === total ? "bg-status-success" : "bg-primary",
+                  unlocked > 0 && unlocked < total && "border-r border-frame"
+                )}
+                style={{ width: `${total > 0 ? (unlocked / total) * 100 : 0}%` }}
               />
             </div>
           </div>
           {onTrophyClick ? (
-            <button type="button"
+            <button
+              type="button"
               onClick={onTrophyClick}
               className={cn(
-                "w-12 h-12 rounded border flex items-center justify-center text-xl transition-all duration-150 active:scale-95",
-                unlocked === total
-                  ? "border-primary/40 bg-primary/10 text-primary shadow-[0_0_12px_hsl(var(--primary)/0.2)]"
-                  : "border-border bg-secondary text-muted-foreground hover:border-primary/60 hover:text-primary",
-                "cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                "w-12 h-12 rounded-sm flex items-center justify-center cursor-pointer focus-ring",
+                total > 0 && unlocked === total
+                  ? "ink-btn-primary"
+                  : "ink-btn bg-card text-foreground hover:bg-secondary"
               )}
               title={`${unlocked} of ${total} achievements unlocked — click to view gallery`}
               aria-label={`View achievements gallery (${unlocked} of ${total} unlocked)`}
             >
-              <TrophyIcon className="w-6 h-6" />
+              <span className="inline-flex items-center justify-center ink-boil" aria-hidden="true">
+                <TrophyIcon className="w-6 h-6" />
+              </span>
             </button>
           ) : (
             <div
               className={cn(
-                "w-12 h-12 rounded border flex items-center justify-center text-xl",
-                unlocked === total
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "border-border bg-secondary text-muted-foreground"
+                "w-12 h-12 rounded-sm ink-frame-sm flex items-center justify-center",
+                total > 0 && unlocked === total
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card text-foreground"
               )}
               title={`${unlocked} of ${total} achievements unlocked`}
             >
-              <TrophyIcon className="w-6 h-6" />
+              <span className="inline-flex items-center justify-center ink-boil" aria-hidden="true">
+                <TrophyIcon className="w-6 h-6" />
+              </span>
             </div>
           )}
         </div>
