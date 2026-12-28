@@ -153,12 +153,22 @@ function ModeCard({
   const topAccentClass = accent === "danger" ? "border-t-4 border-t-status-danger" : "border-t-4 border-t-status-success"
   const radiusClass = indexNumber % 3 === 1 ? "r-a" : indexNumber % 3 === 2 ? "r-b" : "r-c"
 
+  const canLaunch = Boolean(onLaunch)
+
   const tooltipTitle = `Mode: ${mode.label} (${mode.tag.toUpperCase()}) — ${mode.description}. ${
-    isSelected ? "Currently selected. Click again or double-click to start immediately." : "Click to select this mode."
+    isSelected
+      ? canLaunch
+        ? "Currently selected. Click again or double-click to start immediately."
+        : "Currently selected."
+      : "Click to select this mode."
   }`
 
   const ariaLabel = `${mode.label} mode, ${mode.tag} tag, index ${indexNumber}. ${mode.description}. ${
-    isSelected ? "Active mode. Press Enter to launch." : "Click to select."
+    isSelected
+      ? canLaunch
+        ? "Active mode. Press Enter to launch."
+        : "Active mode."
+      : "Click to select."
   }`
 
   return (
@@ -272,7 +282,7 @@ function ModeCard({
         >
           <span className="inline-flex items-center gap-1.5">
             {isSelected && <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />}
-            <span>{isSelected ? "CLICK AGAIN TO START" : "SELECT MODE"}</span>
+            <span>{isSelected ? (canLaunch ? "CLICK AGAIN TO START" : "ACTIVE MODE") : "SELECT MODE"}</span>
           </span>
           <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         </span>

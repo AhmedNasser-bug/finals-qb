@@ -6,7 +6,7 @@ export interface InkIllustrationProps {
   boil?: "twitch" | "boil" | "none"
 }
 
-function boilClass(boil: InkIllustrationProps["boil"] = "twitch") {
+function boilClass(boil: InkIllustrationProps["boil"]) {
   if (boil === "none") return ""
   return boil === "boil" ? "ink-boil" : "ink-boil-twitch"
 }
