@@ -34,11 +34,11 @@ export function GameFooter({
 
   if (initialLockRemaining > 0) {
     blockSymbol = `${initialLockRemaining}s`
-    subLabel = "LOCK"
+    subLabel = "HINT"
     buttonTitle = `Hint locked for ${initialLockRemaining} seconds`
   } else if (showHint) {
     blockSymbol = `${hintTimeRemaining}s`
-    subLabel = "SHOW"
+    subLabel = "HINT"
     buttonTitle = `Hint active: ${hintTimeRemaining} seconds remaining`
   } else if (hintUsedThisQuestion) {
     blockSymbol = "Ø"
@@ -50,7 +50,7 @@ export function GameFooter({
     <footer className="tex-surface-deep border-t-2 border-frame px-4 sm:px-6 h-24 flex items-center gap-4">
       {/* Primary CTA and Hint row — full width */}
       <div className="flex-1 flex items-center gap-3 h-12">
-        {config.hintsEnabled && (
+        {config.hintsEnabled && !isRevealed && (
           <button
             type="button"
             onClick={onHintRequest}
@@ -118,7 +118,7 @@ export function GameFooter({
           <div className="hidden lg:flex flex-col items-end" aria-live="polite" aria-atomic="true">
             <span className="font-mono text-[8px] text-muted-foreground tracking-[0.14em] uppercase font-bold">SHORTCUTS</span>
             <span className="font-mono text-[10px] text-foreground font-bold uppercase">
-              [1-4] SELECT • [H] HINT
+              {config.hintsEnabled ? "[1-4] SELECT • [H] HINT" : "[1-4] SELECT • [↵] SUBMIT"}
             </span>
           </div>
         )}
@@ -130,7 +130,7 @@ export function GameFooter({
             </span>
           </div>
         )}
-        {isRevealed && (
+        {!isRevealed && (
           <button
             onClick={nextQuestion}
             type="button"

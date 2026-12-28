@@ -51,7 +51,15 @@ export function CheatSheetTerminal({ subjectId }: { subjectId: string }) {
         aria-label="Review Deck Drawer"
         aria-hidden={!isOpen}
         tabIndex={-1}
-        onKeyDown={(e) => e.stopPropagation()} // Stop keyboard propagation to game card
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.preventDefault()
+            e.stopPropagation()
+            setIsOpen(false)
+            return
+          }
+          e.stopPropagation()
+        }}
         className={cn(
           "fixed top-0 right-0 z-50 h-screen w-full max-w-md md:max-w-2xl tex-surface border-l-[2.5px] border-frame flex flex-col transition-transform duration-300 transform select-text",
           isOpen ? "translate-x-0" : "translate-x-full invisible pointer-events-none"

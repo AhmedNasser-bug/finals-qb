@@ -18,9 +18,11 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
   } = state
 
   const total = questions.length
+  const hasAnswered = (state.score + state.wrongAnswers) > 0
   const aliveLives = isAliveCount(mode, livesRemaining)
   const isTimedGlobal = globalTimeLimit > 0
   const isSurvival = mode === "survival"
+  const showLives = mode === "survival" || mode === "hardcore"
   const isCritical = isTimedGlobal && globalTimeRemaining <= 30
   const isUrgent = isTimedGlobal && globalTimeRemaining <= 10
 
@@ -66,10 +68,16 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
     return "unseen"
   })
 
-  const accuracyLabel =
-    accuracyPct >= 80 ? "EXCELLENT" : accuracyPct >= 50 ? "AVERAGE" : "LOW"
-  const accuracyToneClass =
-    accuracyPct >= 80
+  const accuracyLabel = !hasAnswered
+    ? "READY"
+    : accuracyPct >= 80
+      ? "EXCELLENT"
+      : accuracyPct >= 50
+        ? "AVERAGE"
+        : "LOW"
+  const accuracyToneClass = !hasAnswered
+    ? "text-muted-foreground"
+    : accuracyPct >= 80
       ? "text-status-success"
       : accuracyPct >= 50
         ? "text-status-warning"
@@ -164,24 +172,26 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
             )}>{streak}</span>
           </div>
 
-          {/* Compact Hearts */}
-          <div
-            className="flex items-center gap-0.5"
-            role="img"
-            aria-label={`Lives remaining: ${aliveLives} of 3`}
-          >
-            {Array.from({ length: 3 }).map((_, i) => {
-              const alive = isSurvival ? i < livesRemaining : i < 3
-              return (
-                <span key={i} aria-hidden="true" className="inline-flex">
-                  <HeartIcon
-                    filled={alive}
-                    className={cn("w-3.5 h-3.5", alive ? "text-status-danger" : "text-muted-foreground/40")}
-                  />
-                </span>
-              )
-            })}
-          </div>
+          {/* Compact Hearts (lives-enabled modes only) */}
+          {showLives && (
+            <div
+              className="flex items-center gap-0.5"
+              role="img"
+              aria-label={`Lives remaining: ${aliveLives} of 3`}
+            >
+              {Array.from({ length: 3 }).map((_, i) => {
+                const alive = isSurvival ? i < livesRemaining : i < 3
+                return (
+                  <span key={i} aria-hidden="true" className="inline-flex">
+                    <HeartIcon
+                      filled={alive}
+                      className={cn("w-3.5 h-3.5", alive ? "text-status-danger" : "text-muted-foreground/40")}
+                    />
+                  </span>
+                )
+              })}
+            </div>
+          )}
 
           {/* Streak Shield (Mobile) */}
           {streakShieldActive && (
@@ -281,28 +291,32 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
             {/* Accuracy — sibling, not inside badge */}
             <div className="hidden md:flex flex-col">
               <p className="font-mono text-[8px] text-muted-foreground tracking-[0.14em] uppercase mb-0.5 font-bold">ACCURACY</p>
-              <p className={cn("font-mono text-xs font-bold tabular-nums", accuracyToneClass)}>{accuracyPct}%</p>
+              <p className={cn("font-mono text-xs font-bold tabular-nums", accuracyToneClass)}>
+                {hasAnswered ? `${accuracyPct}%` : "—"}
+              </p>
             </div>
           </div>
-          {/* Lives — always shown, empty hearts when not survival */}
-          <div
-            className="flex items-center gap-2"
-            role="img"
-            aria-label={`Lives remaining: ${aliveLives} of 3`}
-          >
-            <span className="font-mono text-[8px] text-muted-foreground uppercase font-bold tracking-[0.14em] mr-0.5">LIVES REMAINING:</span>
-            {Array.from({ length: 3 }).map((_, i) => {
-              const alive = isSurvival ? i < livesRemaining : i < 3
-              return (
-                <span key={i} aria-hidden="true" className="inline-flex">
-                  <HeartIcon
-                    filled={alive}
-                    className={cn("w-3.5 h-3.5", alive ? "text-status-danger" : "text-muted-foreground/40")}
-                  />
-                </span>
-              )
-            })}
-          </div>
+          {/* Lives — shown only in lives-enabled modes (Survival / Hardcore) */}
+          {showLives && (
+            <div
+              className="flex items-center gap-2"
+              role="img"
+              aria-label={`Lives remaining: ${aliveLives} of 3`}
+            >
+              <span className="font-mono text-[8px] text-muted-foreground uppercase font-bold tracking-[0.14em] mr-0.5">LIVES REMAINING:</span>
+              {Array.from({ length: 3 }).map((_, i) => {
+                const alive = isSurvival ? i < livesRemaining : i < 3
+                return (
+                  <span key={i} aria-hidden="true" className="inline-flex">
+                    <HeartIcon
+                      filled={alive}
+                      className={cn("w-3.5 h-3.5", alive ? "text-status-danger" : "text-muted-foreground/40")}
+                    />
+                  </span>
+                )
+              })}
+            </div>
+          )}
 
           {/* Streak Shield Indicator (Desktop) */}
           {(streakShieldActive || streakShieldTriggeredThisQuestion) && (
