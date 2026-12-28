@@ -222,23 +222,154 @@
     position: relative;
   }
 
+  /* ── 3-Layer Hand-Inked Sketch Card Architecture ───────────────────────
+     ::before (z: 0) = diagonal hatched ink shadow
+     .sketch-inner (z: 1) = 100% opaque surface (crisp text, zero bleed)
+     ::after (z: 2) = static scratchy nib border overlay (pointer-events: none) */
+  .sketch-card,
+  .sketch-card-sm,
+  .sketch-card-dark {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .sketch-card::before,
+  .sketch-card-sm::before,
+  .sketch-card-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translate(7px, 7px);
+    z-index: 0;
+    pointer-events: none;
+    border-radius: var(--sketch-r, 18px 5px 16px 6px / 6px 16px 5px 18px);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      hsl(var(--shadow-ink)) 0 1.8px,
+      transparent 1.8px 5.5px
+    );
+    transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .sketch-card-sm::before {
+    transform: translate(5px, 5px);
+  }
+
+  .sketch-card-dark::before {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      hsl(var(--primary)) 0 1.9px,
+      transparent 1.9px 5.5px
+    );
+  }
+
+  .sketch-inner {
+    position: relative;
+    z-index: 1;
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+    border-radius: var(--sketch-r, 18px 5px 16px 6px / 6px 16px 5px 18px);
+    width: 100%;
+    height: 100%;
+  }
+
+  .sketch-inner-deep {
+    background-color: hsl(var(--surface-deep));
+  }
+
+  .sketch-inner-dark {
+    background-color: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  .sketch-card::after,
+  .sketch-card-sm::after,
+  .sketch-card-dark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border: 2.5px solid hsl(var(--frame-border));
+    border-radius: var(--sketch-r, 18px 5px 16px 6px / 6px 16px 5px 18px);
+  }
+
+  .sketch-card-sm::after {
+    border-width: 2px;
+  }
+
+  .sketch-card-dark::after {
+    border-color: hsl(var(--background) / 0.9);
+  }
+
+  /* Restrained organic hand-drawn border radii */
+  .r-a { --sketch-r: 20px 5px 18px 6px / 6px 18px 5px 20px; }
+  .r-b { --sketch-r: 6px 20px 5px 18px / 18px 5px 20px 6px; }
+  .r-c { --sketch-r: 18px 6px 20px 5px / 5px 20px 6px 18px; }
+
+  /* Overshot drafting corner pen marks */
+  .corner-tick {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    width: 16px;
+    height: 16px;
+    border-top: 2px solid hsl(var(--frame-border));
+    border-left: 2px solid hsl(var(--frame-border));
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0.78;
+  }
+
+  .corner-tick-br {
+    top: auto;
+    left: auto;
+    bottom: -6px;
+    right: -6px;
+    border-top: none;
+    border-left: none;
+    border-bottom: 2px solid hsl(var(--frame-border));
+    border-right: 2px solid hsl(var(--frame-border));
+  }
+
+  .sketch-card-dark .corner-tick {
+    border-color: hsl(var(--primary));
+  }
+
+  @media (min-width: 768px) {
+    .tilt-n4 { transform: rotate(-0.45deg); }
+    .tilt-p4 { transform: rotate(0.45deg); }
+  }
+
+  @media (min-width: 768px) and (hover: hover) {
+    .sketch-hover:hover {
+      transform: translate(-2px, -3px) rotate(0deg);
+    }
+
+    .sketch-hover:hover::before {
+      transform: translate(9px, 10px);
+    }
+  }
+
   .ink-frame {
     border: 2.5px solid hsl(var(--frame-border));
     box-shadow: 3px 3px 0 hsl(var(--card)), 7px 7px 0 hsl(var(--shadow-ink));
-    border-radius: 3px 1px 3px 2px / 2px 3px 1px 3px;
+    border-radius: 12px 4px 14px 4px / 4px 14px 4px 12px;
   }
 
   .ink-frame-sm {
     border: 2px solid hsl(var(--frame-border));
     box-shadow: 2px 2px 0 hsl(var(--card)), 4px 4px 0 hsl(var(--shadow-ink));
-    border-radius: 2px 1px 3px 2px / 2px 2px 1px 3px;
+    border-radius: 10px 3px 12px 4px / 4px 12px 3px 10px;
   }
 
   .ink-frame-inverted,
   .ink-frame-dark {
     border: 2.5px solid hsl(var(--background) / 0.88);
     box-shadow: 3px 3px 0 hsl(var(--foreground)), 7px 7px 0 hsl(var(--primary));
-    border-radius: 3px 1px 3px 2px / 2px 3px 1px 3px;
+    border-radius: 12px 4px 14px 4px / 4px 14px 4px 12px;
   }
 
   /* Subtle paper-grain backing on framed cards without clobbering explicit .tex-* surfaces */
@@ -246,34 +377,33 @@
     background-image: var(--paper-grain);
   }
 
-  /* Hand-inked inner double-ruled archival plate border (displaced by #ink-edge-*, zero text blur) */
+  /* Hand-inked nib edge overlay (static #ink-edge-0, zero text blur) */
   .ink-frame::after,
   .ink-frame-sm::after,
   .ink-frame-inverted::after,
   .ink-frame-dark::after {
     content: "";
     position: absolute;
-    inset: 2px;
+    inset: -1.5px;
     pointer-events: none;
     border-radius: inherit;
-    border: 1.5px solid hsl(var(--frame-border) / 0.42);
-    transform: rotate(-0.14deg);
+    border: 2px solid hsl(var(--frame-border) / 0.8);
     z-index: 1;
   }
 
   .ink-frame-inverted::after,
   .ink-frame-dark::after {
-    border-color: hsl(var(--background) / 0.35);
-    transform: rotate(0.14deg);
+    border-color: hsl(var(--background) / 0.72);
   }
 
   .ink-btn {
+    position: relative;
     border: 2px solid hsl(var(--frame-border));
     box-shadow: 2px 2px 0 hsl(var(--card)), 4px 4px 0 hsl(var(--shadow-ink));
-    border-radius: 2px 1px 3px 2px / 2px 3px 1px 2px;
+    border-radius: 12px 4px 13px 5px / 5px 13px 4px 12px;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 190ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
   }
 
   @media (hover: hover) {
@@ -285,20 +415,21 @@
 
   .ink-btn:active {
     transition-duration: 55ms;
-    transform: translate(3px, 3px) scale(0.985);
+    transform: scale(0.95, 1.05) translate(2px, 2px);
     box-shadow: 1px 1px 0 hsl(var(--shadow-ink));
   }
 
   .ink-btn-primary,
   .ink-btn-gold {
+    position: relative;
     background-color: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
     border: 2px solid hsl(var(--frame-border));
     box-shadow: 2px 2px 0 hsl(var(--card)), 4px 4px 0 hsl(var(--shadow-ink));
-    border-radius: 2px 1px 3px 2px / 2px 3px 1px 2px;
+    border-radius: 12px 4px 13px 5px / 5px 13px 4px 12px;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 190ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
   }
 
   @media (hover: hover) {
@@ -313,20 +444,21 @@
   .ink-btn-primary:active,
   .ink-btn-gold:active {
     transition-duration: 55ms;
-    transform: translate(3px, 3px) scale(0.985);
+    transform: scale(0.95, 1.05) translate(2px, 2px);
     box-shadow: 1px 1px 0 hsl(var(--shadow-ink));
   }
 
   .ink-btn-inverted,
   .ink-btn-dark {
+    position: relative;
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     border: 2px solid hsl(var(--background));
     box-shadow: 2px 2px 0 hsl(var(--foreground)), 5px 5px 0 hsl(var(--primary));
-    border-radius: 2px 1px 3px 2px / 2px 3px 1px 2px;
+    border-radius: 12px 4px 13px 5px / 5px 13px 4px 12px;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 190ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
   }
 
   @media (hover: hover) {
@@ -343,13 +475,40 @@
   .ink-btn-inverted:active,
   .ink-btn-dark:active {
     transition-duration: 55ms;
-    transform: translate(3px, 3px) scale(0.985);
+    transform: scale(0.95, 1.05) translate(2px, 2px);
     box-shadow: 2px 2px 0 hsl(var(--primary));
+  }
+
+  /* Opt-in swoosh underline for standalone hero / primary CTAs only */
+  .ink-btn-swoosh::after {
+    content: "";
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    bottom: -7px;
+    height: 3.5px;
+    background-color: hsl(var(--frame-border));
+    border-radius: 50% 40% 50% 40%;
+    transform: scaleX(0) rotate(-0.8deg);
+    transform-origin: left center;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .ink-btn-dark.ink-btn-swoosh::after,
+  .ink-btn-inverted.ink-btn-swoosh::after {
+    background-color: hsl(var(--primary));
+  }
+
+  @media (hover: hover) {
+    .ink-btn-swoosh:hover::after {
+      transform: scaleX(1) rotate(-0.8deg);
+    }
   }
 
   .ink-stamp {
     border: 2px solid hsl(var(--frame-border));
-    border-radius: var(--radius);
+    border-radius: 10px 3px 11px 4px / 4px 11px 3px 10px;
     font-family: var(--font-mono);
     font-weight: 700;
     text-transform: uppercase;
@@ -382,6 +541,14 @@
     height: 24px;
     display: block;
     margin-top: -22px;
+    position: relative;
+    z-index: 20;
+  }
+
+  .hinge-divider-inline {
+    width: 100%;
+    height: 24px;
+    display: block;
     position: relative;
     z-index: 20;
   }
@@ -429,7 +596,10 @@ html[data-texture="off"] .tex-paper-deep,
 html[data-texture="off"] .tex-surface-inverted,
 html[data-texture="off"] .tex-obsidian,
 html[data-texture="off"] .ink-frame,
-html[data-texture="off"] .ink-frame-sm {
+html[data-texture="off"] .ink-frame-sm,
+html[data-texture="off"] .sketch-inner,
+html[data-texture="off"] .sketch-inner-deep,
+html[data-texture="off"] .sketch-inner-dark {
   background-image: none;
 }
 
@@ -451,6 +621,10 @@ html[data-shadows="off"] .shadow-ink-press {
   box-shadow: none !important;
 }
 
+html[data-shadows="off"] :is(.sketch-card, .sketch-card-sm, .sketch-card-dark)::before {
+  display: none !important;
+}
+
 html[data-shadows="off"] .ink-input:focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
@@ -465,8 +639,27 @@ html[data-press="off"] .ink-btn-gold:active,
 html[data-press="off"] .ink-btn-inverted:hover,
 html[data-press="off"] .ink-btn-inverted:active,
 html[data-press="off"] .ink-btn-dark:hover,
-html[data-press="off"] .ink-btn-dark:active {
+html[data-press="off"] .ink-btn-dark:active,
+html[data-press="off"] .sketch-card,
+html[data-press="off"] .sketch-card-sm,
+html[data-press="off"] .sketch-card-dark,
+html[data-press="off"] .sketch-hover:hover,
+html[data-press="off"] .tilt-n4,
+html[data-press="off"] .tilt-p4 {
   transform: none !important;
+  transition: none !important;
+}
+
+html[data-press="off"] .sketch-hover:hover::before {
+  transform: translate(7px, 7px) !important;
+}
+
+html[data-press="off"] .sketch-card-sm.sketch-hover:hover::before {
+  transform: translate(5px, 5px) !important;
+}
+
+html[data-press="off"] .ink-btn-swoosh::after {
+  display: none !important;
 }
 
 html[data-press="off"] .animate-ink-snap,
@@ -510,26 +703,23 @@ html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="2"] .ink-boil-twi
   filter: url(#ink-boil-2);
 }
 
-/* Scratchy hand-drawn ink edge boil applied strictly to frame ::after overlays (never text) */
-html[data-boil="on"][data-boil-tier="full"][data-boil-frame="0"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
-html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="0"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+/* Static scratchy hand-drawn ink edge displacement on ::after overlays (never text, zero strobe) */
+html[data-boil="on"][data-boil-tier="full"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
+html[data-boil="on"][data-boil-tier="subtle"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
   filter: url(#ink-edge-0);
 }
-html[data-boil="on"][data-boil-tier="full"][data-boil-frame="1"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
-html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="1"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
-  filter: url(#ink-edge-1);
-}
-html[data-boil="on"][data-boil-tier="full"][data-boil-frame="2"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
-html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="2"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
-  filter: url(#ink-edge-2);
+
+html[data-boil="on"][data-boil-tier="full"] :is(.sketch-card, .sketch-card-sm, .sketch-card-dark)::after,
+html[data-boil="on"][data-boil-tier="subtle"] :is(.sketch-card, .sketch-card-sm, .sketch-card-dark)::after {
+  filter: url(#ink-boil-0);
 }
 
 html[data-boil="off"] .ink-boil,
 html[data-boil="off"] .ink-boil-twitch,
 html[data-boil-tier="static"] .ink-boil,
 html[data-boil-tier="static"] .ink-boil-twitch,
-html[data-boil="off"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
-html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+html[data-boil="off"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark, .sketch-card, .sketch-card-sm, .sketch-card-dark)::after,
+html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark, .sketch-card, .sketch-card-sm, .sketch-card-dark)::after {
   filter: none !important;
 }
 
@@ -982,9 +1172,14 @@ html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted
   .ink-btn-inverted,
   .ink-btn-dark,
   .ink-stamp,
-  .ink-input {
+  .ink-input,
+  :is(.sketch-card, .sketch-card-sm, .sketch-card-dark)::after {
     border-color: CanvasText !important;
     box-shadow: none !important;
+  }
+
+  :is(.sketch-card, .sketch-card-sm, .sketch-card-dark)::before {
+    display: none !important;
   }
 
   .ink-btn,
@@ -1007,7 +1202,7 @@ html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted
 @media (prefers-reduced-motion: reduce) {
   .ink-boil,
   .ink-boil-twitch,
-  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark, .sketch-card, .sketch-card-sm, .sketch-card-dark)::after {
     filter: none !important;
   }
 
@@ -1030,17 +1225,20 @@ html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted
 
 @media print {
   #scratch-canvas,
-  .ink-filter-bank {
+  .ink-filter-bank,
+  .corner-tick,
+  .ink-btn-swoosh::after {
     display: none !important;
   }
 
   .ink-boil,
   .ink-boil-twitch,
-  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark, .sketch-card, .sketch-card-sm, .sketch-card-dark)::after {
     filter: none !important;
   }
 
-  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
+  :is(.sketch-card, .sketch-card-sm, .sketch-card-dark)::before {
     display: none !important;
   }
 
@@ -1051,7 +1249,10 @@ html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted
   .tex-paper-deep,
   .tex-obsidian,
   .ink-frame,
-  .ink-frame-sm {
+  .ink-frame-sm,
+  .sketch-inner,
+  .sketch-inner-deep,
+  .sketch-inner-dark {
     background-image: none !important;
   }
 

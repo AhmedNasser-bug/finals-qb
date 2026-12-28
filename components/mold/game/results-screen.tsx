@@ -10,6 +10,8 @@ import {
   SequenceMap,
   ModulePerformance,
 } from "@/components/mold/game/results-screen-components"
+import { SketchCard } from "@/components/mold/common/sketch-card"
+import { InkTrophyMedalIllustration } from "@/components/mold/common/ink-illustrations"
 
 import type { Question, LetterGrade } from "@/lib/mold-types"
 
@@ -180,24 +182,31 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
           </span>
 
           {/* Hard-ink archival stamp */}
-          <div className="ink-frame bg-card p-3 sm:p-4 -rotate-2 rounded-sm animate-stamp-slam">
+          <SketchCard
+            surface="surface"
+            radius="a"
+            cornerTicks
+            className="-rotate-2 animate-stamp-slam"
+            innerClassName="p-3 sm:p-4"
+          >
             <div
               className={cn(
-                "w-44 h-44 sm:w-48 sm:h-48 md:w-56 md:h-56 border-2 border-dashed border-current flex flex-col items-center justify-center gap-2 rounded-sm bg-surface-deep/50",
+                "w-48 min-h-[12.5rem] sm:w-52 sm:min-h-[13.5rem] md:w-60 md:min-h-[15rem] py-4 border-2 border-dashed border-current flex flex-col items-center justify-center gap-1.5 rounded-sm bg-surface-deep/50",
                 gradeTextClass
               )}
             >
+              <InkTrophyMedalIllustration className="w-10 h-10 shrink-0" />
               <span className="font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
                 EXAMINER STAMP
               </span>
-              <span className="font-serif font-black leading-none tracking-tight select-none tabular-nums text-7xl sm:text-8xl md:text-[6.5rem]">
+              <span className="font-serif font-black leading-none tracking-tight select-none tabular-nums text-6xl sm:text-7xl md:text-8xl">
                 {grade}
               </span>
               <span className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase border-t border-current pt-1.5 tabular-nums">
                 {accuracyPct}% VERIFIED
               </span>
             </div>
-          </div>
+          </SketchCard>
 
           {/* Accuracy coefficient + segmented bar */}
           <div className="w-full max-w-2xl space-y-2">
@@ -310,7 +319,7 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
               onClick={onPlayAgain}
               aria-label="Play again (Enter)"
               title="Start a new session in this mode (Press Enter)"
-              className="flex-1 md:flex-none min-w-0 px-8 sm:px-10 py-3 ink-btn-primary font-mono text-xs font-black tracking-[0.14em] uppercase cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="flex-1 md:flex-none min-w-0 px-8 sm:px-10 py-3 ink-btn-primary ink-btn-swoosh font-mono text-xs font-black tracking-[0.14em] uppercase cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               PLAY AGAIN [↵]
             </button>

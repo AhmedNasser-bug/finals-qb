@@ -3,6 +3,8 @@
 import { AlertTriangle, CheckCircle2, Target } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { InkHighlightStroke } from "@/components/mold/common/ink-ornaments"
+import { InkLocalDecksIllustration } from "@/components/mold/common/ink-illustrations"
+import { SketchCard } from "@/components/mold/common/sketch-card"
 
 interface HeaderWellProps {
   subjectName: string
@@ -46,27 +48,35 @@ export function HeaderWell({
   const StatusIcon = statusTone.Icon
 
   return (
-    <header className="mb-10 relative">
-      <div className="ink-frame tex-surface-deep p-5 sm:p-6 md:p-8 rounded-sm animate-ink-snap">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2 min-w-0 flex-1">
-            <span className="ink-stamp inline-block bg-foreground text-background px-2.5 py-0.5 text-[10px] tracking-[0.16em]">
-              ACTIVE SUBJECT
+    <SketchCard
+      as="header"
+      surface="surface-deep"
+      radius="a"
+      cornerTicks
+      className="mb-8 animate-ink-snap"
+      innerClassName="p-5 sm:p-6 md:p-8"
+    >
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2 min-w-0 flex-1">
+          <span className="ink-stamp inline-block bg-foreground text-background px-2.5 py-0.5 text-[10px] tracking-[0.16em]">
+            ACTIVE SUBJECT
+          </span>
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-black tracking-tight text-foreground leading-[1.08] break-words">
+            <span className="relative inline-block pb-1.5">
+              {subjectName}
+              <InkHighlightStroke className="absolute -bottom-0.5 left-0 w-full max-w-[260px] h-3" />
+            </span>{" "}
+            <span className="ink-stamp inline-block align-middle bg-primary text-primary-foreground px-2 py-0.5 text-[10px] sm:text-xs ml-0 md:ml-1.5 mt-1 md:mt-0">
+              M1
             </span>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-black tracking-tight text-foreground leading-[1.08] break-words">
-              <span className="relative inline-block pb-1.5">
-                {subjectName}
-                <InkHighlightStroke className="absolute -bottom-0.5 left-0 w-full max-w-[260px] h-3" />
-              </span>{" "}
-              <span className="ink-stamp inline-block align-middle bg-primary text-primary-foreground px-2 py-0.5 text-[10px] sm:text-xs ml-0 md:ml-1.5 mt-1 md:mt-0">
-                M1
-              </span>
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans max-w-xl font-medium">
-              {description}
-            </p>
-          </div>
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans max-w-xl font-medium">
+            {description}
+          </p>
+        </div>
 
+        <div className="flex items-center gap-4 shrink-0">
+          <InkLocalDecksIllustration className="w-14 h-12 shrink-0 hidden sm:block" />
           <div className="ink-frame-sm bg-card text-foreground px-4 py-3 sm:px-5 sm:py-4 rounded-sm flex flex-col items-start md:items-end gap-1.5 shrink-0">
             <div className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em] font-bold">
               AVERAGE ACCURACY
@@ -86,6 +96,6 @@ export function HeaderWell({
           </div>
         </div>
       </div>
-    </header>
+    </SketchCard>
   )
 }

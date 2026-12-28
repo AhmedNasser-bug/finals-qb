@@ -3,6 +3,8 @@
 import React from "react"
 import { Trophy } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { SketchCard } from "@/components/mold/common/sketch-card"
+import { InkTrophyMedalIllustration } from "@/components/mold/common/ink-illustrations"
 
 interface AchievementDef {
   id: string
@@ -29,9 +31,9 @@ export function AchievementsPanel({
   onShowGallery,
 }: AchievementsPanelProps) {
   return (
-    <section className="ink-frame tex-surface p-5 sm:p-6 rounded-sm">
-      <div className="flex items-center gap-2 mb-5 border-b-2 border-frame/25 pb-3">
-        <Trophy className="w-4 h-4 text-status-warning shrink-0" aria-hidden="true" />
+    <SketchCard as="section" surface="surface" radius="c" cornerTicks innerClassName="p-5 sm:p-6">
+      <div className="flex items-center gap-2.5 mb-5 border-b-2 border-frame/25 pb-3">
+        <InkTrophyMedalIllustration className="w-10 h-10 shrink-0" />
         <h2 className="font-mono text-[11px] font-bold tracking-[0.16em] text-foreground uppercase">
           ACHIEVED_OBJECTIVES
         </h2>
@@ -101,6 +103,6 @@ export function AchievementsPanel({
           </button>
         )}
       </div>
-    </section>
+    </SketchCard>
   )
 }

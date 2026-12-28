@@ -3,6 +3,7 @@
 import { useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { useStats } from "@/lib/game/stats-context"
+import { SketchCard } from "@/components/mold/common/sketch-card"
 
 export function TelemetryPanel() {
   const { stats } = useStats()
@@ -29,7 +30,12 @@ export function TelemetryPanel() {
           : "text-foreground"
 
   return (
-    <section className="ink-frame tex-surface p-5 sm:p-6 rounded-sm space-y-5 select-none">
+    <SketchCard
+      as="section"
+      surface="surface"
+      radius="b"
+      innerClassName="p-5 sm:p-6 space-y-5 select-none"
+    >
       <div className="flex justify-between items-center gap-2 select-none border-b-2 border-frame/25 pb-3">
         <h2 className="font-mono text-[11px] font-bold tracking-[0.16em] text-foreground uppercase">
           PERFORMANCE STATS
@@ -184,6 +190,6 @@ export function TelemetryPanel() {
           </div>
         </div>
       </div>
-    </section>
+    </SketchCard>
   )
 }
