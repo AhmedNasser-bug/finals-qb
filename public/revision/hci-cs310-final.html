@@ -1,0 +1,378 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HCI CS310 — 20-Page Final Revision Dossier</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Playfair+Display:wght@700;900&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>
+:root { --paper:#F4F1E8; --deep:#E7E1D2; --ink:#0D0D0C; --mut:#565249; --gold:#E5A900; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+body { margin:0; background:#0D0D0C; color:var(--ink); font:15px/1.48 'Space Grotesk',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+.sheet {
+  width:794px; height:1122px; margin:22px auto; background:var(--paper); position:relative;
+  padding:42px 52px 76px; overflow:hidden;
+  background-image:repeating-linear-gradient(-45deg,rgba(13,13,12,.042) 0 1px,transparent 1px 8px);
+}
+.sheet.deep { background-color:var(--deep); }
+.top { display:flex; justify-content:space-between; align-items:center; font:700 11.5px 'JetBrains Mono',monospace; letter-spacing:.12em; border-bottom:3px solid var(--ink); padding-bottom:9px; }
+.top .k { background:var(--ink); color:var(--gold); padding:3px 10px; }
+h2.pt { font:800 34px/1.1 'Playfair Display',Georgia,serif; margin:20px 0 16px; }
+.cover-eyebrow { font:700 12px 'JetBrains Mono',monospace; letter-spacing:.14em; color:var(--mut); margin-top:46px; }
+h1.big { font:900 58px/1.02 'Playfair Display',Georgia,serif; margin:16px 0 12px; }
+.hl { background:linear-gradient(transparent 62%, var(--gold) 62%, var(--gold) 94%, transparent 94%); padding:0 4px; }
+.sub { font:500 16.5px 'Space Grotesk',sans-serif; color:var(--mut); margin:0 0 16px; }
+
+.exam-box { border:2.5px solid var(--ink); box-shadow:6px 6px 0 var(--ink); background:#fffdf7; padding:16px 20px; margin:22px 0 26px; }
+.eb-head { display:flex; justify-content:space-between; align-items:center; font:700 12px 'JetBrains Mono',monospace; border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:12px; }
+.badge-gold { background:var(--gold); color:var(--ink); border:2px solid var(--ink); font:700 10.5px 'JetBrains Mono',monospace; padding:2px 8px; }
+.eb-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; font-size:14.5px; }
+.eb-grid div { display:flex; align-items:center; gap:10px; }
+.eb-grid b { background:var(--ink); color:var(--gold); font:700 12px 'JetBrains Mono',monospace; padding:4px 8px; flex-shrink:0; }
+
+.path { display:flex; flex-direction:column; gap:12px; }
+.step { display:flex; align-items:center; gap:16px; border:2.5px solid var(--ink); box-shadow:5px 5px 0 var(--ink); background:var(--paper); padding:13px 16px; text-decoration:none; color:var(--ink); }
+.step:focus-visible, .foot a:focus-visible, summary:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+.step b { background:var(--gold); border:2.5px solid var(--ink); width:40px; height:40px; display:grid; place-items:center; font:700 19px 'JetBrains Mono',monospace; flex-shrink:0; }
+.step span { flex:1; font-size:15px; }
+.step i { display:block; font:700 13px 'JetBrains Mono',monospace; font-style:normal; letter-spacing:.08em; }
+.step em { font:700 12px 'JetBrains Mono',monospace; font-style:normal; color:var(--mut); }
+
+.map, .mini-svg { width:100%; font-family:'Space Grotesk',sans-serif; display:block; margin:8px 0 12px; }
+.tip { border:2.5px solid var(--ink); box-shadow:5px 5px 0 var(--ink); background:#fff8dc; padding:12px 16px; margin-top:16px; font-size:14px; line-height:1.45; }
+
+.formula-strip { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.formula-strip div { background:var(--ink); color:var(--paper); padding:11px 14px; box-shadow:4px 4px 0 var(--gold); }
+.formula-strip span { display:block; font:700 10px 'JetBrains Mono',monospace; color:var(--gold); letter-spacing:.1em; }
+.formula-strip b { display:block; font:700 16px 'JetBrains Mono',monospace; margin:2px 0; }
+.formula-strip em { font:400 11.5px 'Space Grotesk',sans-serif; font-style:normal; color:#d8d3c6; }
+
+.hero-formula { background:var(--ink); color:var(--paper); border:2.5px solid var(--ink); box-shadow:5px 5px 0 var(--gold); padding:14px 18px; margin-bottom:16px; }
+.hero-formula .eq { font:700 22px 'JetBrains Mono',monospace; color:var(--gold); margin:6px 0 4px; }
+.hero-formula p { margin:0; font-size:13px; color:#e6e1d4; }
+
+.blocks { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:15px; counter-reset:b; }
+.blocks.tight { gap:11px; }
+.blocks li { counter-increment:b; border:2.5px solid var(--ink); box-shadow:4px 4px 0 var(--ink); background:#fffdf7; padding:11px 15px 11px 60px; position:relative; }
+.blocks.tight li { padding:9px 14px 9px 56px; }
+.blocks li::before { content:counter(b); position:absolute; left:12px; top:11px; width:36px; height:36px; background:var(--gold); border:2px solid var(--ink); display:grid; place-items:center; font:700 17px 'JetBrains Mono',monospace; }
+.blocks.tight li::before { width:32px; height:32px; font-size:15px; top:9px; }
+.blocks h3 { margin:0 0 3px; font:700 17px 'Playfair Display',serif; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.blocks p { margin:0; font-size:14px; line-height:1.42; }
+
+.cat-pill { font:700 9.5px 'JetBrains Mono',monospace; background:var(--gold); color:var(--ink); border:1.5px solid var(--ink); padding:1px 6px; letter-spacing:.08em; }
+.cat-pill.dark-pill { background:var(--ink); color:var(--gold); }
+
+.t { width:100%; border-collapse:collapse; margin-top:4px; }
+.t th { text-align:left; font:700 11px 'JetBrains Mono',monospace; letter-spacing:.1em; background:var(--ink); color:var(--gold); padding:8px 10px; }
+.t td { padding:8px 10px; border-bottom:1.5px solid var(--ink); vertical-align:top; font-size:13.2px; }
+.t.compact td { padding:6.5px 9px; font-size:12.6px; }
+.t.big td { padding:11px 10px; font-size:13.5px; }
+.t .code, .mono { font-family:'JetBrains Mono',monospace; font-weight:700; }
+.tag { display:inline-block; background:var(--ink); color:var(--gold); font:700 10.5px 'JetBrains Mono',monospace; padding:2px 6px; margin-right:6px; flex-shrink:0; }
+
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:10px; }
+.panel { border:2.5px solid var(--ink); box-shadow:4px 4px 0 var(--ink); background:#fffdf7; padding:13px 15px; }
+.panel.dark { background:var(--ink); color:var(--paper); box-shadow:4px 4px 0 var(--gold); }
+.p-kick { font:700 10.5px 'JetBrains Mono',monospace; letter-spacing:.12em; color:var(--mut); border-bottom:1.5px solid var(--ink); padding-bottom:5px; margin-bottom:8px; }
+.p-kick.gold { color:var(--gold); border-bottom-color:rgba(244,241,232,.3); }
+.tight-list { margin:0; padding-left:18px; font-size:13.2px; line-height:1.55; }
+.mini-note { margin-top:9px; font-size:11.8px; color:var(--mut); background:#f1ecdf; padding:6px 8px; border-left:4px solid var(--gold); }
+.dark-note { background:rgba(244,241,232,.1); color:#e7e1d2; }
+.small { margin:0; font-size:13px; line-height:1.45; }
+
+.p-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.p-card { border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); background:#fffdf7; padding:10px 12px; }
+.p-card b { display:block; font:700 14px 'Playfair Display',serif; margin-bottom:2px; }
+.p-card span { font-size:12.6px; color:var(--mut); }
+
+.flow-bar { display:flex; align-items:center; justify-content:space-between; background:var(--ink); color:var(--gold); padding:10px 14px; font:700 11.5px 'JetBrains Mono',monospace; margin:14px 0 10px; box-shadow:4px 4px 0 var(--gold); }
+.note-strip { font-size:12.6px; background:#fffdf7; border:2px solid var(--ink); padding:8px 12px; margin-bottom:12px; }
+
+h4 { font:700 11.5px 'JetBrains Mono',monospace; letter-spacing:.12em; margin:18px 0 8px; border-left:5px solid var(--gold); padding-left:9px; }
+.qa { border:2px solid var(--ink); background:#fffdf7; padding:9px 12px; margin-bottom:9px; box-shadow:3px 3px 0 var(--ink); font-size:13px; }
+.qa.mini-qa { margin-bottom:8px; padding:8px 11px; font-size:12.8px; }
+.two-col-acc { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; align-items:start; }
+.accordion details > summary, details.qa > summary {
+  list-style:none; cursor:pointer; font-weight:600; display:flex; align-items:flex-start; gap:8px;
+}
+details.qa > summary::-webkit-details-marker { display:none; }
+details.qa > summary::before {
+  content:"▸"; color:var(--ink); font:700 13px 'JetBrains Mono',monospace; flex-shrink:0; transition:transform .16s ease; margin-top:1px;
+}
+details.qa[open] > summary::before { transform:rotate(90deg); }
+@media (prefers-reduced-motion:reduce) { details.qa > summary::before { transition:none; } }
+.qa .ans { margin:7px 0 0; background:#fff8dc; padding:6px 9px; border-left:4px solid var(--gold); font-size:12.6px; }
+.opt { list-style:none; padding:0; margin:6px 0; font-size:12.4px; }
+.opt li { padding:1.5px 0; }
+.opt b { display:inline-block; width:18px; font-family:'JetBrains Mono',monospace; }
+
+.cram-list { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+.cram-list div { display:flex; align-items:center; gap:10px; border:2px solid var(--ink); background:#fffdf7; padding:9px 12px; box-shadow:3px 3px 0 var(--ink); font-size:13.8px; }
+.chk { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px; font-size:14.5px; }
+.chk input { width:19px; height:19px; accent-color:#E5A900; vertical-align:middle; margin-right:8px; }
+.ext { color:var(--ink); font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:700; }
+
+.foot { position:absolute; left:52px; right:52px; bottom:24px; display:flex; justify-content:space-between; align-items:center; font:700 11.5px 'JetBrains Mono',monospace; border-top:2px solid var(--ink); padding-top:8px; }
+.foot a { color:var(--ink); background:var(--gold); padding:3px 10px; text-decoration:none; border:2px solid var(--ink); }
+
+@media print { @page { size:A4; margin:0; } body { background:none; } .sheet { margin:0; page-break-after:always; } }
+@media (forced-colors:active) { .sheet, .blocks li, .panel, .qa, .step { border-color:CanvasText; box-shadow:none; } }
+@media screen and (max-width:700px) {
+  .sheet { width:auto; height:auto; min-height:100vh; margin:0; padding:24px 16px 76px; }
+  .two-col, .three-col, .p-grid, .eb-grid, .formula-strip, .two-col-acc { grid-template-columns:1fr; }
+  .flow-bar { flex-wrap:wrap; gap:6px; justify-content:center; }
+  h1.big { font-size:38px; }
+  h2.pt { font-size:27px; }
+  .foot { left:16px; right:16px; }
+}
+</style></head><body><section class="sheet" id="p1"><div class="top"><span class="k">START · CS310</span><span>P01/20</span></div>
+<div class="cover-eyebrow">// PHAROS UNIVERSITY · CS310 · EXAM DATE 4-1-2027</div>
+<h1 class="big">Human-Computer<br><span class="hl">Interaction</span></h1>
+<p class="sub">Sparse, numbered exam revision dossier. One clean idea per block.</p>
+
+<div class="exam-box">
+  <div class="eb-head"><span>FINAL EXAM BLUEPRINT · 4 QUESTIONS</span><span class="badge-gold">4-1-2027</span></div>
+  <div class="eb-grid">
+    <div><b>Q1</b><span>Essay · 2 parts (4 marks each)</span></div>
+    <div><b>Q2</b><span>10 True / False statements</span></div>
+    <div><b>Q3</b><span>7 Complete (fill-in-the-blank)</span></div>
+    <div><b>Q4</b><span>15 Multiple-Choice Questions</span></div>
+  </div>
+</div>
+
+<div class="path">
+  <a class="step" href="#p2"><b>1</b><span><i>COURSE MAP</i>All 8 modules on one page</span><em>P02</em></a>
+  <a class="step" href="#p3"><b>2</b><span><i>ABBRS &amp; CODES</i>Formulas, acronyms &amp; 8 mnemonics</span><em>P03–04</em></a>
+  <a class="step" href="#p5"><b>3</b><span><i>MODULES 1–8</i>Clean sequential study sheets</span><em>P05–15</em></a>
+  <a class="step" href="#p16"><b>4</b><span><i>LINKS &amp; ESSAYS</i>Confusables + 6 essay rubrics</span><em>P16–17</em></a>
+  <a class="step" href="#p18"><b>5</b><span><i>DRILLS &amp; CRAM</i>Complete, T/F, MCQ &amp; checklist</span><em>P18–20</em></a>
+</div>
+<div class="foot"><span></span><span>STEP 1 OF 20</span><a href="#p2">NEXT &rarr;</a></div></section><section class="sheet deep" id="p2"><div class="top"><span class="k">MAP · ALL 8 MODULES</span><span>P02/20</span></div><h2 class="pt">The Whole Course on One Page</h2>
+<svg viewBox="0 0 700 580" class="map" role="img" aria-label="CS310 HCI 8-module mindmap">
+  <!-- connecting lines -->
+  <line x1="350" y1="290" x2="120" y2="75" stroke="#0D0D0C" stroke-width="3"/>
+  <line x1="350" y1="290" x2="350" y2="62" stroke="#0D0D0C" stroke-width="3"/>
+  <line x1="350" y1="290" x2="580" y2="75" stroke="#0D0D0C" stroke-width="3"/>
+  <line x1="350" y1="290" x2="108" y2="290" stroke="#0D0D0C" stroke-width="3"/>
+  <line x1="350" y1="290" x2="592" y2="290" stroke="#0D0D0C" stroke-width="3"/>
+  <line x1="350" y1="290" x2="120" y2="505" stroke="#0D0D0C" stroke-width="3"/>
+  <line x1="350" y1="290" x2="350" y2="518" stroke="#0D0D0C" stroke-width="3"/>
+  <line x1="350" y1="290" x2="580" y2="505" stroke="#0D0D0C" stroke-width="3"/>
+
+  <!-- center hub -->
+  <rect x="242" y="242" width="216" height="96" fill="#0D0D0C" stroke="#0D0D0C" stroke-width="3"/>
+  <rect x="248" y="248" width="204" height="84" fill="none" stroke="#E5A900" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="350" y="280" text-anchor="middle" fill="#E5A900" font-size="16" font-weight="700" font-family="JetBrains Mono,monospace">HCI · CS310</text>
+  <text x="350" y="305" text-anchor="middle" fill="#F4F1E8" font-size="13" font-weight="700">USABILITY → UX</text>
+  <text x="350" y="324" text-anchor="middle" fill="#E7E1D2" font-size="10.5" font-family="JetBrains Mono,monospace">HUMAN + MACHINE</text>
+
+  <!-- 8 nodes -->
+  <g>
+    <rect x="20" y="30" width="200" height="88" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+    <rect x="20" y="30" width="200" height="24" fill="#0D0D0C"/>
+    <text x="120" y="46" text-anchor="middle" fill="#E5A900" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">M1 · P05</text>
+    <text x="120" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0D0C">Gestalt Principles</text>
+    <text x="120" y="98" text-anchor="middle" font-size="11" fill="#565249">Connectedness wins</text>
+  </g>
+  <g>
+    <rect x="250" y="16" width="200" height="88" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+    <rect x="250" y="16" width="200" height="24" fill="#0D0D0C"/>
+    <text x="350" y="32" text-anchor="middle" fill="#E5A900" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">M2 · P06–07</text>
+    <text x="350" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0D0C">Fundamentals &amp; UI</text>
+    <text x="350" y="84" text-anchor="middle" font-size="11" fill="#565249">7 UCD · 7 UI Rules</text>
+  </g>
+  <g>
+    <rect x="480" y="30" width="200" height="88" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+    <rect x="480" y="30" width="200" height="24" fill="#0D0D0C"/>
+    <text x="580" y="46" text-anchor="middle" fill="#E5A900" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">M3 · P08–09</text>
+    <text x="580" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0D0C">13 Display Rules</text>
+    <text x="580" y="98" text-anchor="middle" font-size="11" fill="#565249">3438×H/D · 5+2+3+3</text>
+  </g>
+
+  <g>
+    <rect x="14" y="246" width="188" height="88" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+    <rect x="14" y="246" width="188" height="24" fill="#E5A900"/>
+    <text x="108" y="262" text-anchor="middle" fill="#0D0D0C" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">M4 · P10</text>
+    <text x="108" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0D0C">12 Paradigms</text>
+    <text x="108" y="314" text-anchor="middle" font-size="11" fill="#565249">Batch → CLI → BCI</text>
+  </g>
+  <g>
+    <rect x="498" y="246" width="188" height="88" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+    <rect x="498" y="246" width="188" height="24" fill="#E5A900"/>
+    <text x="592" y="262" text-anchor="middle" fill="#0D0D0C" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">M5 · P11–12</text>
+    <text x="592" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0D0C">10 UX Laws</text>
+    <text x="592" y="314" text-anchor="middle" font-size="11" fill="#565249">7 Behavior · 3 Emotion</text>
+  </g>
+
+  <g>
+    <rect x="20" y="462" width="200" height="88" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+    <rect x="20" y="462" width="200" height="24" fill="#0D0D0C"/>
+    <text x="120" y="478" text-anchor="middle" fill="#E5A900" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">M6 · P13</text>
+    <text x="120" y="508" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0D0C">Prototyping</text>
+    <text x="120" y="530" text-anchor="middle" font-size="11" fill="#565249">Lo/Med/Hi · H vs V</text>
+  </g>
+  <g>
+    <rect x="250" y="476" width="200" height="88" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+    <rect x="250" y="476" width="200" height="24" fill="#0D0D0C"/>
+    <text x="350" y="492" text-anchor="middle" fill="#E5A900" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">M7 · P14</text>
+    <text x="350" y="522" text-anchor="middle" fill="#0D0D0C" font-size="14" font-weight="700">Usability Testing</text>
+    <text x="350" y="544" text-anchor="middle" font-size="11" fill="#565249">5 users · SUS/NPS/SEQ</text>
+  </g>
+  <g>
+    <rect x="480" y="462" width="200" height="88" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+    <rect x="480" y="462" width="200" height="24" fill="#0D0D0C"/>
+    <text x="580" y="478" text-anchor="middle" fill="#E5A900" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">M8 · P15</text>
+    <text x="580" y="508" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0D0C">MaharaTech UX</text>
+    <text x="580" y="530" text-anchor="middle" font-size="11" fill="#565249">5 Elements · 7 Attrs</text>
+  </g>
+</svg>
+<div class="tip"><b>GOLDEN THREAD:</b> Every module protects limited human attention and memory. Show cues clearly (M1, M3), match mental models (M2, M4), shift complexity to the system (M5), test early before coding (M6, M7), and balance user needs with business goals (M8).</div>
+<div class="foot"><a href="#p1">&larr; PREV</a><span>STEP 2 OF 20</span><a href="#p3">NEXT &rarr;</a></div></section><section class="sheet" id="p3"><div class="top"><span class="k">ABBRS &amp; FORMULAS</span><span>P03/20</span></div><h2 class="pt">Key Abbreviations &amp; Numbers</h2>
+<div class="formula-strip">
+  <div><span>VISUAL ANGLE</span><b>(3438 × H) / D</b><em>16–22′ rec · 12′ min</em></div>
+  <div><span>FITTS'S LAW</span><b>f(Distance / Size)</b><em>Closer + Larger = faster</em></div>
+  <div><span>HICK'S LAW</span><b>RT = a + b log2(n)</b><em>Logarithmic choice time</em></div>
+  <div><span>MILLER &amp; DOHERTY</span><b>7 ± 2 · &lt; 400 ms</b><em>STM chunks · Response pace</em></div>
+</div>
+<table class="t compact">
+  <thead><tr><th>ABBR</th><th>FULL TERM</th><th>EXAM HOOK</th></tr></thead>
+  <tbody><tr><td class='code'>HCI</td><td><b>Human-Computer Interaction</b></td><td>Design, evaluation & implementation (ACM)</td></tr><tr><td class='code'>UI / UX</td><td><b>User Interface / User Experience</b></td><td>Direct controls vs. whole emotional journey</td></tr><tr><td class='code'>IxD / IA</td><td><b>Interaction Design / Info Architecture</b></td><td>Task flow steps vs. library-style structure</td></tr><tr><td class='code'>UCD</td><td><b>User-Centered Design</b></td><td>7 principles keeping users first</td></tr><tr><td class='code'>CLI / GUI</td><td><b>Command-Line / Graphical UI</b></td><td>Typed syntax power vs. visual ease</td></tr><tr><td class='code'>WIMP</td><td><b>Windows, Icons, Menus, Pointer</b></td><td>Classic desktop GUI elements</td></tr><tr><td class='code'>TUI / BCI</td><td><b>Tangible UI / Brain-Computer Intf.</b></td><td>Physical blocks vs. direct neural signals</td></tr><tr><td class='code'>AR / VR</td><td><b>Augmented / Virtual Reality</b></td><td>Overlay on real world vs. synthetic 3D</td></tr><tr><td class='code'>WOZ</td><td><b>Wizard of Oz Prototyping</b></td><td>Hidden human simulates system smarts</td></tr><tr><td class='code'>CTA</td><td><b>Call to Action</b></td><td>Primary button (e.g., Submit, Buy Now)</td></tr><tr><td class='code'>SUS</td><td><b>System Usability Scale</b></td><td>10 statements, scored 0–100</td></tr><tr><td class='code'>CSAT</td><td><b>Customer Satisfaction</b></td><td>Satisfaction rating, 1–5</td></tr><tr><td class='code'>NPS / SEQ</td><td><b>Net Promoter / Single Ease Q.</b></td><td>Recommend (0–10) · Task ease (1–7)</td></tr></tbody></table><div class="foot"><a href="#p2">&larr; PREV</a><span>STEP 3 OF 20</span><a href="#p4">NEXT &rarr;</a></div></section><section class="sheet deep" id="p4"><div class="top"><span class="k">MNEMONICS</span><span>P04/20</span></div><h2 class="pt">8 Codes to Lock In Every List</h2><p class="sub">Say each code aloud first, then open to verify.</p><div class="accordion" aria-label="Mnemonic codes"><details class="qa code-row"><summary><span class="tag">M1</span> <b class="mono">C-P-C-C-C-F-S</b> — 7 Gestalt Laws</summary><p class="ans">Connectedness (strongest!) · Proximity · Closure · Common Region · Common Fate · Figure/Ground · Similarity (+ Continuity)</p></details><details class="qa code-row"><summary><span class="tag">M2</span> <b class="mono">F-I-I-U-C-A-G</b> — 7 UCD Principles</summary><p class="ans">Focus on users · Involve early · Iterative · Usability testing · Context matters · Accessibility · Goal-oriented</p></details><details class="qa code-row"><summary><span class="tag">M2</span> <b class="mono">T-S-V-A-C-S-F</b> — 7 UI Principles</summary><p class="ans">Tolerance · Simplicity · Visibility · Affordance · Consistency · Structure · Feedback</p></details><details class="qa code-row"><summary><span class="tag">M3</span> <b class="mono">P-M-A-M</b> — 13 Display (5-2-3-3)</summary><p class="ans">Perceptual (5) · Mental Model (2) · Attention (3) · Memory (3)</p></details><details class="qa code-row"><summary><span class="tag">M5</span> <b class="mono">F-J-H-M-T-P-V</b> — 7 Behavior UX Laws</summary><p class="ans">Fitts · Jakob · Hick · Miller · Tesler · Postel · Von Restorff</p></details><details class="qa code-row"><summary><span class="tag">M5</span> <b class="mono">P-D-A</b> — 3 Emotion UX Laws</summary><p class="ans">Peak-End Rule · Doherty Threshold (&lt;400ms) · Aesthetic-Usability</p></details><details class="qa code-row"><summary><span class="tag">M7</span> <b class="mono">P-P-T-F-R</b> — 5-Stage Test Loop</summary><p class="ans">Plan → Participants → Test → Findings → Redesign</p></details><details class="qa code-row"><summary><span class="tag">M8</span> <b class="mono">U-U-F-C-A-D-V</b> — 7 UX Attributes</summary><p class="ans">Useful · Usable · Findable · Credible · Accessible · Desirable · Valuable</p></details></div><div class="tip"><b>EXTRA:</b> 5 Elements of UX bottom-up = <b>5 S’s</b>: Strategy → Scope → Structure → Skeleton → Surface.</div><div class="foot"><a href="#p3">&larr; PREV</a><span>STEP 4 OF 20</span><a href="#p5">NEXT &rarr;</a></div></section><section class="sheet" id="p5"><div class="top"><span class="k">MODULE 1 · GESTALT</span><span>P05/20</span></div><h2 class="pt">Perceiving Wholeness</h2><ol class="blocks"><li><h3>Connectedness (Strongest!)</h3><p>Lines or borders uniting items override BOTH Similarity and Proximity. Beats color and shape every time.</p></li><li><h3>Proximity vs. Responsive Risk</h3><p>Near objects form a group even if colors differ (e.g., nav links). Warning: responsive reflows can break spacing gaps.</p></li><li><h3>Closure &amp; Continuity</h3><p>Closure fills missing gaps (Pac-Man triangle, loading rings). Continuity prefers smooth, unbroken curves or lines.</p></li><li><h3>Common Region &amp; Common Fate</h3><p>Common Region = enclosed box/card. Common Fate = coordinated motion (hover sub-menus, birds). Pairing with Similarity reinforces it.</p></li><li><h3>Figure/Ground, Prägnanz &amp; Contrast</h3><p>Figure pops while ground recedes (Apple Messages). Prägnanz = simplest whole shape. Contrast = difference; Hierarchy = importance order.</p></li></ol><h4>QUICK CHECK · TRUE OR FALSE</h4><details class="qa"><summary>True or False: The Law of Common Region groups elements together when they lie inside an enclosed visual boundary such as a card container.</summary><p class="ans"><b>TRUE.</b> Shared physical borders or enclosed regions signal a unified functional group under the Law of Common Region.</p></details><details class="qa"><summary>True or False: Combining the Law of Common Fate with the Law of Similarity weakens grouping perception in animated dropdown menus.</summary><p class="ans"><b>FALSE.</b> Combining coordinated motion (Common Fate) with matching colors or shapes (Similarity) reinforces and strengthens perceived grouping.</p></details><div class="foot"><a href="#p4">&larr; PREV</a><span>STEP 5 OF 20</span><a href="#p6">NEXT &rarr;</a></div></section><section class="sheet deep" id="p6"><div class="top"><span class="k">MODULE 2A · FOUNDATIONS</span><span>P06/20</span></div><h2 class="pt">HCI Core, Sides &amp; Cycle</h2><ol class="blocks"><li><h3>HCI Triad &amp; ACM Definition</h3><p>Human + Computer + Interaction. ACM: design, evaluation, and implementation of interactive systems for human use.</p></li><li><h3>Machine Side vs. Human Side</h3><p>Machine: graphics, OS, programming languages, dev tools. Human: comm theory, design, linguistics, social sci, cognitive psych, ergonomics.</p></li><li><h3>UI vs. UX &amp; Clutter</h3><p>UI = direct controls (screens, buttons; hardware vs software). UX = overall feeling. Cluttered UI (Arngren.net) spikes cognitive load.</p></li><li><h3>Core Terms (Lec 4 overlap)</h3><p>Mental Model (expectation), Cognitive Ergonomics (decision psych), IxD (step flow), IA (library-style organizing), Evaluation (testing).</p></li><li><h3>3 Experimental Principles</h3><p>Focus on users &amp; tasks (5–8 early, 20–50+ quant) · Empirical measurement (time, errors) · Iterative: Design → Test → Analyze → Repeat.</p></li></ol><div class="tip"><b>HARDWARE vs. SOFTWARE UI:</b> Touchscreen, keyboard, mouse = hardware. Menus, icons, windows = software.</div><div class="foot"><a href="#p5">&larr; PREV</a><span>STEP 6 OF 20</span><a href="#p7">NEXT &rarr;</a></div></section><section class="sheet" id="p7"><div class="top"><span class="k">MODULE 2B · PRINCIPLES</span><span>P07/20</span></div><h2 class="pt">7 UCD &amp; 7 UI Design Rules</h2>
+<div class="two-col">
+  <div class="panel">
+    <div class="p-kick">7 USER-CENTERED DESIGN (UCD)</div>
+    <ol class="tight-list">
+      <li><b>Focus on Users</b> — solve real needs</li>
+      <li><b>Involve Users Early</b> — feedback from day 1</li>
+      <li><b>Iterative Design</b> — design, test, improve</li>
+      <li><b>Usability Testing</b> — spot where users struggle</li>
+      <li><b>Context Matters</b> — e.g., one-hand GPS in car</li>
+      <li><b>Accessibility</b> — works for everyone</li>
+      <li><b>Goal-Oriented</b> — order food in 3 taps</li>
+    </ol>
+    <div class="mini-note"><b>Accessibility Spectrum:</b> Permanent · Temporary · Situational (Cognitive, Visual, Auditory, Motor, Speech).</div>
+  </div>
+  <div class="panel dark">
+    <div class="p-kick gold">7 UI DESIGN PRINCIPLES</div>
+    <ol class="tight-list">
+      <li><b>Tolerance</b> — Undo button, Recycle Bin</li>
+      <li><b>Simplicity</b> — Google search, clean remote</li>
+      <li><b>Visibility</b> — always-visible Save / Cart</li>
+      <li><b>Affordance</b> — clickable look, door plate</li>
+      <li><b>Consistency</b> — Docs/Sheets/Slides bars</li>
+      <li><b>Structure</b> — logical headings &amp; groups</li>
+      <li><b>Feedback</b> — spinner, success message</li>
+    </ol>
+  </div>
+</div>
+<h4>QUICK CHECK · TRUE OR FALSE</h4>
+<details class="qa"><summary>True or False: A cluttered user interface packed with competing elements mainly reduces user errors and speeds up decision making.</summary><p class="ans"><b>FALSE.</b> A cluttered UI (such as Arngren.net) overwhelms users with competing elements, unclear structure, and higher cognitive load.</p></details><details class="qa"><summary>True or False: Supporting screen readers across permanent, temporary, and situational disabilities applies the Accessibility principle of User-Centered Design.</summary><p class="ans"><b>TRUE.</b> UCD Accessibility ensures systems work across cognitive, visual, auditory, motor, and speech needs—including permanent, temporary, and situational limits.</p></details><div class="foot"><a href="#p6">&larr; PREV</a><span>STEP 7 OF 20</span><a href="#p8">NEXT &rarr;</a></div></section><section class="sheet deep" id="p8"><div class="top"><span class="k">MODULE 3A · DISPLAY (7)</span><span>P08/20</span></div><h2 class="pt">Perceptual &amp; Mental Model Rules</h2>
+<div class="hero-formula">
+  <span class="badge-gold">HIGH-YIELD FORMULA</span>
+  <div class="eq">Visual Angle (min of arc) = (3438 × H) / D</div>
+  <p><b>H</b> = character height · <b>D</b> = distance from eye · Recommended: <b>16–22′</b> · Absolute min: <b>12′</b></p>
+</div>
+<ol class="blocks tight">
+  <li><h3>1. Make Displays Legible <span class="cat-pill">PERCEPTUAL</span></h3><p>If visual angle is too small, operators cannot distinguish characters regardless of effort (e.g., B vs 8, O vs 0).</p></li>
+  <li><h3>2. Avoid Absolute Judgment Limits <span class="cat-pill">PERCEPTUAL</span></h3><p>Never rely on &gt;5–7 levels of one sensory variable (no 20 unlabeled color shades — pair color + numbers!).</p></li>
+  <li><h3>3. Top-Down Processing <span class="cat-pill">PERCEPTUAL</span></h3><p>Prior context speeds recognition: trash bin = delete, magnifying glass = search.</p></li>
+  <li><h3>4. Redundancy Gain &amp; 5. Similarity Confusion <span class="cat-pill">PERCEPTUAL</span></h3><p>Stack cues (color + shape + text). NEVER make opposing buttons (Delete vs Send) look identical!</p></li>
+  <li><h3>6. Pictorial Realism &amp; 7. Moving Part <span class="cat-pill dark-pill">MENTAL MODEL</span></h3><p>Gauge resembles physical variable (thermometer). Motion matches expectation — overuse distracts!</p></li>
+</ol>
+<div class="foot"><a href="#p7">&larr; PREV</a><span>STEP 8 OF 20</span><a href="#p9">NEXT &rarr;</a></div></section><section class="sheet" id="p9"><div class="top"><span class="k">MODULE 3B · DISPLAY (6)</span><span>P09/20</span></div><h2 class="pt">Attention &amp; Memory Rules</h2><ol class="blocks tight"><li><h3>8. Minimize Info Access Cost <span class="cat-pill">ATTENTION</span></h3><p>Cut clicks/effort to reach critical data (Save/Undo on toolbar, NOT buried 3 menus deep).</p></li><li><h3>9. Proximity Compatibility <span class="cat-pill">ATTENTION</span></h3><p>Place related gauges physically close (Airspeed + Horizon + Altimeter); separate unrelated items.</p></li><li><h3>10. Multiple Resources <span class="cat-pill">ATTENTION</span></h3><p>Split alerts across Sight + Sound + Touch so no single channel overloads (car reversing beep + light).</p></li><li><h3>11. Replace Memory w/ Visuals <span class="cat-pill dark-pill">MEMORY</span></h3><p>Short-term memory is tiny: display info directly (auto-fill past entries, visible shortcuts).</p></li><li><h3>12. Predictive Aiding <span class="cat-pill dark-pill">MEMORY</span></h3><p>Project future states/trends (GPS ETA, weather forecast, flight path) to cut forecasting load.</p></li><li><h3>13. Principle of Consistency <span class="cat-pill dark-pill">MEMORY</span></h3><p>Keep colors, icons, labels &amp; warning tone identical across every screen.</p></li></ol><h4>QUICK CHECK · TRUE OR FALSE</h4><details class="qa"><summary>True or False: Overusing motion animation on an industrial control panel improves operator focus and speeds up detection of critical alarms.</summary><p class="ans"><b>FALSE.</b> Excessive motion distracts and confuses operators, pulling attention away from genuine alerts and critical status changes.</p></details><details class="qa"><summary>True or False: Auto-fill fields displaying past form entries apply 'Replace memory with visual information' to reduce reliance on limited short-term memory.</summary><p class="ans"><b>TRUE.</b> Showing needed details directly on screen relieves limited short-term working memory, cutting errors and cognitive effort.</p></details><div class="foot"><a href="#p8">&larr; PREV</a><span>STEP 9 OF 20</span><a href="#p10">NEXT &rarr;</a></div></section><section class="sheet deep" id="p10"><div class="top"><span class="k">MODULE 4 · PARADIGMS</span><span>P10/20</span></div><h2 class="pt">All 12 Interaction Paradigms</h2><div class="p-grid"><div class="p-card"><b>1. Batch Processing</b><span>Punched cards; queued; NO real-time feedback</span></div><div class="p-card"><b>2. CLI (Unix/Linux)</b><span>Typed syntax; high recall load; max expert control</span></div><div class="p-card"><b>3. GUI (WIMP)</b><span>Windows, Icons, Menus, Pointer; visual recognition</span></div><div class="p-card"><b>4. Event-Driven</b><span>Clicks/drags trigger code handlers (web browsers)</span></div><div class="p-card"><b>5. Direct Manipulation</b><span>Drag/rotate objects as physical things, live feedback</span></div><div class="p-card"><b>6. Menu-Driven</b><span>Predefined choices (ATMs); cuts memory load</span></div><div class="p-card"><b>7. Form-Fill</b><span>Structured fields; standardizes &amp; cuts entry errors</span></div><div class="p-card"><b>8. Conversational</b><span>NLP speech/text dialogue (Siri, Alexa, chatbots)</span></div><div class="p-card"><b>9. Ubiquitous / Pervasive</b><span>Invisible context-aware tech in daily objects</span></div><div class="p-card"><b>10. Tangible UI (TUI)</b><span>Physical blocks/objects steer digital display</span></div><div class="p-card"><b>11. AR vs. VR</b><span>AR = overlay on real world · VR = synthetic 3D</span></div><div class="p-card"><b>12. BCI</b><span>Reads brain signals directly; NO muscle movement</span></div></div><div class="tip"><b>ATM MENTAL MODEL CLASH:</b> Pressing "Next" when it goes <i>backward</i> breaks the user’s mental model → cognitive friction, errors, and lost trust.</div><div class="foot"><a href="#p9">&larr; PREV</a><span>STEP 10 OF 20</span><a href="#p11">NEXT &rarr;</a></div></section><section class="sheet" id="p11"><div class="top"><span class="k">MODULE 5A · BEHAVIOR LAWS</span><span>P11/20</span></div><h2 class="pt">7 UX Laws Driving Speed &amp; Action</h2><ol class="blocks tight"><li><h3>1. Fitts’s Law</h3><p>Time = f(Distance / Size). Closer &amp; larger = faster. Screen corners/edges = <b>infinite targets</b>.</p></li><li><h3>2. Jakob’s Law</h3><p>Users spend most time on <i>other</i> sites — match standard conventions (Amazon, Jumia, Noon).</p></li><li><h3>3. Hick’s Law</h3><p>Decision time grows logarithmically with choices: <b>RT = a + b log2(n)</b>. Cut menu clutter.</p></li><li><h3>4. Miller’s Law</h3><p>Working memory holds <b>7 ± 2 chunks</b>. Group fields &amp; phones: (123)-456-7890.</p></li><li><h3>5. Tesler’s Law</h3><p>Conservation of Complexity: cannot remove, only shift — <b>system carries it, not the user</b>.</p></li><li><h3>6. Postel’s Law</h3><p><b>Liberal</b> in what you accept, <b>conservative</b> in what you send (gracious host: US/USA/United States).</p></li><li><h3>7. Von Restorff Effect</h3><p>Isolation Effect: the one visually distinct item (amber Gold plan, lemon in limes) is remembered.</p></li></ol><div class="foot"><a href="#p10">&larr; PREV</a><span>STEP 11 OF 20</span><a href="#p12">NEXT &rarr;</a></div></section><section class="sheet deep" id="p12"><div class="top"><span class="k">MODULE 5B · EMOTION &amp; LO/HI</span><span>P12/20</span></div><h2 class="pt">3 Emotional Laws + Wireframes</h2>
+<ol class="blocks tight">
+  <li><h3>1. Peak-End Rule <span class="cat-pill dark-pill">EMOTION</span></h3><p>Users judge an experience by its <b>emotional peak</b> and its <b>ending</b> — NOT the average. Use helpful/fun 404s and cheerful completion modals.</p></li>
+  <li><h3>2. Doherty Threshold <span class="cat-pill dark-pill">EMOTION</span></h3><p>Interaction pace must stay <b>under 400 ms</b> so neither user nor PC waits. Use <b>skeleton screens</b> &amp; progress bars, not blank spinners.</p></li>
+  <li><h3>3. Aesthetic-Usability Effect <span class="cat-pill dark-pill">EMOTION</span></h3><p>Attractive design sparks positive emotion, making users <b>MORE tolerant</b> of minor usability glitches.</p></li>
+</ol>
+<div class="two-col" style="margin-top:14px">
+  <div class="panel"><div class="p-kick">LOW-FI WIREFRAME</div><p class="small">Basic layout, structure &amp; flow only. No colors, fonts, or imagery. Fast early iteration.</p></div>
+  <div class="panel dark"><div class="p-kick gold">HIGH-FI PROTOTYPE</div><p class="small">Exact typography, real colors, branding &amp; interactions. Late-stage testing &amp; stakeholder sign-off.</p></div>
+</div>
+<h4>QUICK CHECK · TRUE OR FALSE</h4>
+<details class="qa"><summary>True or False: The Peak-End Rule states users judge an experience by computing the mathematical average of every single second they spent using it.</summary><p class="ans"><b>FALSE.</b> Users judge experiences largely by their peak emotional intensity and how the experience ended—explaining why cheerful 404 pages and confirmation modals matter.</p></details><details class="qa"><summary>True or False: The Aesthetic-Usability Effect shows that visually attractive interfaces make users MORE tolerant of minor usability glitches.</summary><p class="ans"><b>TRUE.</b> A positive emotional response to polished visual design makes users perceive the product as more usable and forgive small flaws.</p></details><div class="foot"><a href="#p11">&larr; PREV</a><span>STEP 12 OF 20</span><a href="#p13">NEXT &rarr;</a></div></section><section class="sheet" id="p13"><div class="top"><span class="k">MODULE 6 · PROTOTYPING</span><span>P13/20</span></div><h2 class="pt">Scope, Fidelity &amp; Integration</h2>
+<svg viewBox="0 0 680 185" class="mini-svg" role="img" aria-label="Horizontal versus Vertical prototype scope">
+  <rect x="20" y="20" width="290" height="145" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+  <rect x="20" y="20" width="290" height="28" fill="#0D0D0C"/>
+  <text x="165" y="38" text-anchor="middle" fill="#E5A900" font-size="12" font-weight="700" font-family="JetBrains Mono,monospace">HORIZONTAL ("THIN")</text>
+  <rect x="44" y="66" width="242" height="32" fill="#E5A900" stroke="#0D0D0C" stroke-width="2"/>
+  <text x="165" y="86" text-anchor="middle" fill="#0D0D0C" font-size="11.5" font-weight="700">BROAD · SHALLOW (TOP UI)</text>
+  <text x="165" y="128" text-anchor="middle" fill="#565249" font-size="11">All screens sketched · no backend</text>
+  <text x="165" y="148" text-anchor="middle" fill="#565249" font-size="10.5">Weak interaction "feel"</text>
+
+  <rect x="370" y="20" width="290" height="145" fill="#F4F1E8" stroke="#0D0D0C" stroke-width="3"/>
+  <rect x="370" y="20" width="290" height="28" fill="#0D0D0C"/>
+  <text x="515" y="38" text-anchor="middle" fill="#E5A900" font-size="12" font-weight="700" font-family="JetBrains Mono,monospace">VERTICAL ("THICK")</text>
+  <rect x="478" y="60" width="74" height="88" fill="#E5A900" stroke="#0D0D0C" stroke-width="2"/>
+  <text x="515" y="99" text-anchor="middle" fill="#0D0D0C" font-size="10" font-weight="700">NARROW</text>
+  <text x="515" y="114" text-anchor="middle" fill="#0D0D0C" font-size="10" font-weight="700">&amp; DEEP</text>
+  <text x="424" y="108" text-anchor="middle" fill="#565249" font-size="10.5">Few</text>
+  <text x="424" y="124" text-anchor="middle" fill="#565249" font-size="10.5">features</text>
+  <text x="606" y="108" text-anchor="middle" fill="#565249" font-size="10.5">Realistic</text>
+  <text x="606" y="124" text-anchor="middle" fill="#565249" font-size="10.5">testing</text>
+</svg>
+<div class="three-col">
+  <div class="panel"><div class="p-kick">LO-FI</div><p class="small"><b>Verbal:</b> spoken, easy, no visuals.<br><b>Paper:</b> cheap, weak on flow/details.<br><b>WOZ:</b> hidden human simulates smarts.</p></div>
+  <div class="panel"><div class="p-kick">MED-FI</div><p class="small"><b>Wireframes:</b> Balsamiq storyboards, thin horizontal.<br><b>Physical:</b> cardboard, captures feel, needn't work.</p></div>
+  <div class="panel dark"><div class="p-kick gold">HI-FI</div><p class="small"><b>Functional:</b> mirrors BOTH function &amp; appearance; digital/coded; stakeholder sign-off.</p></div>
+</div>
+<div class="two-col" style="margin-top:14px">
+  <div class="panel"><div class="p-kick">INTEGRATION</div><p class="small"><b>Incremental:</b> Building Blocks (modules added one by one).<br><b>Evolutionary:</b> Growing Organism (one prototype evolves to final).</p></div>
+  <div class="panel"><div class="p-kick">USERS VS. STAKEHOLDERS</div><p class="small"><b>Users:</b> ease of use &amp; task completion.<br><b>Stakeholders:</b> ROI, budget &amp; business value.</p></div>
+</div>
+<div class="foot"><a href="#p12">&larr; PREV</a><span>STEP 13 OF 20</span><a href="#p14">NEXT &rarr;</a></div></section><section class="sheet deep" id="p14"><div class="top"><span class="k">MODULE 7 · TESTING</span><span>P14/20</span></div><h2 class="pt">Usability Testing &amp; UX Metrics</h2>
+<div class="two-col">
+  <div class="panel"><div class="p-kick">EXPLORATORY · QUALITATIVE</div><p class="small">Asks <i>why/how</i>. Think-aloud insights. <b>More common in practice.</b> Magic number: <b>5 users</b> / group.</p></div>
+  <div class="panel dark"><div class="p-kick gold">EVALUATIVE · QUANTITATIVE</div><p class="small">Asks <i>how many/fast</i>. Time, errors, success %. Needs <b>30+ users</b> for statistical significance.</p></div>
+</div>
+<div class="flow-bar"><b>1. PLAN</b><span>→</span><b>2. PARTICIPANTS</b><span>→</span><b>3. TEST</b><span>→</span><b>4. FINDINGS</b><span>→</span><b>5. REDESIGN</b></div>
+<div class="note-strip"><b>Plan 5 Elements:</b> Scope (what/where/who/when) · Goals (destination) vs Objectives (measurable steps) · Realistic Goldilocks Tasks (~1 hr) · Metrics · Roles (<b>Usability Specialist = Facilitator</b> + Note-taker + Observers).</div>
+<table class="t compact">
+  <thead><tr><th>TYPE</th><th>METRIC</th><th>QUESTION / SCALE</th></tr></thead>
+  <tbody>
+    <tr><td><b>Behavioral</b></td><td>Task Success · Time · Errors · Clicks</td><td>Observed actions (hard data)</td></tr>
+    <tr><td><b>Attitudinal</b></td><td><b>SUS</b> (System Usability Scale)</td><td>10 statements → 0 to 100</td></tr>
+    <tr><td><b>Attitudinal</b></td><td><b>CSAT</b> (Customer Satisfaction)</td><td>"How satisfied?" → 1 to 5</td></tr>
+    <tr><td><b>Attitudinal</b></td><td><b>NPS</b> (Net Promoter Score)</td><td>"Would you recommend?" → 0 to 10</td></tr>
+    <tr><td><b>Attitudinal</b></td><td><b>SEQ</b> (Single Ease Question)</td><td>"How easy was this task?" → 1 to 7</td></tr>
+  </tbody>
+</table>
+<div class="tip"><b>RECRUITING TRAP:</b> Screening/recruiting is the <b>hardest step</b>. Avoid company employees (bias &amp; insider knowledge). Iterative rounds need a <b>NEW group each round</b>!</div>
+<div class="foot"><a href="#p13">&larr; PREV</a><span>STEP 14 OF 20</span><a href="#p15">NEXT &rarr;</a></div></section><section class="sheet" id="p15"><div class="top"><span class="k">MODULE 8 · MAHARATECH UX</span><span>P15/20</span></div><h2 class="pt">5 Elements, 7 Attributes &amp; Surface</h2>
+<div class="hero-formula">
+  <span class="badge-gold">POSITIVE UX EQUATION</span>
+  <div class="eq">Positive UX = User Needs + Business Goals</div>
+  <p><b>5 W’s Problem Solver:</b> Who · What · When · Why · Where — UX is <i>not</i> just UI, 1 step, tech, usability, or users alone!</p>
+</div>
+<div class="two-col">
+  <div class="panel">
+    <div class="p-kick">5 ELEMENTS (BOTTOM → TOP)</div>
+    <ol class="tight-list">
+      <li><b>Strategy</b> — Stakeholders, Competitive Research, Interviews (open-ended), Personas, Audit</li>
+      <li><b>Scope</b> — Functionality + Content; fight Scope Creep</li>
+      <li><b>Structure</b> — IxD + IA + <b>Card Sorting</b> (Oscar 2017 card trap!)</li>
+      <li><b>Skeleton</b> — Interface controls + Nav + <b>Trunk Test</b></li>
+      <li><b>Surface</b> — Balance, Emphasis, White Space, Alignment, Consistency, <b>Z vs F-Pattern</b></li>
+    </ol>
+  </div>
+  <div class="panel dark">
+    <div class="p-kick gold">7 UX ATTRIBUTES (U-U-F-C-A-D-V)</div>
+    <ol class="tight-list">
+      <li><b>Useful</b> — solves a real need</li>
+      <li><b>Usable</b> — easy to learn &amp; use</li>
+      <li><b>Findable</b> — low clicks to content</li>
+      <li><b>Credible</b> — user trust (no hidden fees)</li>
+      <li><b>Accessible</b> — inclusive for disabilities</li>
+      <li><b>Desirable</b> — harmony, brand &amp; visuals</li>
+      <li><b>Valuable</b> — worth paying/staying for</li>
+    </ol>
+    <div class="mini-note dark-note"><b>UI Tools:</b> Figma · Adobe XD · Sketch</div>
+  </div>
+</div>
+<div class="tip"><b>EYE-TRACKING TRAP:</b> Landing pages (Facebook login) = <b>Z-Pattern</b>. Text-heavy news sites = <b>F-Pattern</b>.</div>
+<div class="foot"><a href="#p14">&larr; PREV</a><span>STEP 15 OF 20</span><a href="#p16">NEXT &rarr;</a></div></section><section class="sheet deep" id="p16"><div class="top"><span class="k">EXAM DISTINCTIONS</span><span>P16/20</span></div><h2 class="pt">Never Mix These 8 Pairs</h2><table class="t big"><thead><tr><th>PAIR</th><th>FIRST</th><th>SECOND</th></tr></thead><tbody><tr><td class='code'>UI vs. UX</td><td>Direct visual controls &amp; pixels</td><td>Entire journey, usability &amp; emotion</td></tr><tr><td class='code'>Connectedness vs. Proximity</td><td>Explicit lines/bonds (STRONGEST)</td><td>Physical closeness / gap spacing</td></tr><tr><td class='code'>Contrast vs. Hierarchy</td><td>Degree of visual difference</td><td>Ranked order of relative importance</td></tr><tr><td class='code'>AR vs. VR</td><td>Digital overlay on live real world</td><td>Fully synthetic 3D environment</td></tr><tr><td class='code'>Horizontal vs. Vertical</td><td>Broad &amp; shallow ('thin', top UI)</td><td>Narrow &amp; deep ('thick', testable)</td></tr><tr><td class='code'>Incremental vs. Evolutionary</td><td>Separate modules added (Blocks)</td><td>One prototype grows to final</td></tr><tr><td class='code'>Exploratory vs. Evaluative</td><td>Qualitative (why/how, 5 users)</td><td>Quantitative (how fast, 30+ users)</td></tr><tr><td class='code'>Goal vs. Objective</td><td>Destination ('Easy checkout')</td><td>Measurable step ('SUS 80+ / &lt;2m')</td></tr></tbody></table><div class="foot"><a href="#p15">&larr; PREV</a><span>STEP 16 OF 20</span><a href="#p17">NEXT &rarr;</a></div></section><section class="sheet" id="p17"><div class="top"><span class="k">Q1 ESSAY BLUEPRINT</span><span>P17/20</span></div><h2 class="pt">All 10 QB Case Scenarios Distilled</h2><p class="sub">Map any Q1 essay prompt (2 parts × 4 marks) to these exact keywords:</p><ol class="blocks tight"><li><h3>Banking Red Buttons (M1 + M5)</h3><p>Similarity Causes Confusion · Connectedness wins · Responsive breaks Proximity. Fix: Fitts (bigger, apart), Postel (flexible acct #), Von Restorff (isolate Confirm).</p></li><li><h3>Paradigms + ATM Clash (M2 + M4)</h3><p>CLI (high recall, expert speed) vs GUI/WIMP (recognition, live drag) vs Conversational (NLP). ATM 'Next' going back breaks Mental Model → friction &amp; errors.</p></li><li><h3>ICU Monitor / Car Climate (M3)</h3><p>Visual Angle (3438×H)/D · Avoid 20 shades (Absolute Judgment) · Redundancy (color + number + beep) · Proximity Compat (vitals) · Multiple Resources · Low Access Cost.</p></li><li><h3>E-Commerce Checkout (M5)</h3><p>Behavior: Hick (fewer choices), Miller (chunk 32 fields), Tesler (system auto-fills). Emotion: Doherty (&lt;400ms skeleton), Peak-End (celebration screen), Aesthetic-Usability.</p></li><li><h3>Gov Lifecycle &amp; Metrics (M2 + M6–7)</h3><p>IA (library structure) vs IxD (flow) vs Evaluation. Progress Lo-Fi → Hi-Fi. Validate Learnability (1st try), Memorability (returning), Efficiency (time/errors).</p></li><li><h3>Kiosk &amp; Online Quiz Portal (M1–5)</h3><p>Tiny 10px cancel violates Fitts. Memorizing poster codes → Replace Memory w/ Visuals. Cold 'Data Saved' → Peak-End. Bouncing banners → distract (Moving Part).</p></li></ol><div class="foot"><a href="#p16">&larr; PREV</a><span>STEP 17 OF 20</span><a href="#p18">NEXT &rarr;</a></div></section><section class="sheet deep" id="p18"><div class="top"><span class="k">Q3 COMPLETE DRILL</span><span>P18/20</span></div><h2 class="pt">12 High-Yield Fill-in-the-Blank</h2><div class="accordion two-col-acc" aria-label="Fill in the blank drill"><details class="qa mini-qa"><summary>1. The strongest Gestalt visual grouping law is the Law of ______.</summary><p class="ans"><b>Connectedness (overrides Similarity &amp; Proximity).</b></p></details><details class="qa mini-qa"><summary>2. ACM defines HCI as design, evaluation, and ______ of interactive systems.</summary><p class="ans"><b>implementation.</b></p></details><details class="qa mini-qa"><summary>3. Visual Angle (minutes of arc) = ( ______ × H ) / D.</summary><p class="ans"><b>3438 (16–22′ recommended; 12′ min).</b></p></details><details class="qa mini-qa"><summary>4. Humans cannot reliably distinguish more than ______ levels of one sensory variable.</summary><p class="ans"><b>5 to 7 (Avoid Absolute Judgment Limits).</b></p></details><details class="qa mini-qa"><summary>5. WIMP stands for Windows, Icons, Menus, and ______.</summary><p class="ans"><b>Pointer.</b></p></details><details class="qa mini-qa"><summary>6. Hick’s Law formula is RT = ______.</summary><p class="ans"><b>a + b log2(n).</b></p></details><details class="qa mini-qa"><summary>7. Miller’s Law states short-term memory holds ______ chunks.</summary><p class="ans"><b>7 ± 2.</b></p></details><details class="qa mini-qa"><summary>8. The Doherty Threshold requires response pace under ______.</summary><p class="ans"><b>400 milliseconds (&lt;400 ms).</b></p></details><details class="qa mini-qa"><summary>9. Postel’s Law: Be ______ in what you accept, and ______ in what you send.</summary><p class="ans"><b>liberal · conservative.</b></p></details><details class="qa mini-qa"><summary>10. In ______ prototyping, a hidden human simulates system responses.</summary><p class="ans"><b>Wizard of Oz (WOZ).</b></p></details><details class="qa mini-qa"><summary>11. Recommended sample size for a qualitative study of one user group is ______ users.</summary><p class="ans"><b>5 (and a NEW group for each iterative round!).</b></p></details><details class="qa mini-qa"><summary>12. SUS has ______ statements scored 0–100; SEQ is rated ______.</summary><p class="ans"><b>10 · 1 to 7.</b></p></details></div><div class="foot"><a href="#p17">&larr; PREV</a><span>STEP 18 OF 20</span><a href="#p19">NEXT &rarr;</a></div></section><section class="sheet" id="p19"><div class="top"><span class="k">Q2 &amp; Q4 DRILL</span><span>P19/20</span></div><h2 class="pt">Trap T/F &amp; Hard MCQ Practice</h2><h4>Q2 STYLE · 6 TRAP TRUE OR FALSE</h4><details class="qa"><summary>True or False: Combining the Law of Common Fate with the Law of Similarity weakens grouping perception in animated dropdown menus.</summary><p class="ans"><b>FALSE.</b> Combining coordinated motion (Common Fate) with matching colors or shapes (Similarity) reinforces and strengthens perceived grouping.</p></details><details class="qa"><summary>True or False: A cluttered user interface packed with competing elements mainly reduces user errors and speeds up decision making.</summary><p class="ans"><b>FALSE.</b> A cluttered UI (such as Arngren.net) overwhelms users with competing elements, unclear structure, and higher cognitive load.</p></details><details class="qa"><summary>True or False: Overusing motion animation on an industrial control panel improves operator focus and speeds up detection of critical alarms.</summary><p class="ans"><b>FALSE.</b> Excessive motion distracts and confuses operators, pulling attention away from genuine alerts and critical status changes.</p></details><details class="qa"><summary>True or False: Menu-Driven interfaces such as ATMs increase short-term memory load by forcing novices to memorize typed command syntax.</summary><p class="ans"><b>FALSE.</b> Menu-Driven interfaces display predefined options, drastically reducing memory load by replacing command recall with visual recognition.</p></details><details class="qa"><summary>True or False: The Peak-End Rule states users judge an experience by computing the mathematical average of every single second they spent using it.</summary><p class="ans"><b>FALSE.</b> Users judge experiences largely by their peak emotional intensity and how the experience ended—explaining why cheerful 404 pages and confirmation modals matter.</p></details><details class="qa"><summary>True or False: In iterative (repeated) usability testing rounds, you should reuse the exact same group of 5 participants across Round 1, Round 2, and Round 3.</summary><p class="ans"><b>FALSE.</b> Each iterative round requires a NEW group of fresh participants (Group A, Group B, Group C) because returning users already learned the flow.</p></details><h4>Q4 STYLE · 4 HARD MULTIPLE CHOICE</h4><details class="qa"><summary>Inspect the visual grouping conflict diagram. When the Law of Connectedness and the Law of Similarity both apply to the same interface elements, which outcome wins?</summary><ul class="opt"><li><b>A</b> Connectedness overrides Similarity, grouping connected items first</li><li><b>B</b> Similarity overrides Connectedness because color dominates layout</li><li><b>C</b> Neither principle dominates, creating permanent visual ambiguity</li><li><b>D</b> Common Region automatically cancels both Connectedness and color</li></ul><p class="ans"><b>Answer A: Connectedness overrides Similarity, grouping connected items first.</b> The Law of Connectedness is explicitly the strongest Gestalt visual grouping principle and overrides Similarity when explicit lines link items.</p></details><details class="qa"><summary>An interface places two identical red round buttons labeled Delete File and Send File directly beside each other. Which principle is violated?</summary><ul class="opt"><li><b>A</b> Principle of Predictive Aiding</li><li><b>B</b> Principle of Pictorial Realism</li><li><b>C</b> Principle of Multiple Resources</li><li><b>D</b> Similarity Causes Confusion</li></ul><p class="ans"><b>Answer D: Similarity Causes Confusion.</b> Giving opposing actions identical visual color and shape causes confusion and accidental destructive clicks; differentiate critical controls with distinct colors and icons.</p></details><details class="qa"><summary>A sign-up form accepts 'US', 'USA', or 'United States' seamlessly and standardizes it cleanly in the database. Which UX law and metaphor describe this?</summary><ul class="opt"><li><b>A</b> Fitts's Law — widening mobile submit buttons</li><li><b>B</b> Hick's Law — trimming extra form fields by half</li><li><b>C</b> Peak-End Rule — adding celebratory signup confetti</li><li><b>D</b> Postel's Law — a gracious host keeping a tidy home</li></ul><p class="ans"><b>Answer D: Postel's Law — a gracious host keeping a tidy home.</b> Postel's Law (Robustness Principle) says 'be liberal in what you accept and conservative in what you send,' acting like a gracious host welcoming guests while keeping order.</p></details><details class="qa"><summary>During the Skeleton layer's Navigation Design, what does the 'Trunk Test' check when opening a random internal page without looking at the URL?</summary><ul class="opt"><li><b>A</b> Whether CSS animations run at sixty frames per second</li><li><b>B</b> Whether the database schema passes normalization tests</li><li><b>C</b> Where you are, how you arrived, actions, and exit paths</li><li><b>D</b> How many colors appear in the header brand logo</li></ul><p class="ans"><b>Answer C: Where you are, how you arrived, actions, and exit paths.</b> The Trunk Test verifies strong navigation orientation by testing if a user immediately knows where they are, how they got there, what they can do, and how to leave.</p></details><div class="foot"><a href="#p18">&larr; PREV</a><span>STEP 19 OF 20</span><a href="#p20">NEXT &rarr;</a></div></section><section class="sheet deep" id="p20"><div class="top"><span class="k">CRAM &amp; CHECKLIST</span><span>P20/20</span></div><h2 class="pt">1-Page Cheat Sheet — You’re Ready</h2><div class="cram-list"><div><span class="tag">M1</span><span>Connectedness &gt; Proximity &gt; Similarity · Closure fills gaps · Contrast ≠ Hierarchy.</span></div><div><span class="tag">M2</span><span>Design/Eval/Implement · 7 UCD + 7 UI (Tolerance=Undo, Affordance=clickable, Feedback=spinner).</span></div><div><span class="tag">M3</span><span>(3438×H)/D · 5–7 limits · Redundancy stacks cues · Split channels (Multiple Resources).</span></div><div><span class="tag">M4</span><span>Batch → CLI (syntax) → GUI/WIMP → AR (overlay) vs VR (3D) → BCI (brain signals).</span></div><div><span class="tag">M5</span><span>Fitts f(D/S) · Hick a+b log2(n) · Miller 7±2 · Tesler shift · Postel liberal/cons. · &lt;400ms.</span></div><div><span class="tag">M6</span><span>Horizontal (thin) vs Vertical (thick) · WOZ = hidden human · Incremental vs Evolutionary.</span></div><div><span class="tag">M7</span><span>Plan→Participants→Test→Findings→Redesign · 5 users qual / 30+ quant · SUS/CSAT/NPS/SEQ.</span></div><div><span class="tag">M8</span><span>Needs+Goals · U-U-F-C-A-D-V · Strategy→Surface · Trunk Test · Z (landing) vs F (news).</span></div></div>
+<h4>FINAL PRE-EXAM CHECKLIST</h4>
+<ul class="chk">
+  <li><label><input type="checkbox"> Can write all 5 formulas from memory (P03)</label></li>
+  <li><label><input type="checkbox"> Can recite the 8 mnemonics (P04)</label></li>
+  <li><label><input type="checkbox"> Scored ≥10/12 on Q3 Complete drill (P18)</label></li>
+  <li><label><input type="checkbox"> Ready to argue 2×4-mark Essay scenarios (P17)</label></li>
+  <li><label><input type="checkbox"> Completed one live run at <a class="ext" href="https://finals-qb.vercel.app/?subject=hci-cs310-final">finals-qb.vercel.app/?subject=hci-cs310-final</a></label></li>
+</ul>
+<div class="foot"><a href="#p19">&larr; PREV</a><span>STEP 20 OF 20</span><span></span></div></section></body></html>

@@ -644,4 +644,41 @@ describe("Auto-Fix & Graceful Degradation Suite", () => {
       assert.deepEqual(termNames, fcNames, `Category ${cat} terminology and flashcards must align 1:1`);
     }
   });
+
+  test("validates HCI CS310 Final server-side subject in public/examples", () => {
+    const subjPath = path.join(process.cwd(), "public/examples/hci-cs310-final.json");
+    assert.ok(fs.existsSync(subjPath), "hci-cs310-final.json should exist");
+
+    const rawText = fs.readFileSync(subjPath, "utf-8");
+    assert.ok(!/#[0-9a-fA-F]{3,6}/.test(rawText), "Should not contain hardcoded hex colors");
+    assert.ok(!rawText.includes("$"), "Should not contain single dollar sign characters");
+
+    const parsed = JSON.parse(rawText);
+    const validation = validateSubjectData(parsed);
+    assert.strictEqual(validation.valid, true, `Validation failed: ${validation.errors.join(", ")}`);
+    assert.strictEqual(validation.errors.length, 0);
+    assert.strictEqual(validation.warnings.length, 0, `Unexpected warnings: ${validation.warnings.join(", ")}`);
+    assert.strictEqual(validation.subject?.id, "hci-cs310-final");
+    assert.strictEqual(validation.subject?.name, "HCI CS310 — Final Mastery");
+    assert.strictEqual(validation.subject?.questions.length, 80);
+    assert.strictEqual(validation.subject?.flashcards.length, 40);
+
+    const subject = validation.subject!;
+    for (const q of subject.questions) {
+      if (q.type === "MCQ") {
+        const lengths = new Set(q.options.map((o) => o.text.length));
+        assert.strictEqual(lengths.size, 1, `MCQ ${q.id} options differ in length`);
+      } else {
+        assert.deepEqual(q.options.map((o) => o.text), ["True", "False"], `TF ${q.id} must be exact True/False`);
+      }
+    }
+
+    const categories = Object.keys(subject.terminology);
+    assert.strictEqual(categories.length, 8);
+    for (const cat of categories) {
+      const termNames = subject.terminology[cat].map((entry) => entry.term);
+      const fcNames = subject.flashcards.filter((fc) => fc.category === cat).map((fc) => fc.term);
+      assert.deepEqual(termNames, fcNames, `Category ${cat} terminology and flashcards must align 1:1`);
+    }
+  });
 });
