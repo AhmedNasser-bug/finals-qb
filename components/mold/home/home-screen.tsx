@@ -170,6 +170,12 @@ export function HomeScreen({
         return
       }
 
+      if (e.key === "/") {
+        e.preventDefault()
+        setShowEncyclopedia(true)
+        return
+      }
+
       if (e.key === "Enter") {
         e.preventDefault()
         handleInitialize()
@@ -208,6 +214,8 @@ export function HomeScreen({
   }
 
   const LayoutComponent = activeLayout.Component
+  const isSidebarlessLayout =
+    activeLayout.id === "zen-minimal-dock" || activeLayout.id === "zen-focus"
 
   return (
     <>
@@ -253,6 +261,60 @@ export function HomeScreen({
         }
         footer={<Footer rightText="BUILD 2026.06_CC" />}
       >
+        {isSidebarlessLayout && (
+          <nav
+            aria-label="Quick study tools"
+            className="hidden md:flex flex-wrap items-center justify-between gap-2 mb-5 px-3 py-2 ink-frame-sm bg-surface-deep rounded-sm font-mono text-[10px] font-bold uppercase tracking-[0.12em]"
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowEncyclopedia(true)}
+                className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground px-2.5 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Encyclopedia
+              </button>
+              <button
+                type="button"
+                onClick={onChangeSubject}
+                className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground px-2.5 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Switch Subject
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAiWizard(true)}
+                className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground px-2.5 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Add Questions
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => downloadSubjectHtml(activeSubject)}
+                className="ink-btn bg-card text-foreground hover:bg-secondary px-2 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                HTML Sheet
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadSubjectPdf(activeSubject)}
+                className="ink-btn bg-card text-foreground hover:bg-secondary px-2 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Questions PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadSubjectSolvedPdf(activeSubject)}
+                className="ink-btn bg-card text-foreground hover:bg-secondary px-2 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Solved PDF
+              </button>
+            </div>
+          </nav>
+        )}
+
         {view === "stats" ? (
           <StatsScreen onReturnHome={() => setView("home")} />
         ) : (

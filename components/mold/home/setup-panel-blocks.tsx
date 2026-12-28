@@ -307,7 +307,7 @@ export function CategorySelectorSection({
               placeholder="Search sectors..."
               aria-label="Search practice categories"
               title="Filter categories by name"
-              className="ink-input px-3 py-1.5 pr-8 text-xs font-mono placeholder:text-muted-foreground focus-ring w-full sm:w-48"
+              className="ink-input px-3 py-1.5 pr-8 text-xs font-mono placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none focus-ring w-full sm:w-48"
             />
             {filterQuery && (
               <button

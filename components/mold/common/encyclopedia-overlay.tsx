@@ -228,7 +228,7 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
                 placeholder={`Search ${formatLabel(activeCategory)} (Press '/' to focus)…`}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="ink-input w-full px-3 py-2 pr-9 text-xs font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                className="ink-input w-full px-3 py-2 pr-9 text-xs font-mono text-foreground placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               />
               {search && (
                 <button

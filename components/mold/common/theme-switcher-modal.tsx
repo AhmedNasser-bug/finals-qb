@@ -299,7 +299,7 @@ function ThemesTabPanel({
                     </span>
                   </div>
                   <p
-                    className={`font-sans text-xs mt-1 leading-snug line-clamp-1 break-words ${
+                    className={`font-sans text-xs mt-1 leading-snug line-clamp-2 break-words ${
                       isSelected ? 'text-foreground' : 'text-muted-foreground'
                     }`}
                   >
@@ -454,7 +454,7 @@ function GraphicsTabPanel({
               className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-foreground flex items-center gap-2"
             >
               <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              Ink Boil Engine
+              Ink Boil Engine (Twitch)
             </h3>
             <p className="font-sans text-xs text-muted-foreground mt-0.5 leading-snug">
               Subtle hand-inked wobble on decorative stamps and dividers only — readable copy stays crisp.
@@ -830,7 +830,7 @@ export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
           role="tablist"
           aria-label="Appearance studio sections"
           onKeyDown={handleTabListKeyDown}
-          className="flex flex-nowrap items-stretch gap-2 px-5 sm:px-6 pt-3 border-b-2 border-frame bg-surface-deep overflow-x-auto shrink-0"
+          className="flex flex-wrap items-stretch gap-2 px-4 sm:px-6 pt-3 border-b-2 border-frame bg-surface-deep shrink-0"
         >
           <button
             ref={themesTabRef}
@@ -841,7 +841,7 @@ export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
             aria-controls="studio-panel-themes"
             tabIndex={activeTab === 'themes' ? 0 : -1}
             onClick={() => selectTab('themes')}
-            className={`relative shrink-0 whitespace-nowrap px-4 py-2 rounded-sm border-2 border-b-0 font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] ${
+            className={`relative shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 rounded-sm border-2 border-b-0 font-mono text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] inline-flex items-center gap-1.5 sm:gap-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] ${
               activeTab === 'themes'
                 ? "border-frame bg-primary text-primary-foreground focus-visible:outline-primary-foreground after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-current"
                 : 'border-frame/40 bg-card text-muted-foreground hover:text-foreground hover:border-frame hover:bg-secondary focus-visible:outline-foreground'
@@ -859,7 +859,7 @@ export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
             aria-controls="studio-panel-graphics"
             tabIndex={activeTab === 'graphics' ? 0 : -1}
             onClick={() => selectTab('graphics')}
-            className={`relative shrink-0 whitespace-nowrap px-4 py-2 rounded-sm border-2 border-b-0 font-mono text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] ${
+            className={`relative shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 rounded-sm border-2 border-b-0 font-mono text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] inline-flex items-center gap-1.5 sm:gap-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] ${
               activeTab === 'graphics'
                 ? "border-frame bg-primary text-primary-foreground focus-visible:outline-primary-foreground after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-current"
                 : 'border-frame/40 bg-card text-muted-foreground hover:text-foreground hover:border-frame hover:bg-secondary focus-visible:outline-foreground'
