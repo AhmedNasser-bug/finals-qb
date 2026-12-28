@@ -269,6 +269,7 @@ function AchievementRow({
       </div>
       <div className="flex flex-col gap-0.5 flex-1 min-w-0">
         <p
+          dir="auto"
           className={cn(
             "font-sans text-sm leading-tight break-words",
             locked ? "font-semibold text-foreground" : "font-bold text-foreground"
@@ -276,7 +277,7 @@ function AchievementRow({
         >
           {achievement.title}
         </p>
-        <p className="font-sans text-xs text-muted-foreground leading-snug break-words">
+        <p dir="auto" className="font-sans text-xs text-muted-foreground leading-snug break-words">
           {achievement.description}
         </p>
       </div>

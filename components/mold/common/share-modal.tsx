@@ -33,6 +33,7 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
   const [encoding, setEncoding]   = useState<boolean>(true)
   const [encodeError, setEncodeError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<CopyState>("idle")
+  const [shortCopyState, setShortCopyState] = useState<CopyState>("idle")
   const [shortenState, setShortenState] = useState<ShortenState>("idle")
   const [shortenError, setShortenError] = useState<string | null>(null)
 
@@ -130,7 +131,9 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
 
     const result = await shortenUrl(shareUrl)
     if ("error" in result) {
-      setShortenError(result.error)
+      setShortenError(
+        "Link shortening is temporarily unavailable — copy the full link above or use Download File instead."
+      )
       setShortenState("idle")
     } else {
       setShortUrl(result.shortUrl)
@@ -250,6 +253,7 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
               shareUrl={shareUrl}
               shortUrl={shortUrl}
               copyState={copyState}
+              shortCopyState={shortCopyState}
               shortenState={shortenState}
               shortenError={shortenError}
               sizeKb={sizeKb}
@@ -259,11 +263,11 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
               onCopyShortUrl={async () => {
                 try {
                   await navigator.clipboard.writeText(shortUrl)
-                  setCopyState("copied")
-                  setTimeout(() => setCopyState("idle"), 2500)
+                  setShortCopyState("copied")
+                  setTimeout(() => setShortCopyState("idle"), 2500)
                 } catch {
-                  setCopyState("error")
-                  setTimeout(() => setCopyState("idle"), 2500)
+                  setShortCopyState("error")
+                  setTimeout(() => setShortCopyState("idle"), 2500)
                 }
               }}
             />

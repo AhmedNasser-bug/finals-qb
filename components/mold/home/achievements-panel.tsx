@@ -71,15 +71,19 @@ export function AchievementsPanel({
               </div>
               <div className="min-w-0 flex-1">
                 <div
+                  dir="auto"
                   className={cn(
                     "font-mono text-[10px] font-bold truncate uppercase tracking-[0.12em]",
                     isUnlocked ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   {isUnlocked ? "✓ " : ""}
-                  {ach.title.replace(/\s+/g, "_")}
+                  {/^[\x00-\x7F]+$/.test(ach.title) ? ach.title.replace(/\s+/g, "_") : ach.title}
                 </div>
-                <div className="font-sans text-xs text-muted-foreground truncate leading-snug mt-0.5">
+                <div
+                  dir="auto"
+                  className="font-sans text-xs text-muted-foreground line-clamp-2 break-words leading-snug mt-0.5"
+                >
                   {ach.description}
                 </div>
               </div>

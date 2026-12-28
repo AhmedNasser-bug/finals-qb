@@ -33,18 +33,31 @@ export function UserSubjectCard({
         isConfirming && "border-status-danger"
       )}
     >
-      {/* Main card body layout (pure presentation, z-0 relative) */}
-      <div className="flex flex-col gap-4 p-5 text-left flex-1 relative z-0 min-w-0">
+      {/* Invisible main button overlay covering the whole card (beneath z-20 interactive controls) */}
+      {!isConfirming && (
+        <button
+          type="button"
+          onClick={() => onSelect(full)}
+          className="absolute inset-0 w-full h-full cursor-pointer focus:outline-none z-0"
+          aria-label={`Select subject ${full.name}`}
+        />
+      )}
+
+      {/* Main card body layout */}
+      <div className="flex flex-col gap-4 p-5 text-left flex-1 relative min-w-0 pointer-events-none">
         <div className="flex items-start justify-between gap-3">
           <p className="font-serif font-black text-lg sm:text-xl text-foreground leading-snug tracking-tight break-words min-w-0 flex-1">
             {full.name}
           </p>
-          <div className="flex items-center gap-1.5 shrink-0 z-10 relative">
+          <div className="flex items-center gap-1.5 shrink-0 z-20 relative pointer-events-auto">
             {!isConfirming && (
               <button
                 type="button"
-                onClick={() => onShare(full)}
-                className="w-7 h-7 flex items-center justify-center rounded-sm border-2 border-frame bg-card text-foreground hover:bg-primary hover:text-primary-foreground transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onShare(full)
+                }}
+                className="w-8 h-8 flex items-center justify-center rounded-sm border-2 border-frame bg-card text-foreground hover:bg-primary hover:text-primary-foreground transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                 aria-label={`Share ${full.name}`}
                 title="Share subject"
               >
@@ -66,17 +79,7 @@ export function UserSubjectCard({
         </div>
       </div>
 
-      {/* Invisible main button overlay covering the whole card (except z-10 interactive controls) */}
-      {!isConfirming && (
-        <button
-          type="button"
-          onClick={() => onSelect(full)}
-          className="absolute inset-0 w-full h-full cursor-pointer focus:outline-none z-0"
-          aria-label={`Select subject ${full.name}`}
-        />
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-frame bg-surface-deep px-5 py-3 z-10 relative">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-frame bg-surface-deep px-5 py-3 z-20 relative">
         <span className="text-[10px] font-mono text-muted-foreground truncate max-w-[160px] min-w-0">
           {full.id}
         </span>
