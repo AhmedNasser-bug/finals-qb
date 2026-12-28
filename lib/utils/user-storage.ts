@@ -113,6 +113,95 @@ export function loadSubjectRuns(
 }
 
 /**
+ * Aggregates run records across all subject-scoped storage keys (plus legacy unscoped key),
+ * deduplicating by run.id (preferring subject-scoped entries) and sorting newest-first.
+ */
+export function loadAllSubjectRuns(userId?: string | null): RunRecord[] {
+  if (typeof window === "undefined" && typeof (globalThis as any).localStorage === "undefined") {
+    return []
+  }
+  try {
+    const keys: string[] = []
+    if (typeof localStorage.key === "function") {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i)
+        if (key) keys.push(key)
+      }
+    } else {
+      keys.push(...Object.keys(localStorage))
+    }
+
+    const prefix = `${RUNS_STORAGE_KEY}_`
+    const legacyKey = getNamespacedKey(RUNS_STORAGE_KEY, userId)
+    const userSuffix = userId ? `_${userId}` : null
+
+    const matchingKeys = keys.filter((key) => {
+      if (key === legacyKey) return true
+      if (!key.startsWith(prefix)) return false
+      if (userSuffix) {
+        return key.endsWith(userSuffix) && key.length > prefix.length + userSuffix.length - 1
+      }
+      return !key.includes("_user_")
+    })
+
+    // Process legacy key first so subject-scoped records overwrite duplicates by run.id.
+    const orderedKeys = matchingKeys.sort((a, b) => {
+      if (a === legacyKey) return -1
+      if (b === legacyKey) return 1
+      return a.localeCompare(b)
+    })
+
+    const byId = new Map<string, RunRecord>()
+    const anonymousFallback: RunRecord[] = []
+
+    for (const key of orderedKeys) {
+      const raw = localStorage.getItem(key)
+      if (!raw) continue
+      try {
+        const parsed = JSON.parse(raw)
+        if (!Array.isArray(parsed)) continue
+
+        let inferredSubjectId: string | undefined
+        if (key !== legacyKey) {
+          const withoutPrefix = key.slice(prefix.length)
+          inferredSubjectId = userSuffix && withoutPrefix.endsWith(userSuffix)
+            ? withoutPrefix.slice(0, -userSuffix.length)
+            : withoutPrefix
+        }
+
+        for (const item of parsed as RunRecord[]) {
+          if (!item || typeof item !== "object") continue
+          const normalized: RunRecord =
+            !item.subjectId && inferredSubjectId
+              ? { ...item, subjectId: inferredSubjectId }
+              : item
+          if (normalized.id) {
+            byId.set(normalized.id, normalized)
+          } else {
+            anonymousFallback.push(normalized)
+          }
+        }
+      } catch {
+        // ignore malformed key payloads
+      }
+    }
+
+    const combined = [...byId.values(), ...anonymousFallback]
+    combined.sort((a, b) => {
+      const tb = new Date(b.date).getTime()
+      const ta = new Date(a.date).getTime()
+      const safeB = Number.isNaN(tb) ? 0 : tb
+      const safeA = Number.isNaN(ta) ? 0 : ta
+      return safeB - safeA
+    })
+
+    return combined
+  } catch {
+    return []
+  }
+}
+
+/**
  * Subject-scoped run saver. Tags all runs with subjectId and enforces 50-run cap.
  */
 export function saveSubjectRuns(

@@ -199,7 +199,7 @@ export function PaywallModal({ isOpen: controlledIsOpen, onClose: controlledOnCl
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="ink-stamp inline-flex items-center gap-1.5 bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm">
                 <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>{"// FINALISTS AI PROTOCOL"}</span>
+                <span>{"// FINALIST AI PROTOCOL"}</span>
               </span>
               <RevenueCatBadge label="MADE WITH REVENUECAT" />
             </div>
@@ -238,7 +238,7 @@ export function PaywallModal({ isOpen: controlledIsOpen, onClose: controlledOnCl
                 <ShieldCheck className="w-5 h-5 text-status-success shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-left min-w-0">
                   <p className="font-mono text-xs font-bold text-status-success uppercase tracking-[0.12em]">
-                    FINALISTS AI PASS ACTIVE
+                    FINALIST AI PASS ACTIVE
                   </p>
                   <p className="font-sans text-xs text-foreground mt-0.5 leading-relaxed">
                     Your account has unlimited access to AI generation and analysis engines.
@@ -278,7 +278,7 @@ export function PaywallModal({ isOpen: controlledIsOpen, onClose: controlledOnCl
             >
               <Check className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span className="min-w-0 break-words">
-                Entitlement updated! Finalists AI is now active on your account.
+                Entitlement updated! Finalist AI is now active on your account.
               </span>
             </div>
           )}
@@ -293,8 +293,16 @@ export function PaywallModal({ isOpen: controlledIsOpen, onClose: controlledOnCl
               return (
                 <article
                   key={plan.id}
+                  tabIndex={0}
+                  aria-current={isSelected ? "true" : undefined}
                   onClick={() => setSelectedPlanId(plan.id)}
-                  className={`relative flex flex-col justify-between p-5 pt-6 rounded-sm transition-colors cursor-pointer ${
+                  onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault()
+                      setSelectedPlanId(plan.id)
+                    }
+                  }}
+                  className={`relative flex flex-col justify-between p-5 pt-6 rounded-sm transition-colors cursor-pointer ${FOCUS_CLASS} ${
                     isSelected
                       ? "ink-frame-sm bg-card border-t-4 border-t-primary"
                       : "border-2 border-frame/50 bg-surface-deep hover:border-frame hover:bg-card"
@@ -404,7 +412,7 @@ export function PaywallModal({ isOpen: controlledIsOpen, onClose: controlledOnCl
                 onClick={handlePresentNative}
                 disabled={isPurchasing}
                 aria-busy={isPurchasing}
-                className={`text-foreground hover:text-status-warning underline underline-offset-4 font-mono text-[10px] font-bold tracking-[0.12em] uppercase transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS_CLASS}`}
+                className={`py-1.5 min-h-[28px] inline-flex items-center text-foreground hover:text-status-warning underline underline-offset-4 font-mono text-[10px] font-bold tracking-[0.12em] uppercase transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS_CLASS}`}
               >
                 LAUNCH REVENUECAT PAYWALL OVERLAY
               </button>
@@ -413,7 +421,7 @@ export function PaywallModal({ isOpen: controlledIsOpen, onClose: controlledOnCl
                 <button
                   type="button"
                   onClick={() => openCustomerCenter()}
-                  className={`text-status-info hover:underline underline-offset-4 font-mono text-[10px] font-bold tracking-[0.12em] uppercase transition-colors cursor-pointer inline-flex items-center gap-1 ${FOCUS_CLASS}`}
+                  className={`py-1.5 min-h-[28px] text-status-info hover:underline underline-offset-4 font-mono text-[10px] font-bold tracking-[0.12em] uppercase transition-colors cursor-pointer inline-flex items-center gap-1 ${FOCUS_CLASS}`}
                 >
                   <span>CUSTOMER CENTER</span>
                   <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />

@@ -629,11 +629,11 @@ export function AIImportSection({ register }: SectionProps) {
       {/* 5 Step Wizard Flow */}
       <div className="space-y-3 mb-8">
         {[
-          { step: "01", title: "PRESET & TOPIC", body: 'Enter your subject title (e.g. "Operating Systems") and select a pedagogical preset: Balanced, Conceptual Intuition, Technical Deep-Dive, or Exam Prep.' },
+          { step: "01", title: "PRESET & TOPIC", body: 'Enter your subject title (e.g. "Operating Systems") and select a pedagogical preset: Finals Prep, Concept Journey, Quick Drill, Full Revision, or Custom Blocks (or click Skip to Paste JSON).' },
           { step: "02", title: "PEDAGOGICAL BIAS", body: "Calibrate the ratio between theoretical understanding (first principles) and applied technical problem-solving." },
-          { step: "03", title: "VOLUME & DIFFICULTY SPREAD", body: "Select total question volume (10–100 questions), flashcards count, and target difficulty distribution (e.g. 20% Easy, 50% Medium, 30% Hard)." },
-          { step: "04", title: "COPY SOCRATIC PROMPT", body: "Click COPY PROMPT. The wizard encodes all schema constraints, LaTeX delimiters ($$...$$), and Socratic hint guidelines into the clipboard." },
-          { step: "05", title: "PASTE & VALIDATE", body: "Paste the LLM JSON response. FINALIST validates syntax, question options, answers, and achievement criteria in real-time." },
+          { step: "03", title: "VOLUME THRESHOLD", body: "Select total question volume (1–500 questions, with quick presets for 20, 40, 80, or 120) tailored to your study session." },
+          { step: "04", title: "BUILD & COPY PROMPT", body: "Use Path A to bundle parsed .pdf/.docx/.md/.txt notes into a single .txt study package, or expand Path B to copy the raw system prompt directly." },
+          { step: "05", title: "PASTE & VALIDATE", body: "Paste the LLM JSON response or drop a .json file. FINALIST validates syntax, options, answers, and achievement criteria live with automated recovery warnings." },
         ].map((s) => (
           <div
             key={s.step}
@@ -677,11 +677,11 @@ export function AIImportSection({ register }: SectionProps) {
           <div className="p-3.5 bg-card border-2 border-frame rounded-sm min-w-0">
             <span className="text-foreground font-bold">Mermaid Architecture Diagrams:</span>
             <p className="font-sans text-xs text-muted-foreground mt-1 leading-relaxed">
-              Include{" "}
+              Provide raw Mermaid source syntax in the question&apos;s{" "}
               <code className="bg-surface-deep border border-border px-1 py-0.5 rounded-sm text-foreground font-mono break-all">
-                ```mermaid ... ```
+                &quot;diagram&quot;
               </code>{" "}
-              blocks in question explanations for state machines, parse trees, and circuit diagrams.
+              JSON field (no code fences) for state machines, flowcharts, and sequence diagrams.
             </p>
           </div>
         </div>
@@ -713,16 +713,16 @@ export function ShortcutsSection({ register }: SectionProps) {
         {[
           { key: "1  2  3  4", action: "Select MCQ Option A, B, C, or D", context: "Live Quiz Session" },
           { key: "Enter / Space", action: "Submit Answer / Next Question", context: "Live Quiz Session" },
-          { key: "H", action: "Trigger Socratic Hint", context: "Live Quiz Session" },
+          { key: "H", action: "Trigger Socratic Hint (before reveal)", context: "Live Quiz Session" },
           { key: "Space / Enter", action: "Flip Card & Reveal Answer", context: "Flashcard Console" },
           { key: "1 / 2", action: "Rate 'Still Learning' vs 'Got It'", context: "Flashcard Console" },
           { key: "R / Enter", action: "Play Again (Restart Mode)", context: "Results Screen" },
-          { key: "Esc / H", action: "Return to Home Console", context: "Results & Quiz" },
+          { key: "H", action: "Return to Home Console", context: "Results Screen" },
           { key: "Tab / Shift+Tab", action: "Navigate Accessible Focus Ring", context: "Universal" },
-          { key: "Esc", action: "Close Modals / Overlays", context: "Universal" },
+          { key: "Esc", action: "Close Modals / Review Deck", context: "Universal" },
         ].map((item) => (
           <div
-            key={item.key}
+            key={`${item.key}-${item.context}`}
             className="ink-frame-sm bg-card rounded-sm p-4 flex flex-col justify-between gap-2 min-w-0"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">

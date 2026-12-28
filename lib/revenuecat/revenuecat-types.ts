@@ -72,7 +72,7 @@ export const FINALISTS_AI_PLANS: FinalistsAiPlanConfig[] = [
       "Everything in Monthly",
       "40% Savings vs Monthly billing",
       "Unlimited Flashcard & Terminology Synthesis",
-      "Custom Subject Sharing Links & QR Codes",
+      "Custom Subject Sharing Links & JSON File Exports",
       "Early Access to New Game Modes & Audio Themes",
     ],
   },
