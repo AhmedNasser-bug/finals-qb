@@ -89,13 +89,13 @@ function AchievementToastItem({
     <div
       className={cn(
         "ink-frame-inverted tex-surface-inverted bg-foreground text-background border-2 border-primary rounded-sm",
-        "flex items-center gap-3 px-4 py-3 max-w-xs w-full pointer-events-auto",
+        "flex items-center gap-3 px-4 py-3 max-w-xs w-full pointer-events-auto animate-ink-snap",
         "transition-all duration-300",
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
       )}
       role="status"
     >
-      <div className="shrink-0 w-9 h-9 rounded-sm border-2 border-background bg-primary text-primary-foreground flex items-center justify-center ink-boil">
+      <div className="shrink-0 w-9 h-9 rounded-sm border-2 border-background bg-primary text-primary-foreground flex items-center justify-center ink-boil animate-stamp-slam">
         <TrophyIcon className="w-4 h-4" />
       </div>
       <div className="flex flex-col gap-0.5 flex-1 min-w-0">

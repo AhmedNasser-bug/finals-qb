@@ -50,7 +50,7 @@ function QuestionCardFrame({ children }: { children: React.ReactNode }) {
   const isCombustion = streak >= 5 && streak < 10
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 animate-slide-up w-full h-full">
+    <div key={state.currentQuestion?.id} className="flex flex-col flex-1 min-h-0 animate-ink-snap w-full h-full">
       <div
         className={cn(
           "ink-frame relative bg-card flex flex-col flex-1 min-h-0 rounded-sm overflow-hidden transition-colors duration-200",
@@ -405,12 +405,12 @@ function OptionButton({
       title={`Select Option ${label} (Press ${idx + 1} or ${label})`}
       onClick={onSelect}
       className={cn(
-        "relative flex items-start justify-between gap-3 p-3.5 sm:p-4 text-start w-full min-w-0 transition-colors duration-100 group shrink-0 cursor-pointer disabled:cursor-default",
+        "relative flex items-start justify-between gap-3 p-3.5 sm:p-4 text-start w-full min-w-0 group shrink-0 cursor-pointer disabled:cursor-default",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
         !isRevealed && !isSelected && "ink-btn bg-card hover:bg-secondary text-foreground border-l-4 border-l-frame",
         !isRevealed && isSelected && "ink-btn bg-primary/15 text-foreground border-l-[6px] border-l-primary",
-        isRevealed && isCorrect && "bg-status-success/10 text-foreground border-2 border-status-success border-l-[6px] rounded-sm",
-        isRevealed && isWrong && "bg-status-danger/10 text-foreground border-2 border-status-danger border-l-[6px] rounded-sm",
+        isRevealed && isCorrect && "bg-status-success/10 text-foreground border-2 border-status-success border-l-[6px] rounded-sm animate-ink-correct",
+        isRevealed && isWrong && "bg-status-danger/10 text-foreground border-2 border-status-danger border-l-[6px] rounded-sm animate-ink-wrong",
         isDimmed && "bg-surface-deep/60 text-muted-foreground border-2 border-border rounded-sm",
       )}
     >

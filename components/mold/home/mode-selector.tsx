@@ -91,8 +91,9 @@ function ModeGroup({ label, modes, selected, onSelect, onLaunch, accent, startIn
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {modes.map((mode, idx) => {
           const isLastAndOdd = idx === modes.length - 1 && modes.length % 2 !== 0
+          const staggerClass = `ink-stagger-${Math.min(idx + 1, 6)}`
           return (
-            <div key={mode.id} className={cn(isLastAndOdd && "sm:col-span-2")}>
+            <div key={mode.id} className={cn(isLastAndOdd && "sm:col-span-2", "animate-ink-snap", staggerClass)}>
               <ModeCard
                 mode={mode}
                 indexNumber={startIndex + idx}
@@ -168,7 +169,7 @@ function ModeCard({
       aria-label={ariaLabel}
       title={tooltipTitle}
       className={cn(
-        "group relative ink-frame-sm flex flex-col gap-4 p-4 sm:p-5 rounded-sm text-left transition-colors duration-150 focus-ring min-h-[168px] justify-between cursor-pointer w-full",
+        "group relative ink-frame-sm ink-btn flex flex-col gap-4 p-4 sm:p-5 rounded-sm text-left focus-ring min-h-[168px] justify-between cursor-pointer w-full",
         topAccentClass,
         isSelected
           ? "bg-primary/15 text-foreground shadow-ink"

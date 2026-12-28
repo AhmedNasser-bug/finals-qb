@@ -144,7 +144,7 @@ export function EncyclopediaOverlay({ subject, onClose }: EncyclopediaOverlayPro
       aria-labelledby="encyclopedia-title"
     >
       <div
-        className="my-auto mx-auto ink-frame tex-surface rounded-sm w-full max-w-3xl flex flex-col max-h-[85vh] animate-slide-up"
+        className="my-auto mx-auto ink-frame tex-surface rounded-sm w-full max-w-3xl flex flex-col max-h-[85vh] animate-ink-snap"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

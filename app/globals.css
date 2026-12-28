@@ -65,8 +65,9 @@
 
     --frame-border: 60 4% 5%;
     --shadow-ink: 60 4% 5%;
-    --hatch-a: hsl(60 4% 5% / 0.048);
-    --hatch-b: hsl(60 4% 5% / 0.025);
+    --hatch-a: hsl(60 4% 5% / 0.095);
+    --hatch-b: hsl(60 4% 5% / 0.055);
+    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.068'/%3E%3C/svg%3E");
     --scrollbar-track: 43 32% 86%;
     /* Light thumb uses muted ink (>= 4.84:1 on all 4 light themes; gold fails WCAG 1.4.11 on parchment) */
     --scrollbar-thumb: hsl(var(--muted-foreground));
@@ -191,6 +192,7 @@
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     background-image:
+      var(--paper-grain),
       repeating-linear-gradient(-45deg, var(--hatch-a) 0 1px, transparent 1px 7px),
       repeating-linear-gradient(45deg, var(--hatch-b) 0 1px, transparent 1px 11px);
   }
@@ -200,8 +202,9 @@
     background-color: hsl(var(--surface-deep));
     color: hsl(var(--foreground));
     background-image:
+      var(--paper-grain),
       repeating-linear-gradient(-45deg, var(--hatch-a) 0 1px, transparent 1px 6px),
-      repeating-linear-gradient(45deg, hsl(var(--primary) / 0.06) 0 1px, transparent 1px 13px);
+      repeating-linear-gradient(45deg, hsl(var(--primary) / 0.085) 0 1px, transparent 1px 12px);
   }
 
   .tex-surface-inverted,
@@ -209,43 +212,80 @@
     background-color: hsl(var(--foreground));
     color: hsl(var(--background));
     background-image:
-      repeating-linear-gradient(-45deg, hsl(var(--background) / 0.06) 0 1px, transparent 1px 8px),
-      repeating-linear-gradient(45deg, hsl(var(--primary) / 0.06) 0 1px, transparent 1px 14px);
+      var(--paper-grain),
+      repeating-linear-gradient(-45deg, hsl(var(--background) / 0.095) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(45deg, hsl(var(--primary) / 0.09) 0 1px, transparent 1px 13px);
+  }
+
+  /* Zero-specificity positioning so fixed/absolute/sticky utilities always win */
+  :where(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark) {
+    position: relative;
   }
 
   .ink-frame {
     border: 2.5px solid hsl(var(--frame-border));
-    box-shadow: 7px 7px 0 hsl(var(--shadow-ink));
-    border-radius: var(--radius);
+    box-shadow: 3px 3px 0 hsl(var(--card)), 7px 7px 0 hsl(var(--shadow-ink));
+    border-radius: 3px 1px 3px 2px / 2px 3px 1px 3px;
   }
 
   .ink-frame-sm {
     border: 2px solid hsl(var(--frame-border));
-    box-shadow: 4px 4px 0 hsl(var(--shadow-ink));
-    border-radius: var(--radius);
+    box-shadow: 2px 2px 0 hsl(var(--card)), 4px 4px 0 hsl(var(--shadow-ink));
+    border-radius: 2px 1px 3px 2px / 2px 2px 1px 3px;
   }
 
   .ink-frame-inverted,
   .ink-frame-dark {
-    border: 2.5px solid hsl(var(--background) / 0.85);
-    box-shadow: 7px 7px 0 hsl(var(--primary));
-    border-radius: var(--radius);
+    border: 2.5px solid hsl(var(--background) / 0.88);
+    box-shadow: 3px 3px 0 hsl(var(--foreground)), 7px 7px 0 hsl(var(--primary));
+    border-radius: 3px 1px 3px 2px / 2px 3px 1px 3px;
+  }
+
+  /* Subtle paper-grain backing on framed cards without clobbering explicit .tex-* surfaces */
+  :where(.ink-frame, .ink-frame-sm):not(.tex-surface):not(.tex-paper):not(.tex-surface-deep):not(.tex-paper-deep):not(.tex-surface-inverted):not(.tex-obsidian) {
+    background-image: var(--paper-grain);
+  }
+
+  /* Hand-inked inner double-ruled archival plate border (displaced by #ink-edge-*, zero text blur) */
+  .ink-frame::after,
+  .ink-frame-sm::after,
+  .ink-frame-inverted::after,
+  .ink-frame-dark::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    pointer-events: none;
+    border-radius: inherit;
+    border: 1.5px solid hsl(var(--frame-border) / 0.42);
+    transform: rotate(-0.14deg);
+    z-index: 1;
+  }
+
+  .ink-frame-inverted::after,
+  .ink-frame-dark::after {
+    border-color: hsl(var(--background) / 0.35);
+    transform: rotate(0.14deg);
   }
 
   .ink-btn {
     border: 2px solid hsl(var(--frame-border));
-    box-shadow: 4px 4px 0 hsl(var(--shadow-ink));
-    border-radius: var(--radius);
-    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    box-shadow: 2px 2px 0 hsl(var(--card)), 4px 4px 0 hsl(var(--shadow-ink));
+    border-radius: 2px 1px 3px 2px / 2px 3px 1px 2px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 190ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
   }
 
-  .ink-btn:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 hsl(var(--shadow-ink));
+  @media (hover: hover) {
+    .ink-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 3px 3px 0 hsl(var(--card)), 6px 6px 0 hsl(var(--shadow-ink));
+    }
   }
 
   .ink-btn:active {
-    transform: translate(2px, 2px);
+    transition-duration: 55ms;
+    transform: translate(3px, 3px) scale(0.985);
     box-shadow: 1px 1px 0 hsl(var(--shadow-ink));
   }
 
@@ -254,21 +294,26 @@
     background-color: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
     border: 2px solid hsl(var(--frame-border));
-    box-shadow: 4px 4px 0 hsl(var(--shadow-ink));
-    border-radius: var(--radius);
-    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    box-shadow: 2px 2px 0 hsl(var(--card)), 4px 4px 0 hsl(var(--shadow-ink));
+    border-radius: 2px 1px 3px 2px / 2px 3px 1px 2px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 190ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
   }
 
-  .ink-btn-primary:hover,
-  .ink-btn-gold:hover {
-    background-color: hsl(var(--primary-bright));
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 hsl(var(--shadow-ink));
+  @media (hover: hover) {
+    .ink-btn-primary:hover,
+    .ink-btn-gold:hover {
+      background-color: hsl(var(--primary-bright));
+      transform: translate(-2px, -2px);
+      box-shadow: 3px 3px 0 hsl(var(--card)), 6px 6px 0 hsl(var(--shadow-ink));
+    }
   }
 
   .ink-btn-primary:active,
   .ink-btn-gold:active {
-    transform: translate(2px, 2px);
+    transition-duration: 55ms;
+    transform: translate(3px, 3px) scale(0.985);
     box-shadow: 1px 1px 0 hsl(var(--shadow-ink));
   }
 
@@ -277,23 +322,28 @@
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     border: 2px solid hsl(var(--background));
-    box-shadow: 5px 5px 0 hsl(var(--primary));
-    border-radius: var(--radius);
-    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    box-shadow: 2px 2px 0 hsl(var(--foreground)), 5px 5px 0 hsl(var(--primary));
+    border-radius: 2px 1px 3px 2px / 2px 3px 1px 2px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 190ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 120ms ease, color 120ms ease;
   }
 
-  .ink-btn-inverted:hover,
-  .ink-btn-dark:hover {
-    background-color: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-    border-color: hsl(var(--primary));
-    transform: translate(-2px, -2px);
-    box-shadow: 7px 7px 0 hsl(var(--background));
+  @media (hover: hover) {
+    .ink-btn-inverted:hover,
+    .ink-btn-dark:hover {
+      background-color: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      border-color: hsl(var(--primary));
+      transform: translate(-2px, -2px);
+      box-shadow: 3px 3px 0 hsl(var(--foreground)), 7px 7px 0 hsl(var(--background));
+    }
   }
 
   .ink-btn-inverted:active,
   .ink-btn-dark:active {
-    transform: translate(2px, 2px);
+    transition-duration: 55ms;
+    transform: translate(3px, 3px) scale(0.985);
     box-shadow: 2px 2px 0 hsl(var(--primary));
   }
 
@@ -362,7 +412,7 @@
     height: 100%;
     pointer-events: none;
     z-index: 70;
-    opacity: 0.4;
+    opacity: 0.6;
     mix-blend-mode: multiply;
   }
 
@@ -377,7 +427,9 @@ html[data-texture="off"] .tex-paper,
 html[data-texture="off"] .tex-surface-deep,
 html[data-texture="off"] .tex-paper-deep,
 html[data-texture="off"] .tex-surface-inverted,
-html[data-texture="off"] .tex-obsidian {
+html[data-texture="off"] .tex-obsidian,
+html[data-texture="off"] .ink-frame,
+html[data-texture="off"] .ink-frame-sm {
   background-image: none;
 }
 
@@ -417,6 +469,14 @@ html[data-press="off"] .ink-btn-dark:active {
   transform: none !important;
 }
 
+html[data-press="off"] .animate-ink-snap,
+html[data-press="off"] .animate-stamp-slam,
+html[data-press="off"] .animate-ink-correct,
+html[data-press="off"] .animate-ink-wrong,
+html[data-press="off"] .animate-ink-draw {
+  animation: none !important;
+}
+
 html[data-boil="on"][data-boil-tier="full"][data-boil-frame="0"] .ink-boil,
 html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="0"] .ink-boil {
   filter: url(#ink-boil-0);
@@ -450,10 +510,26 @@ html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="2"] .ink-boil-twi
   filter: url(#ink-boil-2);
 }
 
+/* Scratchy hand-drawn ink edge boil applied strictly to frame ::after overlays (never text) */
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="0"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="0"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+  filter: url(#ink-edge-0);
+}
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="1"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="1"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+  filter: url(#ink-edge-1);
+}
+html[data-boil="on"][data-boil-tier="full"][data-boil-frame="2"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
+html[data-boil="on"][data-boil-tier="subtle"][data-boil-frame="2"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+  filter: url(#ink-edge-2);
+}
+
 html[data-boil="off"] .ink-boil,
 html[data-boil="off"] .ink-boil-twitch,
 html[data-boil-tier="static"] .ink-boil,
-html[data-boil-tier="static"] .ink-boil-twitch {
+html[data-boil-tier="static"] .ink-boil-twitch,
+html[data-boil="off"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after,
+html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
   filter: none !important;
 }
 
@@ -536,6 +612,130 @@ html[data-boil-tier="static"] .ink-boil-twitch {
 
   .particle-3 {
     animation: float-up 2.5s linear infinite 2s;
+  }
+
+  /* ── Signature Tactile Archival Ink Motion Utilities ──────────────────── */
+  .animate-ink-snap {
+    animation: ink-snap 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ink-stagger-1 { animation-delay: 40ms; }
+  .ink-stagger-2 { animation-delay: 80ms; }
+  .ink-stagger-3 { animation-delay: 120ms; }
+  .ink-stagger-4 { animation-delay: 160ms; }
+  .ink-stagger-5 { animation-delay: 200ms; }
+  .ink-stagger-6 { animation-delay: 240ms; }
+
+  .animate-stamp-slam {
+    animation: stamp-slam 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-ink-correct {
+    animation: ink-correct 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animate-ink-wrong {
+    animation: ink-wrong 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-ink-draw {
+    stroke-dasharray: 900;
+    stroke-dashoffset: 900;
+    animation: ink-draw 460ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+  }
+
+  /* 3D cardstock flip for flashcards */
+  .ink-flip-stage {
+    perspective: 1100px;
+  }
+
+  .ink-flip-inner {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .ink-flip-inner[data-flipped="true"] {
+    transform: rotateY(180deg);
+  }
+
+  .ink-flip-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .ink-flip-back {
+    transform: rotateY(180deg);
+  }
+
+  @keyframes ink-snap {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.975);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes stamp-slam {
+    0% {
+      opacity: 0;
+      transform: scale(1.55) rotate(-10deg);
+    }
+
+    68% {
+      opacity: 1;
+      transform: scale(0.94) rotate(-2.5deg);
+    }
+
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(-2deg);
+    }
+  }
+
+  @keyframes ink-correct {
+    0% {
+      transform: scale(1);
+    }
+
+    45% {
+      transform: scale(1.024);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ink-wrong {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+
+    22% {
+      transform: translateX(-5px);
+    }
+
+    52% {
+      transform: translateX(5px);
+    }
+
+    80% {
+      transform: translateX(-3px);
+    }
+  }
+
+  @keyframes ink-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
   }
 
   @keyframes fade-in {
@@ -806,7 +1006,8 @@ html[data-boil-tier="static"] .ink-boil-twitch {
 /* ── Reduced Motion Preferences ──────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .ink-boil,
-  .ink-boil-twitch {
+  .ink-boil-twitch,
+  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
     filter: none !important;
   }
 
@@ -834,8 +1035,13 @@ html[data-boil-tier="static"] .ink-boil-twitch {
   }
 
   .ink-boil,
-  .ink-boil-twitch {
+  .ink-boil-twitch,
+  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
     filter: none !important;
+  }
+
+  :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted, .ink-frame-dark)::after {
+    display: none !important;
   }
 
   .tex-surface,
@@ -843,7 +1049,9 @@ html[data-boil-tier="static"] .ink-boil-twitch {
   .tex-surface-inverted,
   .tex-paper,
   .tex-paper-deep,
-  .tex-obsidian {
+  .tex-obsidian,
+  .ink-frame,
+  .ink-frame-sm {
     background-image: none !important;
   }
 

@@ -25,130 +25,136 @@ export function FlashcardDossierCard({
   const accentTextClass = accent.color === "text-primary" ? "text-foreground" : accent.color
 
   return (
-    <div
-      className={cn(
-        "ink-frame w-full max-w-2xl min-h-[340px] sm:min-h-[380px] flex flex-col relative rounded-sm",
-        "bg-card text-foreground",
-        "transition-colors duration-200",
-        accent.border,
-        "border-t-[5px]",
-        animClass
-      )}
-    >
-      {/* Corner registration marks */}
-      <span aria-hidden="true" className="absolute top-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┌</span>
-      <span aria-hidden="true" className="absolute top-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┐</span>
-      <span aria-hidden="true" className="absolute bottom-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">└</span>
-      <span aria-hidden="true" className="absolute bottom-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┘</span>
-
-      {/* ── Card Front (Term) ───────────────────────────────── */}
+    <div className={cn("ink-flip-stage w-full max-w-2xl", animClass)}>
       <div
-        aria-hidden={flipped}
-        className={cn(
-          "flex-1 flex flex-col relative z-10 transition-all duration-300 ease-out min-w-0",
-          flipped ? "opacity-0 scale-[0.97] pointer-events-none absolute inset-0" : "opacity-100 scale-100"
-        )}
+        data-flipped={flipped ? "true" : "false"}
+        className="ink-flip-inner relative w-full min-h-[340px] sm:min-h-[380px]"
       >
-        {/* Top meta strip */}
-        <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 pt-4 pb-2 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] rounded-sm">
-              TERM
+        {/* ── Card Front (Term) ───────────────────────────────── */}
+        <div
+          aria-hidden={flipped}
+          className={cn(
+            "ink-flip-face ink-frame flex flex-col relative rounded-sm",
+            "bg-card text-foreground",
+            accent.border,
+            "border-t-[5px]"
+          )}
+        >
+          {/* Corner registration marks */}
+          <span aria-hidden="true" className="absolute top-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┌</span>
+          <span aria-hidden="true" className="absolute top-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┐</span>
+          <span aria-hidden="true" className="absolute bottom-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">└</span>
+          <span aria-hidden="true" className="absolute bottom-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┘</span>
+
+          {/* Top meta strip */}
+          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 pt-4 pb-2 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] rounded-sm">
+                TERM
+              </span>
+              <span className={cn("text-[10px] font-mono font-bold tracking-[0.14em] uppercase", accentTextClass)}>
+                {"// "}
+                {accent.label}
+              </span>
+            </div>
+            <span className="text-[10px] font-mono font-bold text-muted-foreground tracking-[0.14em] uppercase">
+              TAP OR [SPACE] TO FLIP
             </span>
+          </div>
+
+          {/* Divider */}
+          <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
+
+          {/* Term content */}
+          <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-6 min-w-0">
+            <div
+              dir="auto"
+              className="w-full max-w-full font-serif font-black text-3xl sm:text-4xl md:text-5xl text-foreground text-center break-words leading-normal py-1 tracking-tight"
+            >
+              <RichText content={card.term || ""} id={`term-${card.id}`} />
+            </div>
+          </div>
+
+          {/* Bottom metadata bar */}
+          <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
+          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 py-2.5">
+            <span className="text-[10px] font-mono font-bold tracking-[0.14em] text-muted-foreground uppercase tabular-nums">
+              MEMORY NODE {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="text-[10px] font-mono font-bold tracking-[0.14em] text-status-success uppercase inline-flex items-center gap-1">
+              <span aria-hidden="true">●</span>
+              <span>SIGNAL: STABLE</span>
+            </span>
+          </div>
+        </div>
+
+        {/* ── Card Back (Definition) ──────────────────────────── */}
+        <div
+          aria-hidden={!flipped}
+          className={cn(
+            "ink-flip-face ink-flip-back ink-frame flex flex-col relative rounded-sm",
+            "bg-card text-foreground",
+            accent.border,
+            "border-t-[5px]"
+          )}
+        >
+          {/* Corner registration marks */}
+          <span aria-hidden="true" className="absolute top-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┌</span>
+          <span aria-hidden="true" className="absolute top-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┐</span>
+          <span aria-hidden="true" className="absolute bottom-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">└</span>
+          <span aria-hidden="true" className="absolute bottom-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┘</span>
+
+          {/* Top meta strip */}
+          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 pt-4 pb-2 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] rounded-sm">
+                DEFINITION
+              </span>
+            </div>
+            <span className="ink-stamp inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm bg-status-success text-status-success-foreground border-frame">
+              <span aria-hidden="true">✓</span>
+              <span>DECODED</span>
+            </span>
+          </div>
+
+          {/* Divider */}
+          <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
+
+          {/* Definition content */}
+          <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 py-6 min-w-0">
+            <div
+              dir="auto"
+              className="w-full max-w-full font-sans text-base sm:text-lg text-foreground leading-relaxed py-1 text-pretty break-words"
+            >
+              <RichText content={card.definition || ""} id={`def-${card.id}`} />
+            </div>
+          </div>
+
+          {/* Bottom metadata bar */}
+          <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
+          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 py-2.5">
             <span className={cn("text-[10px] font-mono font-bold tracking-[0.14em] uppercase", accentTextClass)}>
-              {"// "}
-              {accent.label}
+              {formatLabel(card.category)}
+            </span>
+            <span className="text-[10px] font-mono font-bold text-muted-foreground tracking-[0.14em] uppercase">
+              TAP OR [SPACE] TO REVIEW TERM
             </span>
           </div>
-          <span className="text-[10px] font-mono font-bold text-muted-foreground tracking-[0.14em] uppercase">
-            TAP OR [SPACE] TO FLIP
-          </span>
         </div>
 
-        {/* Divider */}
-        <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
-
-        {/* Term content */}
-        <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-6 min-w-0">
-          <div
-            dir="auto"
-            className="w-full max-w-full overflow-x-auto font-serif font-black text-3xl sm:text-4xl md:text-5xl text-foreground text-center break-words leading-tight tracking-tight"
-          >
-            <RichText content={card.term || ""} id={`term-${card.id}`} />
-          </div>
-        </div>
-
-        {/* Bottom metadata bar */}
-        <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
-        <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 py-2.5">
-          <span className="text-[10px] font-mono font-bold tracking-[0.14em] text-muted-foreground uppercase tabular-nums">
-            MEMORY NODE {String(index + 1).padStart(2, "0")}
-          </span>
-          <span className="text-[10px] font-mono font-bold tracking-[0.14em] text-status-success uppercase inline-flex items-center gap-1">
-            <span aria-hidden="true">●</span>
-            <span>SIGNAL: STABLE</span>
-          </span>
-        </div>
+        {/* Invisible click zone covering the entire card */}
+        <button
+          type="button"
+          onClick={onFlip}
+          aria-pressed={flipped}
+          aria-label={
+            flipped
+              ? `Flashcard ${index + 1} showing definition. Press to show term.`
+              : `Flashcard ${index + 1} showing term. Press to reveal definition.`
+          }
+          className="absolute inset-0 z-20 w-full h-full cursor-pointer rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-foreground"
+        />
       </div>
-
-      {/* ── Card Back (Definition) ──────────────────────────── */}
-      <div
-        aria-hidden={!flipped}
-        className={cn(
-          "flex-1 flex flex-col relative z-10 transition-all duration-300 ease-out min-w-0",
-          flipped ? "opacity-100 scale-100" : "opacity-0 scale-[0.97] pointer-events-none absolute inset-0"
-        )}
-      >
-        {/* Top meta strip */}
-        <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 pt-4 pb-2 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] rounded-sm">
-              DEFINITION
-            </span>
-          </div>
-          <span className="ink-stamp inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm bg-status-success text-status-success-foreground border-frame">
-            <span aria-hidden="true">✓</span>
-            <span>DECODED</span>
-          </span>
-        </div>
-
-        {/* Divider */}
-        <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
-
-        {/* Definition content */}
-        <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 py-6 min-w-0">
-          <div
-            dir="auto"
-            className="w-full max-w-full overflow-x-auto font-sans text-base sm:text-lg text-foreground leading-relaxed text-pretty break-words"
-          >
-            <RichText content={card.definition || ""} id={`def-${card.id}`} />
-          </div>
-        </div>
-
-        {/* Bottom metadata bar */}
-        <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
-        <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 py-2.5">
-          <span className={cn("text-[10px] font-mono font-bold tracking-[0.14em] uppercase", accentTextClass)}>
-            {formatLabel(card.category)}
-          </span>
-          <span className="text-[10px] font-mono font-bold text-muted-foreground tracking-[0.14em] uppercase">
-            TAP OR [SPACE] TO REVIEW TERM
-          </span>
-        </div>
-      </div>
-
-      {/* Invisible click zone covering the entire card */}
-      <button
-        type="button"
-        onClick={onFlip}
-        aria-pressed={flipped}
-        aria-label={
-          flipped
-            ? `Flashcard ${index + 1} showing definition. Press to show term.`
-            : `Flashcard ${index + 1} showing term. Press to reveal definition.`
-        }
-        className="absolute inset-0 z-20 w-full h-full cursor-pointer rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-foreground"
-      />
     </div>
   )
 }
