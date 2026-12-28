@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useMemo } from "react"
+import { Fragment, useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -23,6 +23,19 @@ import { ArrowLeft, Search, ChevronUp, Github, Layers } from "lucide-react"
 import { getActiveSubject } from "@/lib/active-subject-store"
 import { loadSubjects } from "@/lib/subject-persistence"
 import { resolveGuideReturnNavigation } from "@/lib/navigation/guide-url"
+
+const SECTION_KEYWORDS: Record<SectionId, string> = {
+  overview: "active recall local-first offline socratic exam mastery finalist mold",
+  "quick-start": "import subject launch select mode setup first run",
+  "game-modes": "speedrun blitz hardcore survival practice full revision flashcards timer lives",
+  "the-science": "sm-2 supermemo ebbinghaus forgetting curve testing effect bjork hattie metacognitive",
+  scoring: "grade s+ s a+ a b+ c+ d+ f accuracy streak chi hesitation latency",
+  flashcards: "spaced retrieval repetition sm-2 heatmap retention ease factor interval",
+  "ai-import": "wizard preset json schema latex katex mermaid diagram notebooklm prompt path a path b",
+  shortcuts: "keyboard hotkey esc enter space hint restart tab focus",
+  tips: "cognitive hygiene study habits hints error log interleaving latency heatmap",
+  "project-links": "github repo issue contributors open source contract",
+}
 
 const STEPS = [
   { num: "01", label: "IMPORT", desc: "Load subject JSON or syllabus" },
@@ -76,6 +89,18 @@ export function GuidePageContent() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
+  // Filtered TOC for search (matches label, id, and section keywords)
+  const filteredToc = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return TOC_ITEMS
+    return TOC_ITEMS.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.id.toLowerCase().includes(q) ||
+        SECTION_KEYWORDS[item.id].toLowerCase().includes(q)
+    )
+  }, [searchQuery])
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -88,10 +113,12 @@ export function GuidePageContent() {
       { rootMargin: "-15% 0px -70% 0px", threshold: 0 }
     )
 
-    const els = Object.values(sectionRefs.current)
-    els.forEach((el) => el && observer.observe(el))
+    const els = filteredToc
+      .map((item) => sectionRefs.current[item.id])
+      .filter((el): el is HTMLElement => Boolean(el))
+    els.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [])
+  }, [filteredToc])
 
   const registerSection = (id: SectionId) => (el: HTMLElement | null) => {
     sectionRefs.current[id] = el
@@ -110,21 +137,18 @@ export function GuidePageContent() {
   function scrollToStep(index: number) {
     setActiveStep(index)
     const map: SectionId[] = ["ai-import", "game-modes", "overview", "scoring", "the-science"]
-    scrollToSection(map[index] ?? "overview")
+    const target = map[index] ?? "overview"
+    if (searchQuery.trim() && !filteredToc.some((item) => item.id === target)) {
+      setSearchQuery("")
+      requestAnimationFrame(() => scrollToSection(target))
+      return
+    }
+    scrollToSection(target)
   }
 
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
-
-  // Filtered TOC for search
-  const filteredToc = useMemo(() => {
-    if (!searchQuery.trim()) return TOC_ITEMS
-    const query = searchQuery.toLowerCase()
-    return TOC_ITEMS.filter(
-      (item) => item.label.toLowerCase().includes(query) || item.id.toLowerCase().includes(query)
-    )
-  }, [searchQuery])
 
   const nav = useMemo(() => resolveGuideReturnNavigation(searchParams), [searchParams])
   const returnHref = nav.href
@@ -430,26 +454,73 @@ export function GuidePageContent() {
         </aside>
 
         {/* RIGHT DOCUMENTATION CONTENT */}
-        <main className="flex-1 min-w-0 pb-24 flex flex-col gap-12 sm:gap-16">
-          <OverviewSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <QuickStartSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <GameModesSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <ScienceSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <ScoringSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <FlashcardsSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <AIImportSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <ShortcutsSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <TipsSection register={registerSection} />
-          <HingeDivider variant="section" />
-          <ProjectLinksSection register={registerSection} />
+        <main className="flex-1 min-w-0 pb-32 flex flex-col gap-12 sm:gap-16">
+          {filteredToc.length === 0 ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="ink-frame bg-card rounded-sm p-8 text-center space-y-4"
+            >
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                No guide sections match &quot;{searchQuery.trim()}&quot;
+              </p>
+              <p className="font-sans text-sm text-foreground">
+                Try another keyword such as SM-2, Mermaid, KaTeX, Survival, or shortcuts.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className={cn(
+                  "ink-btn-primary px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm cursor-pointer",
+                  FOCUS_CLASS
+                )}
+              >
+                CLEAR FILTER
+              </button>
+            </div>
+          ) : (
+            filteredToc.map((item, idx) => {
+              let sectionEl: React.ReactNode = null
+              switch (item.id) {
+                case "overview":
+                  sectionEl = <OverviewSection register={registerSection} />
+                  break
+                case "quick-start":
+                  sectionEl = <QuickStartSection register={registerSection} />
+                  break
+                case "game-modes":
+                  sectionEl = <GameModesSection register={registerSection} />
+                  break
+                case "the-science":
+                  sectionEl = <ScienceSection register={registerSection} />
+                  break
+                case "scoring":
+                  sectionEl = <ScoringSection register={registerSection} />
+                  break
+                case "flashcards":
+                  sectionEl = <FlashcardsSection register={registerSection} />
+                  break
+                case "ai-import":
+                  sectionEl = <AIImportSection register={registerSection} />
+                  break
+                case "shortcuts":
+                  sectionEl = <ShortcutsSection register={registerSection} />
+                  break
+                case "tips":
+                  sectionEl = <TipsSection register={registerSection} />
+                  break
+                case "project-links":
+                  sectionEl = <ProjectLinksSection register={registerSection} />
+                  break
+              }
+              return (
+                <Fragment key={item.id}>
+                  {idx > 0 && <HingeDivider variant="section" />}
+                  {sectionEl}
+                </Fragment>
+              )
+            })
+          )}
         </main>
       </div>
 

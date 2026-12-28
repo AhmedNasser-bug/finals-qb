@@ -37,9 +37,11 @@ import {
   attachFrictionDetector,
 } from "@/lib/analytics/clarity-bridge"
 import { telemetryCollector } from "@/lib/telemetry/telemetry-collector"
-import { loadSubjectRuns } from "@/lib/utils/user-storage"
+import { loadSubjectRuns, loadAllSubjectRuns } from "@/lib/utils/user-storage"
+import { loadSubjects } from "@/lib/subject-persistence"
+import { PRELOADED_COURSES } from "@/components/landing/landing-data"
 import type { CognitiveTelemetryEvent } from "@/lib/telemetry/telemetry-types"
-import { gradeColor, modeLabel, type RunRecord } from "@/lib/mold-types"
+import { formatLabel, gradeColor, modeLabel, type RunRecord } from "@/lib/mold-types"
 
 type ActiveTab = "clarity" | "lighthouse" | "stream"
 
@@ -230,14 +232,44 @@ export function AnalyticsDashboard() {
   const [isAuditing, setIsAuditing] = useState(false)
   const [recentEvents, setRecentEvents] = useState<CognitiveTelemetryEvent[]>([])
   const [actualRuns, setActualRuns] = useState<RunRecord[]>([])
+  const [subjectOptions, setSubjectOptions] = useState<Array<{ id: string; name: string }>>(() =>
+    PRELOADED_COURSES.map((c) => ({ id: c.id, name: c.name }))
+  )
   const tabRefs = useRef<Partial<Record<ActiveTab, HTMLButtonElement | null>>>({})
 
   // Refresh live data from browser environment
   const refreshTelemetryAndRuns = useCallback(() => {
     const subj = selectedSubject === "all" ? undefined : selectedSubject
     setRecentEvents(telemetryCollector.getEvents(subj ? { subjectId: subj } : undefined))
-    setActualRuns(loadSubjectRuns(subj))
+    setActualRuns(subj ? loadSubjectRuns(subj) : loadAllSubjectRuns())
   }, [selectedSubject])
+
+  // Enrich subject filter options on client mount with custom subjects and stored run IDs
+  useEffect(() => {
+    const byId = new Map<string, string>()
+    for (const c of PRELOADED_COURSES) {
+      byId.set(c.id, c.name)
+    }
+    try {
+      for (const s of loadSubjects()) {
+        if (s?.id && !byId.has(s.id)) {
+          byId.set(s.id, s.name || formatLabel(s.id))
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    try {
+      for (const run of loadAllSubjectRuns()) {
+        if (run?.subjectId && !byId.has(run.subjectId)) {
+          byId.set(run.subjectId, formatLabel(run.subjectId))
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    setSubjectOptions(Array.from(byId.entries()).map(([id, name]) => ({ id, name })))
+  }, [])
 
   // Initial mount: attach passive friction detector and compute live audit
   useEffect(() => {
@@ -499,10 +531,10 @@ export function AnalyticsDashboard() {
               </div>
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-2xl font-extrabold font-mono tabular-nums text-foreground">
-                  {frictionSummary.totalSessions} Runs
+                  {frictionSummary.totalSessions} {frictionSummary.totalSessions === 1 ? "Run" : "Runs"}
                 </span>
                 <span className="ink-stamp bg-primary text-primary-foreground text-[10px] px-1.5 py-0.5 tabular-nums whitespace-nowrap">
-                  {frictionSummary.totalClicks} Clicks
+                  {frictionSummary.totalClicks} {frictionSummary.totalClicks === 1 ? "Click" : "Clicks"}
                 </span>
               </div>
               <p className="text-[11px] font-sans text-muted-foreground mt-1.5">
@@ -568,10 +600,11 @@ export function AnalyticsDashboard() {
               className={cn("ink-input text-xs font-mono font-bold px-3 py-1.5 max-w-full", FOCUS_CLASS)}
             >
               <option value="all">All Subjects (Combined)</option>
-              <option value="human-computer-interaction">Human Computer Interaction</option>
-              <option value="professional-communication">Professional Communication for CS &amp; AI</option>
-              <option value="theory-of-computation">Theory of Computation</option>
-              <option value="system-programming">System Programming</option>
+              {subjectOptions.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.name}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -734,7 +767,7 @@ export function AnalyticsDashboard() {
                   <h2 className="font-serif text-lg font-bold text-foreground break-words">
                     Real User Run History{" "}
                     <span className="font-mono text-xs font-bold text-muted-foreground tabular-nums">
-                      ({actualRuns.length} Sessions In Storage)
+                      ({actualRuns.length} {actualRuns.length === 1 ? "Session" : "Sessions"} In Storage)
                     </span>
                   </h2>
                 </div>

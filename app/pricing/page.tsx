@@ -31,9 +31,9 @@ const COMPARISON_ROWS: ReadonlyArray<{
 }> = [
   { capability: "Included Practice Quizzes", free: "Unlimited", pro: "Unlimited" },
   { capability: "All 7 Game Modes (Speedrun, Survival, Blitz)", free: "Included", pro: "Included" },
-  { capability: "Autonomous AI Subject & Exam Synthesis", free: "—", pro: "Unlimited" },
-  { capability: "LaTeX & Mermaid Diagram Question Builder", free: "—", pro: "Included" },
-  { capability: "Spaced Repetition & Cognitive Insights", free: "—", pro: "Advanced Kernel" },
+  { capability: "One-Click Server-Side AI Subject & Exam Synthesis", free: "BYO Prompt", pro: "Unlimited" },
+  { capability: "KaTeX Math, Mermaid Diagrams & Arabic RTL", free: "Manual JSON", pro: "Auto-Generated" },
+  { capability: "SM-2 Spaced Repetition & Memory Heatmap", free: "Included", pro: "Included + AI Synthesis" },
   { capability: "RevenueCat Self-Service Management", free: "—", pro: "1-Click Portal" },
 ]
 
@@ -114,7 +114,7 @@ export default function PricingPage() {
       <header className="w-full border-b-2 border-frame bg-surface-deep sticky top-0 z-40 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className={`inline-flex items-center gap-2 text-foreground hover:text-status-warning transition-colors font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm ${FOCUS_CLASS}`}
+          className={`inline-flex items-center gap-2 py-1.5 min-h-[28px] text-foreground hover:text-status-warning transition-colors font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm ${FOCUS_CLASS}`}
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>RETURN TO MASTERY PROTOCOL</span>
@@ -130,7 +130,7 @@ export default function PricingPage() {
         <div className="text-center max-w-2xl mb-12">
           <div className="ink-stamp inline-flex items-center gap-2 px-3 py-1 bg-foreground text-background rounded-sm text-[10px] tracking-[0.16em] mb-4">
             <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>FINALISTS AI GENERATION ACCESS</span>
+            <span>FINALIST AI GENERATION ACCESS</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-serif font-black tracking-tight leading-[1.04] text-foreground break-words">
             Autonomous{" "}
@@ -176,7 +176,7 @@ export default function PricingPage() {
               <ShieldCheck className="w-6 h-6 text-status-success shrink-0 mt-0.5" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="font-mono text-sm font-bold text-status-success uppercase tracking-[0.12em]">
-                  FINALISTS AI PASS IS ACTIVE
+                  FINALIST AI PASS IS ACTIVE
                 </p>
                 <p className="font-sans text-xs text-foreground mt-0.5 leading-relaxed">
                   Your account has unlimited access to AI Subject and Question Generation.
@@ -220,7 +220,7 @@ export default function PricingPage() {
           >
             <Check className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
             <span className="min-w-0 break-words">
-              Success! Entitlement verified. Finalists AI features are unlocked!
+              Success! Entitlement verified. Finalist AI features are unlocked!
             </span>
           </div>
         )}
@@ -235,8 +235,16 @@ export default function PricingPage() {
             return (
               <article
                 key={plan.id}
+                tabIndex={0}
+                aria-current={isSelected ? "true" : undefined}
                 onClick={() => setSelectedPlanId(plan.id)}
-                className={`relative flex flex-col justify-between p-6 pt-7 rounded-sm cursor-pointer transition-colors ${
+                onKeyDown={(e) => {
+                  if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault()
+                    setSelectedPlanId(plan.id)
+                  }
+                }}
+                className={`relative flex flex-col justify-between p-6 pt-7 rounded-sm cursor-pointer transition-colors ${FOCUS_CLASS} ${
                   isSelected
                     ? "ink-frame bg-card border-t-4 border-t-primary"
                     : "border-2 border-frame/50 bg-surface-deep hover:border-frame hover:bg-card"
@@ -322,7 +330,13 @@ export default function PricingPage() {
                     ) : (
                       <>
                         <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{plan.id === "lifetime" ? "GET LIFETIME PASS" : "CHOOSE PLAN"}</span>
+                        <span>
+                          {plan.id === "lifetime"
+                            ? "GET LIFETIME PASS"
+                            : isSelected
+                            ? "CONTINUE WITH PLAN"
+                            : "CHOOSE PLAN"}
+                        </span>
                       </>
                     )}
                   </button>
@@ -342,7 +356,7 @@ export default function PricingPage() {
             onClick={handleLaunchNativePaywall}
             disabled={isPurchasing}
             aria-busy={isPurchasing}
-            className={`font-mono text-xs font-bold text-foreground hover:text-status-warning underline underline-offset-4 uppercase tracking-[0.12em] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed rounded-sm ${FOCUS_CLASS}`}
+            className={`py-1.5 min-h-[28px] inline-flex items-center font-mono text-xs font-bold text-foreground hover:text-status-warning underline underline-offset-4 uppercase tracking-[0.12em] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed rounded-sm ${FOCUS_CLASS}`}
           >
             LAUNCH REVENUECAT HOSTED PAYWALL OVERLAY →
           </button>
@@ -371,7 +385,7 @@ export default function PricingPage() {
                     scope="col"
                     className="py-3 px-4 font-bold text-center text-foreground bg-primary/15 border-l-2 border-frame/30"
                   >
-                    FINALISTS AI PASS
+                    FINALIST AI PASS
                   </th>
                 </tr>
               </thead>
@@ -419,14 +433,14 @@ export default function PricingPage() {
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <Link
               href="/"
-              className={`text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors rounded-sm ${FOCUS_CLASS}`}
+              className={`py-1.5 min-h-[28px] inline-flex items-center text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors rounded-sm ${FOCUS_CLASS}`}
             >
               HOME
             </Link>
             <span aria-hidden="true">•</span>
             <Link
               href="/guide"
-              className={`text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors rounded-sm ${FOCUS_CLASS}`}
+              className={`py-1.5 min-h-[28px] inline-flex items-center text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors rounded-sm ${FOCUS_CLASS}`}
             >
               USER GUIDE
             </Link>
@@ -435,7 +449,7 @@ export default function PricingPage() {
               href="https://www.revenuecat.com/docs/web/web-billing"
               target="_blank"
               rel="noopener noreferrer"
-              className={`text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors inline-flex items-center gap-1 rounded-sm ${FOCUS_CLASS}`}
+              className={`py-1.5 min-h-[28px] text-foreground hover:text-status-warning hover:underline underline-offset-4 transition-colors inline-flex items-center gap-1 rounded-sm ${FOCUS_CLASS}`}
             >
               <span>REVENUECAT DOCS</span>
               <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
