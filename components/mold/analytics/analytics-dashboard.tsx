@@ -230,6 +230,7 @@ export function AnalyticsDashboard() {
   const [report, setReport] = useState<LighthouseAuditReport>(() => getInitialLighthouseReport())
   const [selectedSubject, setSelectedSubject] = useState<string>("all")
   const [isAuditing, setIsAuditing] = useState(false)
+  const [hasMounted, setHasMounted] = useState(false)
   const [recentEvents, setRecentEvents] = useState<CognitiveTelemetryEvent[]>([])
   const [actualRuns, setActualRuns] = useState<RunRecord[]>([])
   const [subjectOptions, setSubjectOptions] = useState<Array<{ id: string; name: string }>>(() =>
@@ -237,15 +238,8 @@ export function AnalyticsDashboard() {
   )
   const tabRefs = useRef<Partial<Record<ActiveTab, HTMLButtonElement | null>>>({})
 
-  // Refresh live data from browser environment
-  const refreshTelemetryAndRuns = useCallback(() => {
-    const subj = selectedSubject === "all" ? undefined : selectedSubject
-    setRecentEvents(telemetryCollector.getEvents(subj ? { subjectId: subj } : undefined))
-    setActualRuns(subj ? loadSubjectRuns(subj) : loadAllSubjectRuns())
-  }, [selectedSubject])
-
-  // Enrich subject filter options on client mount with custom subjects and stored run IDs
-  useEffect(() => {
+  // Refresh subject filter options with custom subjects and stored run IDs
+  const refreshSubjectOptions = useCallback(() => {
     const byId = new Map<string, string>()
     for (const c of PRELOADED_COURSES) {
       byId.set(c.id, c.name)
@@ -271,8 +265,17 @@ export function AnalyticsDashboard() {
     setSubjectOptions(Array.from(byId.entries()).map(([id, name]) => ({ id, name })))
   }, [])
 
+  // Refresh live data from browser environment
+  const refreshTelemetryAndRuns = useCallback(() => {
+    const subj = selectedSubject === "all" ? undefined : selectedSubject
+    setRecentEvents(telemetryCollector.getEvents(subj ? { subjectId: subj } : undefined))
+    setActualRuns(subj ? loadSubjectRuns(subj) : loadAllSubjectRuns())
+    refreshSubjectOptions()
+  }, [selectedSubject, refreshSubjectOptions])
+
   // Initial mount: attach passive friction detector and compute live audit
   useEffect(() => {
+    setHasMounted(true)
     const cleanup = attachFrictionDetector(
       selectedSubject === "all" ? "human-computer-interaction" : selectedSubject
     )
@@ -290,9 +293,20 @@ export function AnalyticsDashboard() {
   }, [selectedSubject, refreshTelemetryAndRuns])
 
   const frictionSummary = useMemo(() => {
+    if (!hasMounted) {
+      return {
+        totalSessions: 0,
+        totalClicks: 0,
+        rageClicks: 0,
+        deadClicks: 0,
+        excessiveScrolls: 0,
+        quickBacks: 0,
+        frictionIndex: 0,
+      }
+    }
     const subj = selectedSubject === "all" ? undefined : selectedSubject
     return getBehavioralTelemetrySummary(subj)
-  }, [selectedSubject, recentEvents, actualRuns])
+  }, [hasMounted, selectedSubject, recentEvents, actualRuns])
 
   const handleRunLiveAudit = () => {
     setIsAuditing(true)
@@ -1089,7 +1103,10 @@ export function AnalyticsDashboard() {
               </div>
               <button
                 type="button"
-                onClick={() => setRecentEvents([])}
+                onClick={() => {
+                  telemetryCollector.clear(selectedSubject === "all" ? undefined : selectedSubject)
+                  setRecentEvents([])
+                }}
                 className={cn(
                   "ink-btn bg-surface-deep text-foreground hover:bg-secondary text-[10px] font-mono font-bold uppercase tracking-[0.12em] px-2.5 py-1 cursor-pointer whitespace-nowrap",
                   FOCUS_CLASS

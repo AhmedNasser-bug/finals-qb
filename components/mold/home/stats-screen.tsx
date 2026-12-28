@@ -61,16 +61,21 @@ export function StatsScreen({ onReturnHome }: StatsScreenProps) {
       .sort((a, b) => a.retrievabilityPct - b.retrievabilityPct) // Sort lowest (needs review) first
   }, [activeSubject])
 
-  // Compute Cramming Readiness Index
+  // Compute Cramming Readiness Index without inventing baseline metrics when data is empty
   const avgScore = stats.averageScore || 0
-  const avgRetrievability = categoryStats.length > 0
+  const avgRetrievability: number | null = categoryStats.length > 0
     ? Math.round(categoryStats.reduce((acc, c) => acc + c.retrievabilityPct, 0) / categoryStats.length)
-    : 50
+    : null
 
-  const cramScore = Math.min(
-    99,
-    Math.max(15, Math.round(avgScore * 0.55 + avgRetrievability * 0.35 + Math.min(10, stats.totalRuns * 2)))
-  )
+  const cramScore: number | null =
+    avgRetrievability !== null
+      ? Math.min(
+          99,
+          Math.max(15, Math.round(avgScore * 0.55 + avgRetrievability * 0.35 + Math.min(10, stats.totalRuns * 2)))
+        )
+      : stats.totalRuns > 0
+        ? Math.min(99, Math.max(15, Math.round(avgScore * 0.85 + Math.min(15, stats.totalRuns * 3))))
+        : null
 
   let cramVerdict = {
     title: "COGNITIVE SPEEDRUN READY",
@@ -79,7 +84,14 @@ export function StatsScreen({ onReturnHome }: StatsScreenProps) {
     text: "You'll speedrun this exam while the professor is still handing out papers. Go touch some grass.",
   }
 
-  if (cramScore < 50) {
+  if (cramScore === null) {
+    cramVerdict = {
+      title: "BASELINE NOT MEASURED",
+      badge: "● NO DATA YET",
+      badgeColor: "bg-surface-deep text-foreground border-frame",
+      text: "Complete a quiz or flashcard review in an active subject to measure your real readiness score and recallability.",
+    }
+  } else if (cramScore < 50) {
     cramVerdict = {
       title: "HIGH-RISK PANIC ZONE",
       badge: "! COFFEE OVERDOSE",
@@ -225,7 +237,7 @@ export function StatsScreen({ onReturnHome }: StatsScreenProps) {
             <h2 className="text-lg sm:text-xl font-serif font-black text-foreground tracking-tight flex flex-wrap items-center gap-2.5">
               <span>EXAM CRAM READINESS:</span>
               <span className="ink-stamp bg-primary text-primary-foreground text-base sm:text-lg px-2.5 py-0.5 tabular-nums">
-                {cramScore}%
+                {cramScore !== null ? `${cramScore}%` : "—"}
               </span>
             </h2>
             <p className="text-xs sm:text-sm font-sans text-foreground/90 leading-relaxed">
@@ -235,10 +247,10 @@ export function StatsScreen({ onReturnHome }: StatsScreenProps) {
 
           <div className="flex flex-col items-start md:items-end shrink-0 border-t-2 md:border-t-0 md:border-l-2 border-frame/30 pt-4 md:pt-0 md:pl-6">
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-bold">
-              ESTIMATED DECAY
+              ESTIMATED RECALL
             </span>
             <span className="font-mono text-2xl sm:text-3xl font-bold text-foreground tabular-nums mt-0.5">
-              {avgRetrievability}%
+              {avgRetrievability !== null ? `${avgRetrievability}%` : "—"}
             </span>
             <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground mt-0.5">
               AVERAGE RETRIEVABILITY (DSR)
@@ -507,7 +519,7 @@ export function StatsScreen({ onReturnHome }: StatsScreenProps) {
                 <button
                   type="button"
                   onClick={() => setShowConfirmReset(true)}
-                  aria-label="Wipe all local telemetry and run data"
+                  aria-label="RESET_DATA: wipe all local telemetry and run data"
                   className="ink-btn bg-card text-status-danger border-status-danger hover:bg-status-danger hover:text-status-danger-foreground px-4 py-2 rounded-sm text-xs font-mono font-bold tracking-[0.12em] cursor-pointer shrink-0 uppercase inline-flex items-center gap-1.5 focus-ring"
                 >
                   <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -518,7 +530,7 @@ export function StatsScreen({ onReturnHome }: StatsScreenProps) {
                   <button
                     type="button"
                     onClick={handleReset}
-                    aria-label="Confirm wipe all data"
+                    aria-label="CONFIRM: wipe all local study data"
                     className="ink-btn bg-status-danger text-status-danger-foreground border-frame hover:opacity-90 px-3.5 py-2 rounded-sm text-xs font-mono font-bold tracking-[0.12em] cursor-pointer uppercase inline-flex items-center gap-1.5 focus-ring"
                   >
                     <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -527,7 +539,7 @@ export function StatsScreen({ onReturnHome }: StatsScreenProps) {
                   <button
                     type="button"
                     onClick={() => setShowConfirmReset(false)}
-                    aria-label="Cancel wipe all data"
+                    aria-label="CANCEL: keep local study data"
                     className="ink-btn bg-card hover:bg-secondary text-foreground px-3.5 py-2 rounded-sm text-xs font-mono font-bold tracking-[0.12em] cursor-pointer uppercase focus-ring"
                   >
                     CANCEL

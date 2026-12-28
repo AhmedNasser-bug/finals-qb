@@ -82,6 +82,31 @@ export function StepContentType({
   flashcardCount,
   setFlashcardCount,
 }: StepContentTypeProps) {
+  const [questionDraft, setQuestionDraft] = React.useState(String(questionCount))
+  const [flashcardDraft, setFlashcardDraft] = React.useState(String(flashcardCount))
+
+  React.useEffect(() => {
+    setQuestionDraft(String(questionCount))
+  }, [questionCount])
+
+  React.useEffect(() => {
+    setFlashcardDraft(String(flashcardCount))
+  }, [flashcardCount])
+
+  const commitCount = (
+    draft: string,
+    fallback: number,
+    setter: (val: number) => void,
+    setDraft: (val: string) => void
+  ) => {
+    const parsed = parseInt(draft, 10)
+    const clamped = Number.isNaN(parsed)
+      ? fallback
+      : Math.min(50, Math.max(5, parsed))
+    setter(clamped)
+    setDraft(String(clamped))
+  }
+
   return (
     <div className="space-y-6 animate-slide-up">
       <div className="space-y-2">
@@ -172,7 +197,7 @@ export function StepContentType({
                 step={5}
                 value={questionCount}
                 aria-label="Questions count slider"
-                onChange={(e) => setQuestionCount(parseInt(e.target.value) || 10)}
+                onChange={(e) => setQuestionCount(parseInt(e.target.value, 10) || 10)}
                 className={cn("w-full sm:w-40 min-w-[120px] flex-1 accent-primary cursor-pointer", FOCUS_OUTLINE)}
               />
               <input
@@ -180,8 +205,16 @@ export function StepContentType({
                 type="number"
                 min={5}
                 max={50}
-                value={questionCount}
-                onChange={(e) => setQuestionCount(Math.min(50, Math.max(5, parseInt(e.target.value) || 0)))}
+                value={questionDraft}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  setQuestionDraft(raw)
+                  const parsed = parseInt(raw, 10)
+                  if (!Number.isNaN(parsed) && parsed >= 5 && parsed <= 50) {
+                    setQuestionCount(parsed)
+                  }
+                }}
+                onBlur={() => commitCount(questionDraft, questionCount, setQuestionCount, setQuestionDraft)}
                 className={cn(
                   "w-16 shrink-0 ink-input py-1.5 text-center text-sm font-mono tabular-nums rounded-sm",
                   FOCUS_OUTLINE
@@ -212,7 +245,7 @@ export function StepContentType({
                 step={5}
                 value={flashcardCount}
                 aria-label="Flashcards count slider"
-                onChange={(e) => setFlashcardCount(parseInt(e.target.value) || 10)}
+                onChange={(e) => setFlashcardCount(parseInt(e.target.value, 10) || 10)}
                 className={cn("w-full sm:w-40 min-w-[120px] flex-1 accent-primary cursor-pointer", FOCUS_OUTLINE)}
               />
               <input
@@ -220,8 +253,16 @@ export function StepContentType({
                 type="number"
                 min={5}
                 max={50}
-                value={flashcardCount}
-                onChange={(e) => setFlashcardCount(Math.min(50, Math.max(5, parseInt(e.target.value) || 0)))}
+                value={flashcardDraft}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  setFlashcardDraft(raw)
+                  const parsed = parseInt(raw, 10)
+                  if (!Number.isNaN(parsed) && parsed >= 5 && parsed <= 50) {
+                    setFlashcardCount(parsed)
+                  }
+                }}
+                onBlur={() => commitCount(flashcardDraft, flashcardCount, setFlashcardCount, setFlashcardDraft)}
                 className={cn(
                   "w-16 shrink-0 ink-input py-1.5 text-center text-sm font-mono tabular-nums rounded-sm",
                   FOCUS_OUTLINE

@@ -147,11 +147,7 @@ export function FlashcardDossierCard({
           type="button"
           onClick={onFlip}
           aria-pressed={flipped}
-          aria-label={
-            flipped
-              ? `Flashcard ${index + 1} showing definition. Press to show term.`
-              : `Flashcard ${index + 1} showing term. Press to reveal definition.`
-          }
+          aria-label={`Flip flashcard ${index + 1}`}
           className="absolute inset-0 z-20 w-full h-full cursor-pointer rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-foreground"
         />
       </div>

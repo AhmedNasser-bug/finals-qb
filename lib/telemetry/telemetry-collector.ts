@@ -84,13 +84,27 @@ class TelemetryCollector {
   }
 
   public clear(subjectId?: string, userId?: string | null): void {
+    if (subjectId) {
+      this.inMemoryEvents = this.inMemoryEvents.filter((evt) => evt.subjectId !== subjectId)
+      if (typeof window !== "undefined") {
+        const key = getNamespacedKey(`${TELEMETRY_BASE_KEY}_${subjectId}`, userId)
+        localStorage.removeItem(key)
+      }
+      return
+    }
+
     this.inMemoryEvents = []
     if (typeof window !== "undefined") {
-      const key = getNamespacedKey(
-        subjectId ? `${TELEMETRY_BASE_KEY}_${subjectId}` : TELEMETRY_BASE_KEY,
-        userId
-      )
-      localStorage.removeItem(key)
+      const baseKey = getNamespacedKey(TELEMETRY_BASE_KEY, userId)
+      localStorage.removeItem(baseKey)
+      if (typeof localStorage.length === "number" && typeof localStorage.key === "function") {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i)
+          if (k && k.includes(TELEMETRY_BASE_KEY)) {
+            localStorage.removeItem(k)
+          }
+        }
+      }
     }
   }
 

@@ -98,18 +98,19 @@ export function PaywallModal({ isOpen: controlledIsOpen, onClose: controlledOnCl
     }
   }, [isOpen])
 
-  // Capture-phase Escape dismissal without racing parent listeners
+  // Bubble-phase Escape dismissal so nested controls handle Escape first
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (e.defaultPrevented) return
         e.preventDefault()
-        e.stopImmediatePropagation()
+        e.stopPropagation()
         onClose()
       }
     }
-    window.addEventListener("keydown", handleKeyDown, { capture: true })
-    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true })
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
   }, [isOpen, onClose])
 
   // Prevent background scroll when modal is open

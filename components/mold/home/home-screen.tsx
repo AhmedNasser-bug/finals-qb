@@ -217,6 +217,11 @@ export function HomeScreen({
   const LayoutComponent = activeLayout.Component
   const isSidebarlessLayout =
     activeLayout.id === "zen-minimal-dock" || activeLayout.id === "zen-focus"
+  const quickToolsVisibilityClass = isSidebarlessLayout
+    ? "hidden sm:flex"
+    : activeLayout.id === "split-terminal"
+      ? "hidden sm:flex lg:hidden"
+      : "hidden sm:flex md:hidden"
 
   return (
     <>
@@ -266,11 +271,10 @@ export function HomeScreen({
         }
         footer={<Footer rightText="BUILD 2026.06_CC" />}
       >
-        {isSidebarlessLayout && (
-          <nav
-            aria-label="Quick study tools"
-            className="hidden md:flex flex-wrap items-center justify-between gap-2 mb-5 px-3 py-2 ink-frame-sm bg-surface-deep rounded-sm font-mono text-[10px] font-bold uppercase tracking-[0.12em]"
-          >
+        <nav
+          aria-label="Quick study tools"
+          className={`${quickToolsVisibilityClass} flex-wrap items-center justify-between gap-2 mb-5 px-3 py-2 ink-frame-sm bg-surface-deep rounded-sm font-mono text-[10px] font-bold uppercase tracking-[0.12em]`}
+        >
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
@@ -318,7 +322,6 @@ export function HomeScreen({
               </button>
             </div>
           </nav>
-        )}
 
         {view === "stats" ? (
           <StatsScreen onReturnHome={() => setView("home")} />

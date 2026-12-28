@@ -42,6 +42,7 @@ export function AddQuestionsWizard({
   onCancel,
 }: AddQuestionsWizardProps) {
   const modalRef = useRef<HTMLDivElement | null>(null)
+  const backdropMouseDownRef = useRef(false)
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // --- Wizard States ---
@@ -402,8 +403,12 @@ CRITICAL RULES:
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-questions-wizard-title"
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCancel()
+        if (e.target === e.currentTarget && backdropMouseDownRef.current) onCancel()
+        backdropMouseDownRef.current = false
       }}
       className="fixed inset-0 z-50 ink-modal-backdrop backdrop-blur-sm flex flex-col overflow-y-auto p-3 sm:p-4 animate-fade-in outline-none"
     >

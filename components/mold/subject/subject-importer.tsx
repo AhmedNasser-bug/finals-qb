@@ -43,6 +43,7 @@ export function SubjectImporter({ onImport, onCancel, existingIds = [] }: Subjec
   const [convertedMaterial, setConvertedMaterial] = useState("")
   const [clipboardBlocked, setClipboardBlocked] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const backdropMouseDownRef = useRef(false)
 
   // Listen to clipboard permission status proactively
   useEffect(() => {
@@ -444,8 +445,12 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
       aria-modal="true"
       aria-labelledby="importer-modal-title"
       className="fixed inset-0 z-50 ink-modal-backdrop backdrop-blur-sm flex flex-col overflow-y-auto p-3 sm:p-4 animate-fade-in outline-none"
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCancel()
+        if (e.target === e.currentTarget && backdropMouseDownRef.current) onCancel()
+        backdropMouseDownRef.current = false
       }}
     >
       <div className="my-auto mx-auto w-full max-w-6xl h-[92vh] max-h-[92vh] min-h-0 flex flex-col gap-0 ink-frame tex-surface rounded-sm animate-ink-snap">

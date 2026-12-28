@@ -39,6 +39,7 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
   const [shortenError, setShortenError] = useState<string | null>(null)
 
   const overlayRef = useRef<HTMLDivElement>(null)
+  const backdropMouseDownRef = useRef(false)
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({
     link: null,
     file: null,
@@ -133,7 +134,9 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
     const result = await shortenUrl(shareUrl)
     if ("error" in result) {
       setShortenError(
-        "Link shortening is temporarily unavailable — copy the full link above or use Download File instead."
+        result.error
+          ? `Could not shorten link (${result.error}) — copy the full link above or use Download File instead.`
+          : "Link shortening is temporarily unavailable — copy the full link above or use Download File instead."
       )
       setShortenState("idle")
     } else {
@@ -177,7 +180,13 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
       aria-modal="true"
       aria-labelledby="share-modal-title"
       className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && backdropMouseDownRef.current) onClose()
+        backdropMouseDownRef.current = false
+      }}
     >
       <div className="my-auto mx-auto w-full max-w-lg ink-frame tex-surface rounded-sm flex flex-col animate-ink-snap">
 

@@ -326,7 +326,7 @@ export function CategorySelectorSection({
 
       {/* Generous padding prevents overflow-y-auto from clipping ink-frame-sm shadows and focus rings */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[320px] overflow-y-auto p-1.5 pb-2.5 pr-2.5 -mx-1.5">
-        {(!filterQuery || "all categories".includes(filterQuery.toLowerCase())) && (
+        {(!filterQuery.trim() || "all categories".includes(filterQuery.trim().toLowerCase())) && (
           <CategoryTile
             id={null}
             name="All Categories"
