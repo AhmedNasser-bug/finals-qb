@@ -123,7 +123,7 @@ export function LandingPage() {
             </div>
 
             <div className="absolute bottom-7 inset-x-0 px-4 text-center font-mono text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
-              10 SUBJECTS · 768 PRACTICE QUESTIONS · WORKS OFFLINE
+              11 SUBJECTS · 848 PRACTICE QUESTIONS · WORKS OFFLINE
             </div>
           </section>
         </div>
@@ -513,7 +513,7 @@ export function LandingPage() {
               data-depth="-0.16"
               aria-hidden="true"
             >
-              7×10
+              7×11
             </div>
 
             <div className="relative z-10 max-w-6xl mx-auto w-full space-y-10">
@@ -522,7 +522,7 @@ export function LandingPage() {
                   {"//"} SCENE 07 · STUDY MAP
                 </p>
                 <h2 className="font-serif font-black text-4xl sm:text-5xl text-background leading-[1.05]">
-                  Seven drills. Ten ready courses.
+                  Seven drills. Eleven ready courses.
                 </h2>
               </div>
 
@@ -548,14 +548,14 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Right: 10 Preloaded Subjects */}
+                {/* Right: 11 Preloaded Subjects */}
                 <div className="lg:col-span-7 min-w-0 ink-frame-dark bg-foreground p-5 sm:p-6 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-background border-b border-background/20 pb-2.5">
                     <span className="inline-flex items-center gap-2">
                       <span className="w-1.5 h-1.5 bg-primary shrink-0" aria-hidden="true" />
-                      <span>10 PRELOADED COURSES</span>
+                      <span>11 PRELOADED COURSES</span>
                     </span>
-                    <span className="text-background/70">768 QS · 284 CARDS</span>
+                    <span className="text-background/70">848 QS · 324 CARDS</span>
                   </div>
                   <div className="divide-y divide-background/20">
                     {PRELOADED_COURSES.map((c) => (

@@ -37,6 +37,7 @@ export const PRELOADED_COURSES = [
   { id: "system-programming", name: "System Programming", questions: 200, flashcards: 42 },
   { id: "advanced-programming", name: "Advanced Programming", questions: 200, flashcards: 46 },
   { id: "robotics-engineering", name: "Robotics Engineering", questions: 160, flashcards: 65 },
+  { id: "hci-cs310-final", name: "HCI CS310 — Final Mastery", questions: 80, flashcards: 40 },
   { id: "professional-communication", name: "Professional Communication for CS & AI", questions: 75, flashcards: 45 },
   { id: "human-computer-interaction", name: "Human Computer Interaction", questions: 60, flashcards: 30 },
   { id: "feasibility-study", name: "Economic Feasibility (Arabic RTL)", questions: 20, flashcards: 30, rtl: true },
@@ -70,7 +71,7 @@ export const PRICING_ROWS: PricingMatrixRow[] = [
     lifetime: "Multi-year & board exams",
   },
   {
-    feature: "All 7 study modes & 768 sample Qs",
+    feature: "All 7 study modes & 848 sample Qs",
     core: "Included",
     monthly: "Included",
     yearly: "Included",
@@ -110,7 +111,7 @@ export const LANDING_FAQS: LandingFaqItem[] = [
     id: "faq-free",
     question: "How does pricing work?",
     answer:
-      "The core Finalist engine is free forever with zero account wall. All 7 game modes, all 10 preloaded courses (768 questions and 284 flashcards), SM-2 flashcards, and unlimited BYO JSON imports cost $0. Finalist AI Pass is strictly optional for one-click server-side AI syllabus generation.",
+      "The core Finalist engine is free forever with zero account wall. All 7 game modes, all 11 preloaded courses (848 questions and 324 flashcards), SM-2 flashcards, and unlimited BYO JSON imports cost $0. Finalist AI Pass is strictly optional for one-click server-side AI syllabus generation.",
   },
   {
     id: "faq-start",
