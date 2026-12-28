@@ -175,7 +175,7 @@ function GameRunnerInner({
   } = useGameEngine()
   const { onGameComplete } = useAchievements()
   const { recordSession } = useStreak()
-  const { addEntry, toggleCheatSheet, clearEntries } = useCheatSheet()
+  const { isOpen: isCheatSheetOpen, setIsOpen: setCheatSheetOpen, addEntry, toggleCheatSheet, clearEntries } = useCheatSheet()
   
   const processedQuestionsRef = useRef<Record<number, boolean>>({})
   const [showHint, setShowHint] = useState(false)
@@ -291,10 +291,12 @@ function GameRunnerInner({
         return
       }
 
-      // Escape toggles cheat sheet review deck
+      // Escape closes the Review Deck drawer if open (never toggles it open)
       if (e.key === "Escape") {
-        e.preventDefault()
-        toggleCheatSheet()
+        if (isCheatSheetOpen) {
+          e.preventDefault()
+          setCheatSheetOpen(false)
+        }
         return
       }
 
@@ -372,7 +374,8 @@ function GameRunnerInner({
     onInstantRestart,
     nextQuestion,
     useHint,
-    toggleCheatSheet,
+    isCheatSheetOpen,
+    setCheatSheetOpen,
   ])
 
   // Build RunRecord and evaluate achievements exactly once when the game transitions to complete.
@@ -538,8 +541,8 @@ function GameRunnerInner({
         />
       </div>
 
-      {/* Floating Review Deck toggle button on the right edge */}
-      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-30">
+      {/* Floating Review Deck toggle button on the right edge (desktop only; mobile uses header [DECK]) */}
+      <div className="hidden md:block fixed right-0 top-1/2 -translate-y-1/2 z-30">
         <button
           type="button"
           onClick={toggleCheatSheet}

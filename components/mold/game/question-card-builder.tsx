@@ -84,7 +84,7 @@ function QuestionCardCounter() {
   const { currentQuestion, currentIndex } = state
   return (
     <span className="ink-stamp inline-block bg-surface-deep text-foreground px-2.5 py-1 text-[10px] tracking-[0.14em] tabular-nums break-words max-w-full min-w-0">
-      CHALLENGE_ID: {formatLabel(currentQuestion.category ?? "")}_{String(currentIndex + 1).padStart(2, "0")}
+      CHALLENGE_ID: {formatLabel(currentQuestion.category ?? "")} #{String(currentIndex + 1).padStart(2, "0")}
     </span>
   )
 }
@@ -96,18 +96,25 @@ function QuestionCardTelemetry({
   showSkills?: boolean
   accuracyPct?: number
 }) {
-  const grade = calculateGrade(accuracyPct)
+  const { state } = useQuestionCard()
+  const { state: gameState } = useGameEngine()
+  const hasAnswered = (gameState.score + gameState.wrongAnswers) > 0
+  const grade = hasAnswered ? calculateGrade(accuracyPct) : "—"
+  void state
   return (
     <div className="inline-flex flex-col items-end shrink-0 border-2 border-frame bg-surface-deep px-2.5 py-1 rounded-sm">
       <span
         className={cn(
           "font-mono text-3xl sm:text-4xl font-black tracking-tighter leading-none block tabular-nums",
-          gradeColor(grade)
+          hasAnswered ? gradeColor(grade as import("@/lib/mold-types").LetterGrade) : "text-muted-foreground"
         )}
       >
         {grade}
       </span>
-      <span className="font-mono text-[9px] font-bold tracking-[0.14em] uppercase text-status-success">
+      <span className={cn(
+        "font-mono text-[9px] font-bold tracking-[0.14em] uppercase",
+        hasAnswered ? "text-status-success" : "text-muted-foreground"
+      )}>
         {showSkills ? "MASTERY_TELEMETRY" : "CURRENT_PERFORMANCE"}
       </span>
     </div>
@@ -502,9 +509,22 @@ function QuestionCardFooter({ showHint = false }: { showHint?: boolean }) {
   const { state: gameState } = useGameEngine()
   const { currentQuestion, isRevealed, hintTimeRemaining } = state
   const streak = gameState.streak
+  const footerRef = React.useRef<HTMLDivElement | null>(null)
 
   const hasHint = showHint && !!currentQuestion.hint
   const hasExplanation = isRevealed && !!currentQuestion.explanation
+
+  React.useEffect(() => {
+    if (!hasExplanation || !footerRef.current) return
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    footerRef.current.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      block: "nearest",
+    })
+  }, [hasExplanation, currentQuestion.id])
 
   if (!hasHint && !hasExplanation) return null
 
@@ -512,6 +532,7 @@ function QuestionCardFooter({ showHint = false }: { showHint?: boolean }) {
 
   return (
     <div
+      ref={footerRef}
       role="region"
       aria-label={hasExplanation ? "System Explanation" : "System Hint"}
       aria-live="polite"
