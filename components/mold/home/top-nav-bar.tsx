@@ -35,6 +35,10 @@ interface TopNavBarProps {
   onShowEncyclopedia?: () => void
   onShowGallery?: () => void
   onImportNew?: () => void
+  onAddQuestions?: () => void
+  onDownloadHtml?: () => void
+  onDownloadPdf?: () => void
+  onDownloadSolvedPdf?: () => void
   onShowThemeModal?: () => void
   onShowLayoutModal?: () => void
 }
@@ -58,6 +62,10 @@ export function TopNavBar({
   onShowEncyclopedia,
   onShowGallery,
   onImportNew,
+  onAddQuestions,
+  onDownloadHtml,
+  onDownloadPdf,
+  onDownloadSolvedPdf,
   onShowThemeModal,
   onShowLayoutModal,
 }: TopNavBarProps) {
@@ -188,8 +196,8 @@ export function TopNavBar({
         {/* AI Pass Button */}
         <button
           onClick={() => openPaywall()}
-          title={hasAiEntitlement ? "Finalists AI Active — Tap to view details" : "Upgrade to Finalists AI — Tap to unlock"}
-          aria-label={hasAiEntitlement ? "Finalists AI Active" : "Upgrade to Finalists AI"}
+          title={hasAiEntitlement ? "Finalist AI Active — Tap to view details" : "Upgrade to Finalist AI — Tap to unlock"}
+          aria-label={hasAiEntitlement ? "Finalist AI Active" : "Upgrade to Finalist AI"}
           type="button"
           className={cn(
             "ink-btn flex items-center justify-center p-1.5 lg:px-2 lg:gap-1 font-mono text-[9px] font-bold tracking-[0.12em] uppercase rounded-sm focus-ring cursor-pointer min-h-[32px] min-w-[32px] select-none shrink-0",
@@ -527,6 +535,22 @@ export function TopNavBar({
               </button>
             )}
 
+            {/* Add Questions Wizard */}
+            {onAddQuestions && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  onAddQuestions()
+                }}
+                aria-label="Add questions to active subject"
+                className="ink-btn flex items-center justify-between gap-2 p-2.5 bg-card hover:bg-secondary text-foreground text-left rounded-sm focus-ring cursor-pointer"
+              >
+                <span className="text-[10px] tracking-[0.14em] uppercase font-bold">ADD QUESTIONS</span>
+                <Sparkles className="w-3.5 h-3.5 text-status-warning" aria-hidden="true" />
+              </button>
+            )}
+
             {/* Telemetry and Analytics Lab Link */}
             <Link
               href="/analytics"
@@ -538,6 +562,53 @@ export function TopNavBar({
               <Activity className="w-3.5 h-3.5 text-status-info" aria-hidden="true" />
             </Link>
           </div>
+
+          {/* Study Exports Row */}
+          {(onDownloadHtml || onDownloadPdf || onDownloadSolvedPdf) && (
+            <div className="pt-3 border-t-2 border-frame/30 space-y-2">
+              <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-[0.14em]">
+                STUDY EXPORTS
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {onDownloadHtml && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      onDownloadHtml()
+                    }}
+                    className="ink-btn p-2 bg-card hover:bg-secondary text-foreground text-center text-[9px] font-bold tracking-[0.08em] uppercase rounded-sm focus-ring cursor-pointer"
+                  >
+                    HTML SHEET
+                  </button>
+                )}
+                {onDownloadPdf && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      onDownloadPdf()
+                    }}
+                    className="ink-btn p-2 bg-card hover:bg-secondary text-foreground text-center text-[9px] font-bold tracking-[0.08em] uppercase rounded-sm focus-ring cursor-pointer"
+                  >
+                    QUESTIONS PDF
+                  </button>
+                )}
+                {onDownloadSolvedPdf && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      onDownloadSolvedPdf()
+                    }}
+                    className="ink-btn p-2 bg-card hover:bg-secondary text-foreground text-center text-[9px] font-bold tracking-[0.08em] uppercase rounded-sm focus-ring cursor-pointer"
+                  >
+                    SOLVED PDF
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Full-width action links */}
           <div className="flex flex-col gap-2.5 pt-3 border-t-2 border-frame/30">

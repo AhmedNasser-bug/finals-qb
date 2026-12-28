@@ -18,13 +18,23 @@ export function ExampleModuleCard({
     <div
       className="group relative flex flex-col h-full min-w-0 ink-frame-sm bg-card text-foreground rounded-sm transition-colors hover:bg-surface-deep focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground"
     >
-      {/* Main card body layout (pure presentation, z-0 relative) */}
-      <div className="flex flex-col gap-4 p-5 text-left flex-1 relative z-0 min-w-0">
+      {/* Invisible main button overlay covering the whole card (beneath z-20 interactive controls) */}
+      {!isLoading && (
+        <button
+          type="button"
+          onClick={() => onLoad(entry)}
+          className="absolute inset-0 w-full h-full cursor-pointer focus:outline-none z-0"
+          aria-label={`Load module ${entry.name}`}
+        />
+      )}
+
+      {/* Main card body layout */}
+      <div className="flex flex-col gap-4 p-5 text-left flex-1 relative min-w-0 pointer-events-none">
         <div className="flex items-start justify-between gap-3">
           <p className="font-serif font-black text-lg sm:text-xl text-foreground leading-snug tracking-tight break-words min-w-0 flex-1">
             {entry.name}
           </p>
-          <div className="flex items-center gap-1.5 shrink-0 z-10 relative">
+          <div className="flex items-center gap-1.5 shrink-0 z-20 relative pointer-events-auto">
             <button
               type="button"
               onClick={(e) => {
@@ -33,7 +43,7 @@ export function ExampleModuleCard({
               }}
               disabled={isLoading}
               aria-busy={isLoading}
-              className="w-7 h-7 flex items-center justify-center rounded-sm border-2 border-frame bg-card text-foreground hover:bg-primary hover:text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="w-8 h-8 flex items-center justify-center rounded-sm border-2 border-frame bg-card text-foreground hover:bg-primary hover:text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               aria-label={`Share ${entry.name}`}
               title={isLoading ? "Loading module..." : "Share subject"}
             >
@@ -49,6 +59,7 @@ export function ExampleModuleCard({
         </p>
         <div className="flex flex-wrap gap-2 mt-auto pt-1">
           <StatPill label="Q" value={entry.questionCount} />
+          <StatPill label="FC" value={entry.flashcardCount} />
           <StatPill label="Cat" value={entry.categoryCount} />
           {entry.tags.map((tag) => (
             <span
@@ -61,17 +72,7 @@ export function ExampleModuleCard({
         </div>
       </div>
 
-      {/* Invisible main button overlay covering the whole card (except z-10 interactive controls) */}
-      {!isLoading && (
-        <button
-          type="button"
-          onClick={() => onLoad(entry)}
-          className="absolute inset-0 w-full h-full cursor-pointer focus:outline-none z-0"
-          aria-label={`Load module ${entry.name}`}
-        />
-      )}
-
-      <div className="border-t-2 border-frame bg-surface-deep px-5 py-3 flex flex-wrap items-center justify-between gap-2 z-10 relative">
+      <div className="border-t-2 border-frame bg-surface-deep px-5 py-3 flex flex-wrap items-center justify-between gap-2 z-20 relative">
         <span className="text-[10px] font-mono text-muted-foreground truncate max-w-[160px] min-w-0">
           {entry.id}
         </span>

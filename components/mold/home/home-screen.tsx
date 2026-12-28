@@ -218,6 +218,10 @@ export function HomeScreen({
             onShowEncyclopedia={() => setShowEncyclopedia(true)}
             onShowGallery={() => setShowGallery(true)}
             onImportNew={() => setShowImporter(true)}
+            onAddQuestions={() => setShowAiWizard(true)}
+            onDownloadHtml={() => downloadSubjectHtml(activeSubject)}
+            onDownloadPdf={() => downloadSubjectPdf(activeSubject)}
+            onDownloadSolvedPdf={() => downloadSubjectSolvedPdf(activeSubject)}
             onShowThemeModal={() => setShowThemeModal(true)}
             onShowLayoutModal={() => setShowLayoutModal(true)}
           />

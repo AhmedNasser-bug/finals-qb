@@ -12,6 +12,7 @@ export interface ExampleManifestEntry {
   name: string
   description: string
   questionCount: number
+  flashcardCount: number
   categoryCount: number
   tags: string[]
 }
@@ -41,6 +42,7 @@ async function processExampleFile(filePath: string, fileStem: string, file: stri
       name: data.name || fileStem,
       description: data.config?.description || "",
       questionCount: data.questions?.length || 0,
+      flashcardCount: Array.isArray(data.flashcards) ? data.flashcards.length : 0,
       categoryCount: categories.size,
       tags: data.tags || tags
     }

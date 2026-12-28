@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react"
+import React, { useState, useMemo, useRef, useEffect } from "react"
 import { cn } from "@/lib/utils"
 import { StatChip } from "@/components/mold/subject/subject-importer-components"
 import type { FullSubjectData } from "@/lib/mold-types"
@@ -472,6 +472,7 @@ export function AIPromptSection({ promptCopied, onCopyPrompt }: AIPromptSectionP
 }
 
 export interface DropZoneSectionProps {
+  heading?: string
   json: string
   state: ImporterState
   isDragging: boolean
@@ -485,6 +486,7 @@ export interface DropZoneSectionProps {
 }
 
 export function DropZoneSection({
+  heading = "Step 2 — Paste JSON",
   json,
   state,
   isDragging,
@@ -524,7 +526,7 @@ export function DropZoneSection({
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-mono font-bold text-foreground tracking-[0.12em] uppercase">
-          Step 2 — Paste JSON
+          {heading}
         </p>
         <div className="flex items-center gap-2">
           <button
@@ -663,6 +665,19 @@ export function ValidationFeedbackSection({
   json,
   onChange,
 }: ValidationFeedbackSectionProps) {
+  const feedbackRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if ((state !== "error" && state !== "valid") || !feedbackRef.current) return
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    feedbackRef.current.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      block: "nearest",
+    })
+  }, [state, result])
+
   // 1. Position-based parsing error extractor
   const parseErrorInfo = useMemo(() => {
     if (!result || result.valid || result.errors.length === 0) return null
@@ -687,7 +702,7 @@ export function ValidationFeedbackSection({
   }, [result, json])
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={feedbackRef} className="flex flex-col gap-4">
       {state === "error" && result && (
         <div
           role="alert"

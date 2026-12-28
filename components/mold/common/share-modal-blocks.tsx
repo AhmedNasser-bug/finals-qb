@@ -11,6 +11,7 @@ export interface LinkTabContentProps {
   shareUrl: string;
   shortUrl: string;
   copyState: CopyState;
+  shortCopyState: CopyState;
   shortenState: ShortenState;
   shortenError: string | null;
   sizeKb: string;
@@ -26,6 +27,7 @@ export function LinkTabContent({
   shareUrl,
   shortUrl,
   copyState,
+  shortCopyState,
   shortenState,
   shortenError,
   sizeKb,
@@ -140,34 +142,36 @@ export function LinkTabContent({
                   type="button"
                   onClick={onCopyShortUrl}
                   aria-label={
-                    copyState === "copied"
+                    shortCopyState === "copied"
                       ? "Shortened link copied"
-                      : copyState === "error"
+                      : shortCopyState === "error"
                       ? "Failed to copy shortened link"
                       : "Copy shortened link"
                   }
                   className={cn(
                     "ink-btn shrink-0 px-3.5 py-2 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-                    copyState === "error"
+                    shortCopyState === "error"
                       ? "bg-status-danger text-status-danger-foreground"
                       : "bg-status-success text-status-success-foreground"
                   )}
                 >
                   <span aria-live="polite">
-                    {copyState === "copied" ? "✓ Copied!" : copyState === "error" ? "✕ Failed" : "Copy"}
+                    {shortCopyState === "copied" ? "✓ Copied!" : shortCopyState === "error" ? "✕ Failed" : "Copy"}
                   </span>
                 </button>
               </div>
             )}
             {shortenError && (
-              <p
+              <div
                 role="status"
                 aria-live="polite"
-                className="text-xs font-mono font-bold text-status-danger flex items-start gap-1.5 break-words"
+                className="flex items-start gap-2 rounded-sm border-2 border-frame border-l-4 border-l-status-warning bg-card px-3 py-2 text-xs font-sans text-foreground break-words"
               >
-                <span aria-hidden="true">!</span>
-                <span className="min-w-0 flex-1">{shortenError}</span>
-              </p>
+                <span className="shrink-0 text-status-warning">
+                  <WarnIcon aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1 leading-relaxed">{shortenError}</span>
+              </div>
             )}
           </div>
 

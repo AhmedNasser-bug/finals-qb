@@ -548,6 +548,7 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
               setUseReferenceBank={setUseReferenceBank}
               selectedPreset={selectedPreset}
               onPresetSelect={handlePresetSelect}
+              onSkipToPaste={() => setStep(5)}
             />
           )}
 

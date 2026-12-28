@@ -93,7 +93,7 @@ export function InfoToolbox({ content }: { content: string }) {
         aria-label="Help information details"
         aria-expanded={isOpen}
         aria-describedby={isOpen ? tooltipId : undefined}
-        className="w-5 h-5 rounded-sm border-2 border-frame bg-card text-foreground text-[11px] font-mono font-bold inline-flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+        className="w-6 h-6 min-w-[24px] min-h-[24px] rounded-sm border-2 border-frame bg-card text-foreground text-[11px] font-mono font-bold inline-flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
       >
         i
       </button>
