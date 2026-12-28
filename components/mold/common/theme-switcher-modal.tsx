@@ -54,7 +54,7 @@ const PRESET_META: ReadonlyArray<{
   {
     id: 'archival-full',
     label: 'Archival Full',
-    description: 'Full ink boil, paper grain, scratch canvas, and press physics',
+    description: 'Full ink boil, paper grain, ink dust canvas, and press physics',
   },
   {
     id: 'study-focus',
@@ -107,14 +107,14 @@ const TOGGLE_OPTIONS: ReadonlyArray<{
   },
   {
     key: 'scratchCanvas',
-    label: 'Scratch & Dust Canvas',
-    description: 'Procedural ink specks and hairline scratches over the viewport',
+    label: 'Ink Dust Canvas',
+    description: 'Subtle archival ink specks and dry-brush flecks over the viewport',
     icon: Sparkles,
   },
   {
     key: 'pauseCanvasDuringQuiz',
     label: 'Pause Canvas During Quiz',
-    description: 'Automatically freeze scratch canvas while a quiz session is active',
+    description: 'Automatically freeze ink dust canvas while a quiz session is active',
     icon: PauseCircle,
   },
   {
@@ -368,7 +368,7 @@ function GraphicsTabPanel({
         >
           <Info className="w-4 h-4 text-status-warning shrink-0 mt-0.5" aria-hidden="true" />
           <p className="font-sans text-xs text-foreground leading-snug">
-            Reduced motion preference is active on your device. Ink boil and scratch canvas stay paused while your saved settings remain stored.
+            Reduced motion preference is active on your device. Ink boil and ink dust canvas stay paused while your saved settings remain stored.
           </p>
         </div>
       )}
@@ -381,7 +381,7 @@ function GraphicsTabPanel({
         >
           <PauseCircle className="w-4 h-4 text-status-info shrink-0 mt-0.5" aria-hidden="true" />
           <p className="font-sans text-xs text-foreground leading-snug">
-            Scratch &amp; dust canvas is currently auto-paused while a timed quiz session is active.
+            Ink dust canvas is currently auto-paused while a timed quiz session is active.
           </p>
         </div>
       )}

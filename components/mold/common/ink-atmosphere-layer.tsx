@@ -5,7 +5,6 @@ import { TEMPO_MS, shouldRunScratchCanvas } from '@/lib/graphics/graphics-preset
 import { useGraphics } from '@/lib/graphics/graphics-context'
 
 interface ScratchPalette {
-  scratchStroke: string
   inkDust: string
   accentDust: string
 }
@@ -19,13 +18,12 @@ function readScratchPaletteFromDom(): { mode: 'light' | 'dark'; palette: Scratch
   const fallbackColor = styles.color
   const isDark = mode === 'dark'
 
-  const scratchStroke = fgRaw ? `hsl(${fgRaw} / ${isDark ? 0.28 : 0.38})` : fallbackColor
   const inkDust = fgRaw ? `hsl(${fgRaw} / ${isDark ? 0.32 : 0.42})` : fallbackColor
   const accentDust = primaryRaw ? `hsl(${primaryRaw} / ${isDark ? 0.48 : 0.58})` : inkDust
 
   return {
     mode,
-    palette: { scratchStroke, inkDust, accentDust },
+    palette: { inkDust, accentDust },
   }
 }
 
@@ -33,14 +31,10 @@ function getScratchDensity(tempo: keyof typeof TEMPO_MS, isCoarse: boolean) {
   if (tempo === 'cram') {
     return {
       specks: isCoarse ? 38 : 44,
-      scratchThreshold: isCoarse ? 0.18 : 0.16,
-      scratchCount: 3,
     }
   }
   return {
     specks: isCoarse ? 24 : 28,
-    scratchThreshold: isCoarse ? 0.35 : 0.32,
-    scratchCount: 2,
   }
 }
 
@@ -109,7 +103,7 @@ export function InkAtmosphereLayer() {
     }
 
     const frameInterval = TEMPO_MS[settings.boilTempo]
-    const { specks, scratchThreshold, scratchCount } = getScratchDensity(
+    const { specks } = getScratchDensity(
       settings.boilTempo,
       isCoarse
     )
@@ -124,21 +118,6 @@ export function InkAtmosphereLayer() {
         const h = window.innerHeight
         const palette = paletteRef.current ?? readScratchPaletteFromDom().palette
         ctx.clearRect(0, 0, w, h)
-
-        // Analog vertical print scratches
-        ctx.strokeStyle = palette.scratchStroke
-        ctx.lineWidth = 0.9
-        for (let i = 0; i < scratchCount; i++) {
-          if (Math.random() > scratchThreshold) {
-            const x = Math.random() * w
-            const y1 = Math.random() * h * 0.55
-            const y2 = y1 + 48 + Math.random() * 160
-            ctx.beginPath()
-            ctx.moveTo(x, y1)
-            ctx.lineTo(x + (Math.random() - 0.5) * 2.2, y2)
-            ctx.stroke()
-          }
-        }
 
         // Ink dust specks & short dry-brush nib flecks (~35%)
         for (let i = 0; i < specks; i++) {
