@@ -169,7 +169,7 @@ export function LandingPage() {
                   <Link
                     id="s02-try-sysprog"
                     href="/?subject=system-programming"
-                    className="ink-btn-gold inline-block font-mono text-xs font-bold tracking-[0.14em] uppercase px-5 py-3 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                    className="ink-btn-gold ink-btn-swoosh inline-block font-mono text-xs font-bold tracking-[0.14em] uppercase px-5 py-3 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                   >
                     Open System Programming →
                   </Link>
@@ -670,7 +670,7 @@ export function LandingPage() {
                         <Link
                           id="plan-cta-annual"
                           href="/pricing"
-                          className="ink-btn-gold block text-center font-mono text-xs font-bold uppercase py-2.5 px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                          className="ink-btn-gold ink-btn-swoosh block text-center font-mono text-xs font-bold uppercase py-2.5 px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                         >
                           Annual
                         </Link>

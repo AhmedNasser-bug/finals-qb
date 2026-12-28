@@ -8,6 +8,7 @@ import { AchievementGallery } from "@/components/mold/achievement/achievement-ga
 import { EncyclopediaOverlay } from "@/components/mold/common/encyclopedia-overlay"
 import dynamic from "next/dynamic"
 import { Footer } from "@/components/mold/common/footer"
+import { InkHingeDivider } from "@/components/mold/common/ink-ornaments"
 import { useAchievements } from "@/lib/achievement-engine"
 import { toSubjectData } from "@/lib/subject-persistence"
 import { downloadSubjectHtml, downloadSubjectPdf, downloadSubjectSolvedPdf } from "@/lib/subject/subject-sharing"
@@ -347,16 +348,21 @@ export function HomeScreen({
               setShowGallery={setShowGallery}
             />
 
-            {/* Performance runs table list below the main grid split */}
-            <div className="flex items-center gap-4 py-8 select-none">
-              <div className="flex-1 h-[2px] bg-frame/40" aria-hidden="true" />
-              <span className="ink-stamp bg-surface-deep text-foreground border-frame px-3 py-1 text-[10px] tracking-[0.16em] shadow-ink-sm whitespace-nowrap">
-                QUIZ HISTORY
-              </span>
-              <div className="flex-1 h-[2px] bg-frame/40" aria-hidden="true" />
-            </div>
+            {/* Performance runs table list inside a torn-paper recessed cardstock band */}
+            <div className="mt-8">
+              <InkHingeDivider seed={0} inline fillClass="fill-surface-deep" />
+              <section className="tex-surface-deep border-x-2 border-b-2 border-frame px-4 sm:px-6 pt-6 pb-8 rounded-b-sm">
+                <div className="flex items-center gap-4 pb-6 select-none">
+                  <div className="flex-1 h-[2px] bg-frame/40" aria-hidden="true" />
+                  <span className="ink-stamp bg-card text-foreground border-frame px-3 py-1 text-[10px] tracking-[0.16em] shadow-ink-sm whitespace-nowrap">
+                    QUIZ HISTORY
+                  </span>
+                  <div className="flex-1 h-[2px] bg-frame/40" aria-hidden="true" />
+                </div>
 
-            <PerformanceTable runs={runs} stats={stats} />
+                <PerformanceTable runs={runs} stats={stats} />
+              </section>
+            </div>
           </>
         )}
       </LayoutComponent>

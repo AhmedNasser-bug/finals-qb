@@ -3,12 +3,18 @@
 import React from "react"
 import { Clock } from "lucide-react"
 import { useStats } from "@/lib/game/stats-context"
+import { SketchCard } from "@/components/mold/common/sketch-card"
 
 export function SessionStatsPanel() {
   const { dayStreak, stats } = useStats()
 
   return (
-    <div className="ink-frame tex-surface p-5 sm:p-6 rounded-sm space-y-4 select-none">
+    <SketchCard
+      as="section"
+      surface="surface"
+      radius="a"
+      innerClassName="p-5 sm:p-6 space-y-4 select-none"
+    >
       <div className="flex items-center gap-2 border-b-2 border-frame/25 pb-3">
         <Clock className="w-4 h-4 text-status-info shrink-0" aria-hidden="true" />
         <h2 className="font-mono text-[11px] font-bold tracking-[0.16em] text-foreground uppercase">
@@ -32,6 +38,6 @@ export function SessionStatsPanel() {
           </span>
         </div>
       </div>
-    </div>
+    </SketchCard>
   )
 }

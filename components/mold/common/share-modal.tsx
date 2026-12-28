@@ -17,6 +17,7 @@ import {
   type CopyState,
   type ShortenState,
 } from "@/components/mold/common/share-modal-blocks"
+import { InkShareTilesIllustration } from "@/components/mold/common/ink-illustrations"
 
 interface ShareModalProps {
   subject: FullSubjectData
@@ -182,14 +183,17 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b-2 border-frame bg-surface-deep shrink-0">
-          <div className="min-w-0 flex-1">
-            <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm mb-2">
-              {"// SHARE"}
-            </span>
-            <h2 id="share-modal-title" className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight">
-              Share Subject
-            </h2>
-            <p className="text-xs text-muted-foreground font-mono mt-1 break-words">{subject.name}</p>
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <InkShareTilesIllustration className="w-11 h-11 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm mb-2">
+                {"// SHARE"}
+              </span>
+              <h2 id="share-modal-title" className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight">
+                Share Subject
+              </h2>
+              <p className="text-xs text-muted-foreground font-mono mt-1 break-words">{subject.name}</p>
+            </div>
           </div>
           <button
             type="button"

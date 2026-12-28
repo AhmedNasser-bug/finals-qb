@@ -5,6 +5,7 @@ import { TelemetryPanel } from "./telemetry-panel"
 import { AchievementsPanel } from "./achievements-panel"
 import { SessionStatsPanel } from "./session-stats-panel"
 import { HeaderWell } from "./header-well"
+import { SketchCard } from "@/components/mold/common/sketch-card"
 
 import type { GameModeId, SetupConfig, CategoryData, Achievement, Question } from "@/lib/mold-types"
 
@@ -80,7 +81,7 @@ export function MainContentGrid({
               <span>SPECIFY WORKLOAD PARAMETERS</span>
             </h2>
           </div>
-          <div className="ink-frame tex-surface p-5 sm:p-6 rounded-sm">
+          <SketchCard surface="surface" radius="c" innerClassName="p-5 sm:p-6">
             <SetupPanel
               config={config}
               onChange={handleConfigChange}
@@ -89,7 +90,7 @@ export function MainContentGrid({
               questions={questions}
               subjectId={subjectId}
             />
-          </div>
+          </SketchCard>
         </div>
 
         {/* Action initialize CTA */}
@@ -98,7 +99,7 @@ export function MainContentGrid({
           onClick={handleInitialize}
           title="Launch active quiz session (Press Enter)"
           aria-label="Launch active quiz session"
-          className="ink-btn-primary w-full min-h-[64px] px-5 py-3 font-mono font-bold text-base sm:text-lg tracking-[0.16em] sm:tracking-[0.2em] flex items-center justify-center gap-3 cursor-pointer uppercase select-none rounded-sm focus-ring"
+          className="ink-btn-primary ink-btn-swoosh w-full min-h-[64px] px-5 py-3 font-mono font-bold text-base sm:text-lg tracking-[0.16em] sm:tracking-[0.2em] flex items-center justify-center gap-3 cursor-pointer uppercase select-none rounded-sm focus-ring"
         >
           <span>INITIALIZE SESSION</span>
           <Play className="w-5 h-5 fill-current shrink-0" aria-hidden="true" />
