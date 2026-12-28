@@ -44,21 +44,26 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
   const answeredCount = score + wrongCountVal
   const avgTimeSec = answeredCount > 0 ? (elapsedSeconds / answeredCount).toFixed(1) : null
 
-  // Module performance: group questions by category.
-  // Using question index to align with answers[] array correctly.
-  const categoryMap: Record<string, { correct: number; total: number }> = {}
+  // Module performance: group answered questions by category (exclude skipped/undefined entries
+  // so category accuracy matches the overall score / (score + wrong) denominator).
+  const categoryMap: Record<string, { correct: number; answered: number }> = {}
   questions.forEach((q, i) => {
     const cat = q.category ?? "GENERAL"
-    if (!categoryMap[cat]) categoryMap[cat] = { correct: 0, total: 0 }
-    categoryMap[cat].total++
-    if (answers[i] === true) categoryMap[cat].correct++
+    if (!categoryMap[cat]) categoryMap[cat] = { correct: 0, answered: 0 }
+    if (answers[i] !== undefined) {
+      categoryMap[cat].answered++
+      if (answers[i] === true) categoryMap[cat].correct++
+    }
   })
-  const modules = Object.entries(categoryMap).slice(0, 3).map(([cat, s], idx) => ({
-    id: `MOD_${String(idx + 1).padStart(2, "0")}`,
-    name: formatLabel(cat),
-    pct: s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0,
-    grade: calculateGrade(s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0),
-  }))
+  const modules = Object.entries(categoryMap).slice(0, 3).map(([cat, s], idx) => {
+    const pct = s.answered > 0 ? Math.round((s.correct / s.answered) * 100) : null
+    return {
+      id: `MOD_${String(idx + 1).padStart(2, "0")}`,
+      name: formatLabel(cat),
+      pct,
+      grade: pct !== null ? calculateGrade(pct) : "—",
+    }
+  })
 
   // Pixel map: array of "correct", "wrong", "skipped" for every question
   const pixels = answers.map(a => a === true ? "correct" : a === false ? "wrong" : "skipped")
@@ -135,9 +140,18 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
         {/* ── Header ── */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-2 border-frame pb-6">
           <div className="flex flex-col gap-2.5 min-w-0 flex-1">
-            <span className="ink-stamp self-start max-w-full inline-flex items-center gap-1.5 bg-status-success text-status-success-foreground px-2.5 py-1 text-[10px] tracking-[0.14em]">
+            <span
+              className={cn(
+                "ink-stamp self-start max-w-full inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] tracking-[0.14em]",
+                skipCount > 0
+                  ? "bg-status-warning text-status-warning-foreground"
+                  : "bg-status-success text-status-success-foreground"
+              )}
+            >
               <Check className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 break-words">QUIZ COMPLETE // {mode.toUpperCase()} // {config.difficulty ?? "STANDARD"}</span>
+              <span className="min-w-0 break-words">
+                {skipCount > 0 ? "SESSION ENDED" : "QUIZ COMPLETE"} // {mode.toUpperCase()} // {config.difficulty ?? "STANDARD"}
+              </span>
             </span>
             <h1 className="font-serif font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight text-foreground uppercase break-words">
               QUIZ RESULTS

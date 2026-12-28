@@ -23,7 +23,7 @@ export function SessionStatsPanel() {
         </div>
         <div className="flex items-center justify-between gap-2 border-b-2 border-frame/20 pb-2.5">
           <span className="text-muted-foreground font-bold uppercase tracking-[0.1em]">DAY_STREAK</span>
-          <span className="font-bold text-status-warning tabular-nums">{dayStreak} DAYS</span>
+          <span className="font-bold text-status-warning tabular-nums">{dayStreak} {dayStreak === 1 ? "DAY" : "DAYS"}</span>
         </div>
         <div className="flex items-center justify-between gap-2 pb-0.5">
           <span className="text-muted-foreground font-bold uppercase tracking-[0.1em]">AVG_ACCURACY</span>
