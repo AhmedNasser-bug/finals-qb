@@ -76,6 +76,8 @@ describe("Retention Kernel Math & SuperMemo Algorithms", () => {
     assert.equal(lapsed.intervalDays, 1)
     assert.equal(lapsed.lapses, 1)
     assert.ok(lapsed.stability < r2.stability)
+    assert.equal(lapsed.urgencyLevel, "CRITICAL_LAPSED")
+    assert.ok(lapsed.currentRetrievability < 0.5)
   })
 
   test("evaluateDeckRetention computes decayed status across time", () => {

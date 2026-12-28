@@ -134,7 +134,7 @@ export interface ModulePerformanceProps {
   modules: {
     id: string
     name: string
-    pct: number
+    pct: number | null
     grade: string
   }[]
   resolveGradeColor?: (g: string) => string
@@ -150,7 +150,8 @@ export function ModulePerformance({ modules }: ModulePerformanceProps) {
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {modules.map((mod) => {
-          const clampedPct = Math.max(0, Math.min(100, mod.pct))
+          const hasData = mod.pct !== null
+          const clampedPct = hasData ? Math.max(0, Math.min(100, mod.pct as number)) : 0
           return (
             <div key={mod.id} className="ink-frame-sm bg-card p-5 sm:p-6 flex flex-col gap-4 rounded-sm min-w-0">
               <div className="flex items-start justify-between gap-2 min-w-0">
@@ -164,9 +165,9 @@ export function ModulePerformance({ modules }: ModulePerformanceProps) {
               <div className="space-y-2 mt-auto">
                 <div className="flex justify-between items-end gap-2">
                   <span className="font-mono text-[10px] text-muted-foreground uppercase font-bold tracking-[0.14em] tabular-nums">
-                    ACCURACY {clampedPct}%
+                    {hasData ? `ACCURACY ${clampedPct}%` : "UNANSWERED"}
                   </span>
-                  <span className={cn("font-mono text-base font-black tabular-nums", gradeColor(mod.grade as LetterGrade))}>
+                  <span className={cn("font-mono text-base font-black tabular-nums", hasData ? gradeColor(mod.grade as LetterGrade) : "text-muted-foreground")}>
                     {mod.grade}
                   </span>
                 </div>
@@ -176,12 +177,15 @@ export function ModulePerformance({ modules }: ModulePerformanceProps) {
                   aria-valuenow={clampedPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-label={`${mod.name} accuracy: ${clampedPct}%`}
+                  aria-label={hasData ? `${mod.name} accuracy: ${clampedPct}%` : `${mod.name}: no answered questions`}
                   className="h-4 w-full p-0.5 bg-surface-deep border-2 border-frame rounded-sm overflow-hidden"
                 >
                   <div
                     aria-hidden="true"
-                    className={cn("h-full rounded-[1px] transition-all duration-700 ease-out", gradeBgClass(mod.grade as LetterGrade))}
+                    className={cn(
+                      "h-full rounded-[1px] transition-all duration-700 ease-out",
+                      hasData ? gradeBgClass(mod.grade as LetterGrade) : "bg-surface-deep"
+                    )}
                     style={{ width: `${clampedPct}%` }}
                   />
                 </div>

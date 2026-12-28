@@ -145,6 +145,8 @@ export function updateCardRetention(
   const nextDueMs = nowMs + newInterval * 24 * 60 * 60 * 1000
   const nextDueDate = new Date(nextDueMs).toISOString()
 
+  const isLapsed = q < 3
+
   return {
     ...prev,
     repetitions: newRepetitions,
@@ -154,8 +156,8 @@ export function updateCardRetention(
     lapses: newLapses,
     lastReviewedAt: nowIso,
     nextDueDate,
-    currentRetrievability: 1.0, // Freshly reviewed
-    urgencyLevel: "MASTERED",
+    currentRetrievability: isLapsed ? 0.25 : 1.0,
+    urgencyLevel: isLapsed ? "CRITICAL_LAPSED" : "MASTERED",
   }
 }
 

@@ -175,7 +175,7 @@ export function ShareModal({ subject, onClose }: ShareModalProps) {
       className="fixed inset-0 z-50 flex flex-col overflow-y-auto p-4 ink-modal-backdrop backdrop-blur-sm animate-fade-in outline-none"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="my-auto mx-auto w-full max-w-lg ink-frame tex-surface rounded-sm flex flex-col animate-slide-up">
+      <div className="my-auto mx-auto w-full max-w-lg ink-frame tex-surface rounded-sm flex flex-col animate-ink-snap">
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b-2 border-frame bg-surface-deep shrink-0">

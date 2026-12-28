@@ -159,6 +159,7 @@ export interface RunRecord {
   score: number          // 0–100 accuracy %
   correctAnswers: number
   totalQuestions: number
+  answeredQuestions?: number // excludes skipped/unanswered questions in forfeited runs
   timeTaken: number      // seconds; 0 = untimed
   streak: number
   grade: LetterGrade
@@ -336,7 +337,7 @@ export function computeAggregateStats(runs: RunRecord[]): AggregateStats {
     return { totalRuns: 0, bestScore: 0, bestStreak: 0, currentStreak: 0, averageScore: 0, averageResponseTimeMs: 0 }
   }
   const totalTimeSec = runs.reduce((sum, r) => sum + r.timeTaken, 0)
-  const totalQuestionsAnswered = runs.reduce((sum, r) => sum + r.totalQuestions, 0)
+  const totalQuestionsAnswered = runs.reduce((sum, r) => sum + (r.answeredQuestions ?? r.totalQuestions), 0)
   const averageResponseTimeMs = totalQuestionsAnswered > 0
     ? Math.round((totalTimeSec * 1000) / totalQuestionsAnswered)
     : 0

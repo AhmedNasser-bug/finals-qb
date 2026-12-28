@@ -72,15 +72,8 @@ function ToastLayer({
 // ─── GameRunner ───────────────────────────────────────────────────────────────
 
 export function GameRunner({ config, subject, runs, onReturnHome, onRunComplete, onRunSaved }: GameRunnerProps) {
-  const { setQuizActive } = useGraphics()
   const [reDrillQuestions, setReDrillQuestions] = useState<Question[] | null>(null)
   const [sessionKey, setSessionKey] = useState(0)
-
-  // Pause procedural scratch canvas while an active quiz session is mounted
-  useEffect(() => {
-    setQuizActive(true)
-    return () => setQuizActive(false)
-  }, [setQuizActive])
 
   const activeQuestions = reDrillQuestions ?? subject.questions
   const activeConfig: GameConfig = reDrillQuestions
@@ -176,6 +169,13 @@ function GameRunnerInner({
   const { onGameComplete } = useAchievements()
   const { recordSession } = useStreak()
   const { isOpen: isCheatSheetOpen, setIsOpen: setCheatSheetOpen, addEntry, toggleCheatSheet, clearEntries } = useCheatSheet()
+  const { setQuizActive } = useGraphics()
+
+  // Keep procedural scratch canvas paused only while actively playing/reviewing (re-enable on ResultsScreen)
+  useEffect(() => {
+    setQuizActive(state.phase !== "complete")
+    return () => setQuizActive(false)
+  }, [state.phase, setQuizActive])
   
   const processedQuestionsRef = useRef<Record<number, boolean>>({})
   const [showHint, setShowHint] = useState(false)
@@ -386,6 +386,7 @@ function GameRunnerInner({
 
       const accuracyPctValue = calculateAccuracy(state.score, state.wrongAnswers)
       const totalQuestions = state.questions.length
+      const answeredQuestions = state.score + state.wrongAnswers
       const run: RunRecord = {
         id: uuid(),
         subjectId: subject.id,
@@ -394,6 +395,7 @@ function GameRunnerInner({
         score: accuracyPctValue,
         correctAnswers: state.score,
         totalQuestions,
+        answeredQuestions,
         timeTaken: state.elapsedSeconds,
         streak: state.bestStreak,
         grade: calculateGrade(accuracyPctValue),
