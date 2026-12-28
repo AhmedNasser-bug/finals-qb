@@ -330,7 +330,7 @@ export function LandingPage() {
                   <code className="text-background underline decoration-primary decoration-2 underline-offset-2">
                     #share=
                   </code>{" "}
-                  URL or scannable QR card. Classmates open the link and drill offline in one click.
+                  URL or downloadable JSON file. Classmates open the link and drill offline in one click.
                 </p>
               </div>
 
@@ -360,7 +360,7 @@ export function LandingPage() {
                       /subjects#share=eJx9kMtqwzAQRX9l0NoW...
                     </p>
                     <p className="font-mono text-[11px] text-background/65 m-0">
-                      BUILD ONCE · VALIDATED ON IMPORT · QR CODE READY
+                      BUILD ONCE · VALIDATED ON IMPORT · SHARE LINK READY
                     </p>
                   </div>
                 </div>
@@ -494,17 +494,17 @@ export function LandingPage() {
         </div>
 
         {/* ==========================================================
-            SCENE 07 · STUDY MAP (INVERTED, TALL - 7 MODES & 9 COURSES)
+            SCENE 07 · STUDY MAP (INVERTED, TALL - 7 MODES & 10 COURSES)
             ========================================================== */}
         <div
           id="s-07"
-          className="fold-wrap fold-wrap-tall"
+          className="fold-wrap fold-wrap-tall scroll-mt-20"
           style={{ zIndex: 70 }}
           data-scene-idx="6"
           data-tempo="95"
           data-label="07 / 09 · STUDY MAP"
         >
-          <section className="fold-sheet fold-tall tex-obsidian text-background flex items-center justify-center px-6 py-24">
+          <section className="fold-sheet fold-tall tex-obsidian text-background flex items-center justify-center px-6 pt-28 pb-24">
             <FoldHinge fillClass="fill-foreground" />
             <div className="fold-shade" />
 
@@ -513,7 +513,7 @@ export function LandingPage() {
               data-depth="-0.16"
               aria-hidden="true"
             >
-              7×9
+              7×10
             </div>
 
             <div className="relative z-10 max-w-6xl mx-auto w-full space-y-10">
@@ -522,7 +522,7 @@ export function LandingPage() {
                   {"//"} SCENE 07 · STUDY MAP
                 </p>
                 <h2 className="font-serif font-black text-4xl sm:text-5xl text-background leading-[1.05]">
-                  Seven drills. Nine ready courses.
+                  Seven drills. Ten ready courses.
                 </h2>
               </div>
 
@@ -569,7 +569,7 @@ export function LandingPage() {
                           {c.name}
                         </span>
                         <span className="font-mono text-[11px] text-background/70 shrink-0">
-                          {c.questions} Qs · {c.flashcards} Cards →
+                          {c.questions} Qs · {c.flashcards} {c.flashcards === 1 ? "Card" : "Cards"} →
                         </span>
                       </Link>
                     ))}
@@ -585,13 +585,13 @@ export function LandingPage() {
             ========================================================== */}
         <div
           id="s-08"
-          className="fold-wrap fold-wrap-tall"
+          className="fold-wrap fold-wrap-tall scroll-mt-20"
           style={{ zIndex: 80 }}
           data-scene-idx="7"
           data-tempo="120"
           data-label="08 / 09 · PLANS"
         >
-          <section className="fold-sheet fold-tall tex-paper text-foreground flex items-center justify-center px-6 py-24">
+          <section className="fold-sheet fold-tall tex-paper text-foreground flex items-center justify-center px-6 pt-28 pb-24">
             <FoldHinge fillClass="fill-background" />
             <div className="fold-shade" />
 
@@ -739,25 +739,25 @@ export function LandingPage() {
               <nav className="flex flex-wrap gap-5" aria-label="Footer links">
                 <Link
                   href="/subjects"
-                  className="hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                 >
                   Subjects
                 </Link>
                 <Link
                   href="/pricing"
-                  className="hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                 >
                   Pricing
                 </Link>
                 <Link
                   href="/guide"
-                  className="hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                 >
                   Guide
                 </Link>
                 <Link
                   href="/analytics"
-                  className="hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                 >
                   Telemetry
                 </Link>
@@ -765,7 +765,7 @@ export function LandingPage() {
                   href="https://github.com/AhmedNasser-bug/finals-qb"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                  className="py-1.5 inline-flex items-center min-h-[28px] hover:text-background hover:underline decoration-primary decoration-2 underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                 >
                   GitHub
                 </a>
