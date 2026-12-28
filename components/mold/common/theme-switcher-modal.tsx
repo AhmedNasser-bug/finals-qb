@@ -791,7 +791,7 @@ export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="ink-frame tex-surface w-full max-w-2xl rounded-sm overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="ink-frame tex-surface w-full max-w-2xl rounded-sm overflow-hidden flex flex-col max-h-[90vh] animate-ink-snap">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b-2 border-frame bg-surface-deep shrink-0">
           <div className="flex items-start gap-3 min-w-0 flex-1">

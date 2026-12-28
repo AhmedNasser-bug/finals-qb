@@ -166,7 +166,7 @@ export function ResultsScreen({ onReturnHome, onPlayAgain, onReDrillMistakes }: 
           </span>
 
           {/* Hard-ink archival stamp */}
-          <div className="ink-frame bg-card p-3 sm:p-4 -rotate-2 rounded-sm">
+          <div className="ink-frame bg-card p-3 sm:p-4 -rotate-2 rounded-sm animate-stamp-slam">
             <div
               className={cn(
                 "w-44 h-44 sm:w-48 sm:h-48 md:w-56 md:h-56 border-2 border-dashed border-current flex flex-col items-center justify-center gap-2 rounded-sm bg-surface-deep/50",

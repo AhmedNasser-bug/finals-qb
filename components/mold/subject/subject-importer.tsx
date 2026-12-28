@@ -448,7 +448,7 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
         if (e.target === e.currentTarget) onCancel()
       }}
     >
-      <div className="my-auto mx-auto w-full max-w-6xl h-[92vh] max-h-[92vh] min-h-0 flex flex-col gap-0 ink-frame tex-surface rounded-sm animate-slide-up">
+      <div className="my-auto mx-auto w-full max-w-6xl h-[92vh] max-h-[92vh] min-h-0 flex flex-col gap-0 ink-frame tex-surface rounded-sm animate-ink-snap">
 
         {/* Modal Main Header */}
         <div className="flex items-start justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 border-b-2 border-frame bg-surface-deep shrink-0">

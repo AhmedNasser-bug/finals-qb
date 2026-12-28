@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, Target } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { InkHighlightStroke } from "@/components/mold/common/ink-ornaments"
 
 interface HeaderWellProps {
   subjectName: string
@@ -46,14 +47,17 @@ export function HeaderWell({
 
   return (
     <header className="mb-10 relative">
-      <div className="ink-frame tex-surface-deep p-5 sm:p-6 md:p-8 rounded-sm">
+      <div className="ink-frame tex-surface-deep p-5 sm:p-6 md:p-8 rounded-sm animate-ink-snap">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 min-w-0 flex-1">
             <span className="ink-stamp inline-block bg-foreground text-background px-2.5 py-0.5 text-[10px] tracking-[0.16em]">
               ACTIVE SUBJECT
             </span>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-black tracking-tight text-foreground leading-[1.05] break-words">
-              {subjectName}{" "}
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-black tracking-tight text-foreground leading-[1.08] break-words">
+              <span className="relative inline-block pb-1.5">
+                {subjectName}
+                <InkHighlightStroke className="absolute -bottom-0.5 left-0 w-full max-w-[260px] h-3" />
+              </span>{" "}
               <span className="ink-stamp inline-block align-middle bg-primary text-primary-foreground px-2 py-0.5 text-[10px] sm:text-xs ml-0 md:ml-1.5 mt-1 md:mt-0">
                 M1
               </span>
