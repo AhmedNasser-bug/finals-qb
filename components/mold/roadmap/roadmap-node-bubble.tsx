@@ -27,7 +27,8 @@ export function RoadmapNodeBubble({
   onClose,
 }: RoadmapNodeBubbleProps) {
   const meta = MOOD_BADGE_META[node.mood]
-  const sourceBadge = node.icon.source === "mode" ? "MODE SVG" : "DOODLE"
+  const sourceBadge = node.icon.source === "mode" ? "MODE" : "DOODLE"
+  const qUnit = node.questionCount === 1 ? "Q" : "QS"
 
   return (
     <div
@@ -43,15 +44,24 @@ export function RoadmapNodeBubble({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <span className={cn("ink-stamp text-[10px] px-1.5 py-0.5 whitespace-nowrap", meta.badgeClass)}>
-              {meta.label}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={cn("ink-stamp text-[10px] px-1.5 py-0.5 whitespace-nowrap", meta.badgeClass)}>
+                {meta.label}
+              </span>
+              <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground whitespace-nowrap">
+                {node.isFinal
+                  ? "FINAL EXAM"
+                  : node.isBoss
+                    ? "CATEGORY MILESTONE"
+                    : `${node.questionCount} ${qUnit} · SUB-TOPIC`}
+              </span>
+            </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close step directive"
               className={cn(
-                "p-1 rounded-sm text-muted-foreground hover:text-foreground cursor-pointer",
+                "min-w-[28px] min-h-[28px] inline-flex items-center justify-center p-1 rounded-sm text-muted-foreground hover:text-foreground cursor-pointer",
                 FOCUS_CLASS
               )}
             >

@@ -1,6 +1,7 @@
 import type {
   FullSubjectData,
   GameModeId,
+  Question,
   RunRecord,
   SetupConfig,
   StudyGoalPreset,
@@ -15,14 +16,19 @@ import {
 } from "./roadmap-icons.ts"
 
 export type RoadmapNodeStatus = "done" | "active" | "locked"
+export type RoadmapNodeKind = "level" | "milestone" | "final"
 
 export interface RoadmapNode {
   id: string
   index: number
+  zoneId: string
+  kind: RoadmapNodeKind
   shortTitle: string
   title: string
   subtitle: string
   categories: string[]
+  subcategory: string | null
+  questionIds: string[]
   questionCount: number
   recallPct: number | null
   status: RoadmapNodeStatus
@@ -37,15 +43,30 @@ export interface RoadmapNode {
   actionReason: string
 }
 
+export interface RoadmapZone {
+  id: string
+  index: number
+  categoryId: string | null
+  title: string
+  nodes: RoadmapNode[]
+  completedLevels: number
+  totalLevels: number
+  milestoneDone: boolean
+  isFinalZone: boolean
+}
+
 export interface SubjectRoadmap {
   subjectId: string
   subjectName: string
   preset: StudyGoalPreset
   iconStyle: RoadmapIconStyle
+  zones: RoadmapZone[]
   nodes: RoadmapNode[]
   activeNodeIndex: number
   completedCount: number
   totalCount: number
+  completedMilestones: number
+  totalMilestones: number
   readinessPct: number
 }
 
@@ -64,41 +85,49 @@ interface PresetStepSpec {
 
 const PRESET_PROFILES: Record<StudyGoalPreset, PresetStepSpec[]> = {
   finals_prep: [
-    { mode: "flashcards", mood: "chill", estLabel: "~3 MIN" },
-    { mode: "practice", mood: "chill", estLabel: "~4 MIN" },
+    { mode: "practice", mood: "chill", estLabel: "~2 MIN" },
     { mode: "blitz", mood: "timed", estLabel: "2:00" },
-    { mode: "speedrun", mood: "timed", estLabel: "5:00" },
-    { mode: "practice", mood: "chill", estLabel: "~4 MIN" },
+    { mode: "practice", mood: "chill", estLabel: "~2 MIN" },
   ],
   concept_journey: [
-    { mode: "flashcards", mood: "chill", estLabel: "~4 MIN" },
-    { mode: "practice", mood: "chill", estLabel: "~5 MIN" },
-    { mode: "full-revision", mood: "chill", estLabel: "~6 MIN" },
-    { mode: "practice", mood: "chill", estLabel: "~5 MIN" },
-    { mode: "flashcards", mood: "chill", estLabel: "~3 MIN" },
+    { mode: "flashcards", mood: "chill", estLabel: "~2 MIN" },
+    { mode: "practice", mood: "chill", estLabel: "~3 MIN" },
+    { mode: "full-revision", mood: "chill", estLabel: "~3 MIN" },
   ],
   quick_drill: [
-    { mode: "flashcards", mood: "chill", estLabel: "~1 MIN" },
-    { mode: "blitz", mood: "timed", estLabel: "2:00" },
-    { mode: "speedrun", mood: "timed", estLabel: "5:00" },
-    { mode: "blitz", mood: "timed", estLabel: "2:00" },
-    { mode: "survival", mood: "aggressive", estLabel: "3 LIVES" },
+    { mode: "blitz", mood: "timed", estLabel: "1:30" },
+    { mode: "speedrun", mood: "timed", estLabel: "2:30" },
+    { mode: "blitz", mood: "timed", estLabel: "1:30" },
   ],
   full_revision: [
-    { mode: "full-revision", mood: "chill", estLabel: "~6 MIN" },
-    { mode: "practice", mood: "chill", estLabel: "~5 MIN" },
-    { mode: "full-revision", mood: "chill", estLabel: "~6 MIN" },
-    { mode: "speedrun", mood: "timed", estLabel: "5:00" },
-    { mode: "practice", mood: "chill", estLabel: "~4 MIN" },
+    { mode: "full-revision", mood: "chill", estLabel: "~3 MIN" },
+    { mode: "practice", mood: "chill", estLabel: "~3 MIN" },
+    { mode: "speedrun", mood: "timed", estLabel: "3:00" },
   ],
 }
 
-function getBossSpec(preset: StudyGoalPreset): PresetStepSpec {
+const AUTO_PART_LABELS = [
+  "Foundations",
+  "Core Concepts",
+  "Practice",
+  "Deep Dive",
+  "Applications",
+  "Edge Cases",
+  "Mastery",
+]
+
+function difficultyWeight(diff?: string): number {
+  if (diff === "Easy") return 1
+  if (diff === "Hard") return 3
+  return 2
+}
+
+function getMilestoneSpec(preset: StudyGoalPreset): PresetStepSpec {
   if (preset === "concept_journey") {
     return { mode: "blitz", mood: "timed", estLabel: "2:00" }
   }
   if (preset === "quick_drill") {
-    return { mode: "hardcore", mood: "aggressive", estLabel: "15 QS" }
+    return { mode: "hardcore", mood: "aggressive", estLabel: "BOSS" }
   }
   return { mode: "survival", mood: "aggressive", estLabel: "3 LIVES" }
 }
@@ -110,113 +139,175 @@ function getFinalSpec(preset: StudyGoalPreset): PresetStepSpec {
   return { mode: "speedrun", mood: "final", estLabel: "FINAL SIM" }
 }
 
-function truncateShort(title: string, stepNum: number): string {
-  const cleaned = title.replace(/\s*\(.*?\)\s*/g, " ").trim()
-  const words = cleaned.split(/\s+/).filter(Boolean)
-  const core = words.slice(0, 2).join(" ")
-  const clipped = core.length > 13 ? `${core.slice(0, 12).trim()}…` : core
-  return `${stepNum}. ${clipped || "Unit"}`
+function formatPresetTitle(preset: StudyGoalPreset): string {
+  return formatLabel(preset.replace(/_/g, "-"))
 }
 
-interface RawCluster {
+function shortLabel(text: string, maxLen = 22): string {
+  const clean = text.replace(/\s*\(.*?\)\s*/g, " ").trim()
+  if (clean.length <= maxLen) return clean
+  return `${clean.slice(0, maxLen - 1).trim()}…`
+}
+
+interface RawUnitLevel {
   id: string
   title: string
-  categories: string[]
+  subcategory: string | null
+  questionIds: string[]
   questionCount: number
 }
 
-function buildCategoryClusters(
-  subject: FullSubjectData,
-  maxChapters: number
-): RawCluster[] {
-  const counts = new Map<string, number>()
+interface RawCategoryZone {
+  id: string
+  categoryId: string
+  title: string
+  totalQuestions: number
+  allQuestionIds: string[]
+  levels: RawUnitLevel[]
+  includeMilestone: boolean
+}
+
+function sliceIntoBiteSizedChunks(
+  categoryId: string,
+  questions: Question[],
+  chunkTarget = 6
+): RawUnitLevel[] {
+  const sorted = [...questions].sort((a, b) => difficultyWeight(a.difficulty) - difficultyWeight(b.difficulty))
+  const totalChunks = Math.ceil(sorted.length / chunkTarget)
+  const size = Math.ceil(sorted.length / totalChunks)
+  const levels: RawUnitLevel[] = []
+
+  for (let i = 0; i < sorted.length; i += size) {
+    const slice = sorted.slice(i, i + size)
+    const partIdx = levels.length
+    const suffix = AUTO_PART_LABELS[partIdx % AUTO_PART_LABELS.length]
+    levels.push({
+      id: `lvl-${categoryId}-p${partIdx + 1}`,
+      title: `Part ${partIdx + 1} · ${suffix}`,
+      subcategory: null,
+      questionIds: slice.map((q) => q.id),
+      questionCount: slice.length,
+    })
+  }
+  return levels
+}
+
+function buildCategoryZones(subject: FullSubjectData): RawCategoryZone[] {
+  const questions = subject.questions ?? []
   const order: string[] = []
-  for (const q of subject.questions ?? []) {
+  const grouped = new Map<string, Question[]>()
+
+  for (const q of questions) {
     const cat = q.category?.trim() || "general"
-    if (!counts.has(cat)) {
+    if (!grouped.has(cat)) {
       order.push(cat)
-      counts.set(cat, 0)
+      grouped.set(cat, [])
     }
-    counts.set(cat, (counts.get(cat) ?? 0) + 1)
+    grouped.get(cat)!.push(q)
   }
 
   if (order.length === 0) {
     return [
-      { id: "core-1", title: "Core Warmup", categories: [], questionCount: 0 },
-      { id: "core-2", title: "Key Drills", categories: [], questionCount: 0 },
+      {
+        id: "zone-general",
+        categoryId: "general",
+        title: "Core Warmup",
+        totalQuestions: 0,
+        allQuestionIds: [],
+        levels: [
+          { id: "lvl-general-1", title: "Getting Started", subcategory: null, questionIds: [], questionCount: 0 },
+        ],
+        includeMilestone: false,
+      },
     ]
   }
 
-  // Tiny subjects (1 category): still produce 2 progressive chapter stages so total roadmap is 4 nodes.
-  if (order.length === 1) {
-    const cat = order[0]
-    const total = counts.get(cat) ?? 0
-    const label = formatLabel(cat)
-    return [
-      { id: `ch-1-${cat}`, title: `${label} Basics`, categories: [cat], questionCount: total },
-      { id: `ch-2-${cat}`, title: `${label} Drill`, categories: [cat], questionCount: total },
-    ]
-  }
+  return order.map((cat, zoneIdx) => {
+    const catQuestions = grouped.get(cat) ?? []
+    const hasExplicitSub = catQuestions.some(
+      (q) => typeof q.subcategory === "string" && q.subcategory.trim() !== ""
+    )
 
-  if (order.length <= maxChapters) {
-    return order.map((cat, idx) => ({
-      id: `ch-${idx + 1}-${cat}`,
+    let levels: RawUnitLevel[]
+    if (hasExplicitSub) {
+      const subOrder: string[] = []
+      const subMap = new Map<string, Question[]>()
+      for (const q of catQuestions) {
+        const sub = q.subcategory?.trim() || "core-review"
+        if (!subMap.has(sub)) {
+          subOrder.push(sub)
+          subMap.set(sub, [])
+        }
+        subMap.get(sub)!.push(q)
+      }
+      levels = subOrder.map((sub) => {
+        const subQs = subMap.get(sub) ?? []
+        return {
+          id: `lvl-${cat}-${sub}`,
+          title: formatLabel(sub),
+          subcategory: sub,
+          questionIds: subQs.map((q) => q.id),
+          questionCount: subQs.length,
+        }
+      })
+    } else if (catQuestions.length > 7) {
+      levels = sliceIntoBiteSizedChunks(cat, catQuestions, 6)
+    } else {
+      levels = [
+        {
+          id: `lvl-${cat}-1`,
+          title: formatLabel(cat),
+          subcategory: null,
+          questionIds: catQuestions.map((q) => q.id),
+          questionCount: catQuestions.length,
+        },
+      ]
+    }
+
+    return {
+      id: `zone-${zoneIdx + 1}-${cat}`,
+      categoryId: cat,
       title: formatLabel(cat),
-      categories: [cat],
-      questionCount: counts.get(cat) ?? 0,
-    }))
-  }
-
-  // Group evenly into maxChapters buckets preserving deck order.
-  const clusters: RawCluster[] = []
-  const chunkSize = Math.ceil(order.length / maxChapters)
-  for (let i = 0; i < order.length; i += chunkSize) {
-    const slice = order.slice(i, i + chunkSize)
-    const questionCount = slice.reduce((sum, c) => sum + (counts.get(c) ?? 0), 0)
-    const lead = formatLabel(slice[0])
-    const title = slice.length > 1 ? `${lead} +${slice.length - 1}` : lead
-    clusters.push({
-      id: `ch-${clusters.length + 1}-${slice[0]}`,
-      title,
-      categories: slice,
-      questionCount,
-    })
-  }
-  return clusters
+      totalQuestions: catQuestions.length,
+      allQuestionIds: catQuestions.map((q) => q.id),
+      levels,
+      includeMilestone: catQuestions.length >= 4 || levels.length >= 2,
+    }
+  })
 }
 
-function averageRecallForCategories(
-  categories: string[],
-  recallabilityMap: Record<string, number>
-): number | null {
-  if (categories.length === 0) return null
-  const vals = categories
-    .map((c) => recallabilityMap[c])
-    .filter((v): v is number => typeof v === "number" && Number.isFinite(v))
-  if (vals.length === 0) return null
-  const avg = vals.reduce((s, n) => s + n, 0) / vals.length
-  return Math.round(avg)
-}
-
-function hasNodeRunCompletion(
+function hasCompletedRun(
   nodeId: string,
-  categories: string[],
-  isBoss: boolean,
-  isFinal: boolean,
+  kind: RoadmapNodeKind,
+  categoryId: string | null,
   runs: RunRecord[]
 ): boolean {
   if (runs.length === 0) return false
   for (const run of runs) {
     if (run.roadmapNodeId && run.roadmapNodeId === nodeId && run.score >= 60) {
+      const answeredEnough =
+        typeof run.answeredQuestions !== "number" ||
+        run.totalQuestions <= 0 ||
+        run.answeredQuestions >= Math.ceil(run.totalQuestions * 0.8)
+      if (answeredEnough) {
+        return true
+      }
+    }
+    if (
+      kind === "final" &&
+      (run.mode === "speedrun" || run.mode === "hardcore") &&
+      run.score >= 80 &&
+      run.totalQuestions >= 5
+    ) {
       return true
     }
-    if (isFinal && (run.mode === "speedrun" || run.mode === "hardcore") && run.score >= 80 && run.totalQuestions >= 5) {
-      return true
-    }
-    if (isBoss && (run.mode === "survival" || run.mode === "hardcore" || run.mode === "blitz") && run.score >= 70) {
-      return true
-    }
-    if (!isBoss && !isFinal && run.selectedCategory && categories.includes(run.selectedCategory) && run.score >= 65) {
+    if (
+      kind === "milestone" &&
+      categoryId &&
+      run.selectedCategory === categoryId &&
+      (run.mode === "survival" || run.mode === "hardcore" || run.mode === "blitz") &&
+      run.score >= 70
+    ) {
       return true
     }
   }
@@ -224,54 +315,57 @@ function hasNodeRunCompletion(
 }
 
 function buildAvatarCallout(
-  nodeTitle: string,
+  title: string,
   mode: GameModeId,
   mood: RoadmapNodeMood,
+  qCount: number,
   recallPct: number | null,
-  isBoss: boolean,
-  isFinal: boolean
+  kind: RoadmapNodeKind,
+  zoneTitle: string
 ): string {
   const modeText = formatLabel(mode)
-  if (isFinal) {
-    return `Final door ahead! Run ${modeText} and hit 80%+ to crown this deck.`
+  if (kind === "final") {
+    return `Final Exam Gate! Beat ${modeText} at 80%+ to crown the entire course.`
   }
-  if (isBoss) {
-    return `Boss gate unlocked! Test your nerve in ${modeText}.`
+  if (kind === "milestone") {
+    return `Category Milestone for ${zoneTitle}! Pass ${modeText} (${qCount} Qs) to prove you own this chapter.`
   }
   if (recallPct !== null && recallPct > 0 && recallPct < 70) {
-    return `${nodeTitle} slipped to ${recallPct}%. One quick ${modeText} run locks it back in.`
+    return `${title} slipped to ${recallPct}%. One bite-sized ${qCount}-Q ${modeText} run locks it in.`
   }
   if (mood === "chill") {
-    return `Start easy with ${nodeTitle} in ${modeText} — zero timer stress.`
+    return `Bite-sized warmup: ${title} (${qCount} Qs in ${modeText}) — zero timer stress.`
   }
-  return `Next stop: ${nodeTitle}! Hit START for a snappy ${modeText} sprint.`
+  return `Quick ${qCount}-Q sprint on ${title} (${modeText}) — grab your momentum!`
 }
 
 function buildActionReason(
   mood: RoadmapNodeMood,
   recallPct: number | null,
   preset: StudyGoalPreset,
-  isBoss: boolean,
-  isFinal: boolean
+  kind: RoadmapNodeKind,
+  qCount: number
 ): string {
-  if (isFinal) return "Full syllabus dress rehearsal for exam confidence."
-  if (isBoss) return "Mixed-topic checkpoint combining core chapters."
+  if (kind === "final") return "Full syllabus dress rehearsal for exam day."
+  if (kind === "milestone") return `Clears the full category milestone (${qCount} mixed questions).`
   if (recallPct !== null && recallPct > 0 && recallPct < 70) {
-    return `Recall dipped to ${recallPct}% — high-yield recovery stop.`
+    return `Recall dipped to ${recallPct}% — bite-sized ${qCount}-Q recovery.`
   }
   if (recallPct !== null && recallPct >= 80) {
-    return `Strong recall (${recallPct}%). Ready for speed or next door.`
+    return `Strong recall (${recallPct}%). Keep moving toward the milestone!`
   }
-  const presetLabel = formatLabel(preset.replace(/_/g, "-"))
-  if (mood === "chill") {
-    return `Guided from ${presetLabel} — low-friction warmup.`
-  }
-  return `Guided from ${presetLabel} — timed recall lock-in.`
+  const presetLabel = formatPresetTitle(preset)
+  return mood === "chill"
+    ? `Guided from ${presetLabel} — calm ${qCount}-Q sub-topic.`
+    : `Guided from ${presetLabel} — focused ${qCount}-Q sprint.`
 }
 
 /**
- * Pure builder turning any FullSubjectData + user runs + SM-2 category recallability
- * into a 4-to-7 milestone Fancy Pants Mastery Roadmap.
+ * Pure builder creating a spacious multi-zone roadmap where:
+ * - Every Category becomes its own RoadmapZone
+ * - Every Subcategory (or auto-sliced Bloom chunk for legacy decks) is a bite-sized level (4-8 Qs)
+ * - Completing a category's levels culminates in a Category Milestone Boss Door
+ * - The journey ends at the Final Exam Crown Gate
  */
 export function buildSubjectRoadmap(
   subject: FullSubjectData,
@@ -285,184 +379,233 @@ export function buildSubjectRoadmap(
   const rerollSeed = options.rerollSeed ?? 0
   const iconOverrides = options.iconOverrides ?? {}
 
-  const clusters = buildCategoryClusters(subject, 5)
+  const rawZones = buildCategoryZones(subject)
   const totalQuestions = subject.questions?.length ?? 0
   const hasFlashcards = (subject.flashcards?.length ?? 0) > 0
   const profile = PRESET_PROFILES[preset] ?? PRESET_PROFILES.finals_prep
   const usedIds = new Set<RoadmapIconId>()
 
-  const draftNodes: Array<{
+  interface DraftNode {
     id: string
+    zoneIdx: number
+    zoneId: string
+    zoneTitle: string
+    categoryId: string | null
+    kind: RoadmapNodeKind
     title: string
-    shortTitle: string
-    categories: string[]
+    subcategory: string | null
+    questionIds: string[]
     questionCount: number
     recallPct: number | null
-    isBoss: boolean
-    isFinal: boolean
     spec: PresetStepSpec
     completed: boolean
-  }> = []
+  }
 
-  clusters.forEach((cluster, idx) => {
-    const rawSpec = profile[idx % profile.length]
-    const effectiveMode: GameModeId =
-      rawSpec.mode === "flashcards" && !hasFlashcards ? "practice" : rawSpec.mode
-    const recallPct = averageRecallForCategories(cluster.categories, recallabilityMap)
-    const completed =
-      hasNodeRunCompletion(cluster.id, cluster.categories, false, false, runs) ||
-      (recallPct !== null && recallPct >= 80)
+  const drafts: DraftNode[] = []
 
-    draftNodes.push({
-      id: cluster.id,
-      title: cluster.title,
-      shortTitle: truncateShort(cluster.title, idx + 1),
-      categories: cluster.categories,
-      questionCount: cluster.questionCount,
-      recallPct,
-      isBoss: false,
-      isFinal: false,
-      spec: { ...rawSpec, mode: effectiveMode },
-      completed,
+  rawZones.forEach((z, zoneIdx) => {
+    const recallRaw = recallabilityMap[z.categoryId]
+    const recallPct =
+      typeof recallRaw === "number" && Number.isFinite(recallRaw) ? Math.round(recallRaw) : null
+
+    z.levels.forEach((lvl, lvlIdx) => {
+      const rawSpec = profile[(zoneIdx + lvlIdx) % profile.length]
+      const effectiveMode: GameModeId =
+        rawSpec.mode === "flashcards" && !hasFlashcards ? "practice" : rawSpec.mode
+
+      drafts.push({
+        id: lvl.id,
+        zoneIdx,
+        zoneId: z.id,
+        zoneTitle: z.title,
+        categoryId: z.categoryId,
+        kind: "level",
+        title: lvl.title,
+        subcategory: lvl.subcategory,
+        questionIds: lvl.questionIds,
+        questionCount: lvl.questionCount,
+        recallPct,
+        spec: { ...rawSpec, mode: effectiveMode },
+        completed: hasCompletedRun(lvl.id, "level", z.categoryId, runs),
+      })
     })
+
+    if (z.includeMilestone) {
+      const milestoneId = `milestone-${z.categoryId}`
+      const mSpec = getMilestoneSpec(preset)
+      drafts.push({
+        id: milestoneId,
+        zoneIdx,
+        zoneId: z.id,
+        zoneTitle: z.title,
+        categoryId: z.categoryId,
+        kind: "milestone",
+        title: `${z.title} Milestone`,
+        subcategory: null,
+        questionIds: z.allQuestionIds,
+        questionCount: z.totalQuestions,
+        recallPct,
+        spec: mSpec,
+        completed:
+          hasCompletedRun(milestoneId, "milestone", z.categoryId, runs) ||
+          (recallPct !== null && recallPct >= 85),
+      })
+    }
   })
 
-  // Boss Mock milestone
-  const bossIdx = draftNodes.length
-  const bossId = `boss-${subject.id}`
-  const bossSpec = getBossSpec(preset)
-  draftNodes.push({
-    id: bossId,
-    title: "Midterm Boss Mock",
-    shortTitle: `${bossIdx + 1}. Boss`,
-    categories: [],
-    questionCount: Math.min(20, Math.max(totalQuestions, 1)),
-    recallPct: null,
-    isBoss: true,
-    isFinal: false,
-    spec: bossSpec,
-    completed: hasNodeRunCompletion(bossId, [], true, false, runs),
-  })
-
-  // Final Exam Sim milestone
-  const finalIdx = draftNodes.length
+  // Final Exam Crown Zone
+  const finalZoneIdx = rawZones.length
+  const finalZoneId = `zone-final-${subject.id}`
   const finalId = `final-${subject.id}`
   const finalSpec = getFinalSpec(preset)
-  draftNodes.push({
+  drafts.push({
     id: finalId,
+    zoneIdx: finalZoneIdx,
+    zoneId: finalZoneId,
+    zoneTitle: "Final Exam",
+    categoryId: null,
+    kind: "final",
     title: "Final Exam Sim",
-    shortTitle: `${finalIdx + 1}. Final`,
-    categories: [],
+    subcategory: null,
+    questionIds: [],
     questionCount: Math.min(40, Math.max(totalQuestions, 1)),
     recallPct: null,
-    isBoss: false,
-    isFinal: true,
     spec: finalSpec,
-    completed: hasNodeRunCompletion(finalId, [], false, true, runs),
+    completed: hasCompletedRun(finalId, "final", null, runs),
   })
 
-  // Active index is the first incomplete node, or the final node when all are cleared.
-  const firstIncomplete = draftNodes.findIndex((n) => !n.completed)
+  const firstIncomplete = drafts.findIndex((d) => !d.completed)
   const activeNodeIndex =
-    firstIncomplete === -1 ? Math.max(0, draftNodes.length - 1) : firstIncomplete
+    firstIncomplete === -1 ? Math.max(0, drafts.length - 1) : firstIncomplete
 
-  const nodes: RoadmapNode[] = draftNodes.map((n, index) => {
-    const status: RoadmapNodeStatus =
-      n.completed && index < activeNodeIndex
-        ? "done"
-        : index === activeNodeIndex
-          ? "active"
-          : n.completed
-            ? "done"
-            : index < activeNodeIndex
-              ? "done"
-              : "locked"
+  const allNodes: RoadmapNode[] = drafts.map((d, index) => {
+    const isBoss = d.kind === "milestone"
+    const isFinal = d.kind === "final"
+    const status: RoadmapNodeStatus = d.completed
+      ? "done"
+      : index === activeNodeIndex
+        ? "active"
+        : "locked"
 
     const icon = selectRoadmapIcon({
       subjectId: subject.id,
       preset,
       nodeIndex: index,
-      mood: n.spec.mood,
-      mode: n.spec.mode,
+      mood: d.spec.mood,
+      mode: d.spec.mode,
       style: iconStyle,
       rerollSeed,
       usedIds,
-      overrideId: iconOverrides[n.id] ?? null,
+      overrideId: iconOverrides[d.id] ?? null,
     })
     usedIds.add(icon.id)
 
-    const primaryCategory =
-      !n.isBoss && !n.isFinal && n.spec.mode === "practice" && n.categories.length === 1
-        ? n.categories[0]
-        : null
+    const countTarget = isFinal
+      ? Math.min(40, Math.max(totalQuestions, 1))
+      : Math.max(d.questionCount, 1)
 
     const recommendedConfig: SetupConfig = {
-      timeLimitEnabled: n.spec.mood !== "chill",
-      hintsEnabled: n.spec.mood === "chill",
-      questionCount: n.isFinal
-        ? Math.min(40, Math.max(totalQuestions, 5))
-        : n.isBoss
-          ? Math.min(20, Math.max(totalQuestions, 5))
-          : n.spec.mode === "blitz"
-            ? Math.min(12, Math.max(totalQuestions, 5))
-            : Math.min(15, Math.max(n.questionCount || totalQuestions, 5)),
-      selectedCategory: primaryCategory,
+      timeLimitEnabled: d.spec.mood !== "chill",
+      hintsEnabled: d.spec.mood === "chill",
+      questionCount: countTarget,
+      selectedCategory: isFinal ? null : d.categoryId,
+      selectedSubcategory: d.subcategory,
+      ...(d.questionIds.length > 0 ? { questionIds: d.questionIds } : {}),
     }
 
-    const subtitle = n.isFinal
-      ? `${recommendedConfig.questionCount} Qs · Full deck`
-      : n.isBoss
-        ? `${recommendedConfig.questionCount} Qs · Mixed check`
-        : `${n.questionCount} Qs · ${formatLabel(n.spec.mode)}`
+    const subtitle = isFinal
+      ? `${countTarget} Qs · Full deck`
+      : isBoss
+        ? `${countTarget} Qs · Category Milestone`
+        : `${countTarget} Qs · ${formatLabel(d.spec.mode)}`
 
     return {
-      id: n.id,
+      id: d.id,
       index,
-      shortTitle: n.shortTitle,
-      title: n.title,
+      zoneId: d.zoneId,
+      kind: d.kind,
+      shortTitle: shortLabel(d.title, isBoss ? 30 : 28),
+      title: d.title,
       subtitle,
-      categories: n.categories,
-      questionCount: n.questionCount,
-      recallPct: n.recallPct,
+      categories: d.categoryId ? [d.categoryId] : [],
+      subcategory: d.subcategory,
+      questionIds: d.questionIds,
+      questionCount: d.questionCount,
+      recallPct: d.recallPct,
       status,
-      mood: n.spec.mood,
-      isBoss: n.isBoss,
-      isFinal: n.isFinal,
-      recommendedMode: n.spec.mode,
+      mood: d.spec.mood,
+      isBoss,
+      isFinal,
+      recommendedMode: d.spec.mode,
       recommendedConfig,
-      estLabel: n.spec.estLabel,
+      estLabel: d.spec.estLabel,
       icon,
       avatarCallout: buildAvatarCallout(
-        n.title,
-        n.spec.mode,
-        n.spec.mood,
-        n.recallPct,
-        n.isBoss,
-        n.isFinal
+        d.title,
+        d.spec.mode,
+        d.spec.mood,
+        countTarget,
+        d.recallPct,
+        d.kind,
+        d.zoneTitle
       ),
       actionReason: buildActionReason(
-        n.spec.mood,
-        n.recallPct,
+        d.spec.mood,
+        d.recallPct,
         preset,
-        n.isBoss,
-        n.isFinal
+        d.kind,
+        countTarget
       ),
     }
   })
 
-  const completedCount = nodes.filter((n) => n.status === "done").length
-  const totalCount = nodes.length
+  // Group flat nodes back into ordered RoadmapZone objects
+  const zones: RoadmapZone[] = rawZones.map((rz, idx) => {
+    const zNodes = allNodes.filter((n) => n.zoneId === rz.id)
+    const levelsOnly = zNodes.filter((n) => n.kind === "level")
+    const milestoneNode = zNodes.find((n) => n.kind === "milestone")
+    return {
+      id: rz.id,
+      index: idx,
+      categoryId: rz.categoryId,
+      title: rz.title,
+      nodes: zNodes,
+      completedLevels: levelsOnly.filter((n) => n.status === "done").length,
+      totalLevels: levelsOnly.length,
+      milestoneDone: milestoneNode ? milestoneNode.status === "done" : levelsOnly.every((n) => n.status === "done"),
+      isFinalZone: false,
+    }
+  })
 
-  const recallValues = nodes
-    .map((n) => n.recallPct)
+  const finalNodes = allNodes.filter((n) => n.zoneId === finalZoneId)
+  zones.push({
+    id: finalZoneId,
+    index: rawZones.length,
+    categoryId: null,
+    title: "Final Exam Crown",
+    nodes: finalNodes,
+    completedLevels: finalNodes.filter((n) => n.status === "done").length,
+    totalLevels: finalNodes.length,
+    milestoneDone: finalNodes.every((n) => n.status === "done"),
+    isFinalZone: true,
+  })
+
+  const completedCount = allNodes.filter((n) => n.status === "done").length
+  const totalCount = allNodes.length
+  const milestoneNodes = allNodes.filter((n) => n.kind === "milestone" || n.kind === "final")
+  const completedMilestones = milestoneNodes.filter((n) => n.status === "done").length
+  const totalMilestones = milestoneNodes.length
+
+  const recallValues = rawZones
+    .map((z) => recallabilityMap[z.categoryId])
     .filter((v): v is number => typeof v === "number" && Number.isFinite(v))
   const avgRecall =
     recallValues.length > 0
       ? recallValues.reduce((s, n) => s + n, 0) / recallValues.length
       : 0
-  const milestoneRatio = totalCount > 0 ? completedCount / totalCount : 0
+  const progressRatio = totalCount > 0 ? completedCount / totalCount : 0
   const readinessPct = Math.round(
-    Math.min(100, Math.max(0, avgRecall * 0.55 + milestoneRatio * 100 * 0.45))
+    Math.min(100, Math.max(0, avgRecall * 0.45 + progressRatio * 100 * 0.55))
   )
 
   return {
@@ -470,10 +613,13 @@ export function buildSubjectRoadmap(
     subjectName: subject.name,
     preset,
     iconStyle,
-    nodes,
+    zones,
+    nodes: allNodes,
     activeNodeIndex,
     completedCount,
     totalCount,
+    completedMilestones,
+    totalMilestones,
     readinessPct,
   }
 }

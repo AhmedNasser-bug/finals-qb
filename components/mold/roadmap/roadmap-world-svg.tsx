@@ -2,455 +2,433 @@
 
 import React from "react"
 import { MOOD_BADGE_META } from "@/lib/roadmap/roadmap-icons"
-import type { RoadmapNode } from "@/lib/roadmap/roadmap-engine"
+import type { RoadmapNode, RoadmapZone } from "@/lib/roadmap/roadmap-engine"
 import { RoadmapIcon } from "@/components/mold/roadmap/roadmap-icon"
 import { InkFancyRunnerIllustration } from "@/components/mold/roadmap/roadmap-doodles"
+import { cn } from "@/lib/utils"
 
-export type RoadmapIntroPhase = "trail" | "focus" | "callout" | "ready"
+export type RoadmapTourPhase = "overview" | "locate" | "ready" | "done"
 
 interface RoadmapWorldSvgProps {
-  nodes: RoadmapNode[]
-  activeNodeIndex: number
+  zones: RoadmapZone[]
   selectedNodeId: string | null
-  introPhase: RoadmapIntroPhase
+  tourPhase: RoadmapTourPhase
   onNodeSelect: (node: RoadmapNode) => void
   onLockedTap?: (node: RoadmapNode) => void
 }
 
-const NODE_SLOTS: ReadonlyArray<{ x: number; y: number }> = [
-  { x: 96, y: 122 },
-  { x: 280, y: 92 },
-  { x: 486, y: 112 },
-  { x: 696, y: 126 },
-  { x: 616, y: 286 },
-  { x: 372, y: 298 },
-  { x: 132, y: 282 },
-]
-
-function getSlotsForCount(count: number): Array<{ x: number; y: number }> {
-  if (count <= 4) {
-    return [
-      { x: 128, y: 158 },
-      { x: 326, y: 108 },
-      { x: 528, y: 214 },
-      { x: 706, y: 148 },
-    ]
-  }
-  if (count === 5) {
-    return [
-      { x: 104, y: 148 },
-      { x: 280, y: 98 },
-      { x: 468, y: 136 },
-      { x: 656, y: 118 },
-      { x: 540, y: 288 },
-    ]
-  }
-  if (count === 6) {
-    return [
-      { x: 100, y: 124 },
-      { x: 292, y: 94 },
-      { x: 500, y: 114 },
-      { x: 696, y: 132 },
-      { x: 540, y: 288 },
-      { x: 264, y: 288 },
-    ]
-  }
-  return NODE_SLOTS.slice(0, count)
-}
-
-function buildTrailPath(points: Array<{ x: number; y: number }>): string {
-  if (points.length === 0) return ""
-  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`
-  let d = `M ${points[0].x} ${points[0].y}`
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[i]
-    const b = points[i + 1]
-    const mx = Math.round((a.x + b.x) / 2)
-    const my = Math.round((a.y + b.y) / 2 + (i % 2 === 0 ? -28 : 22))
-    d += ` Q ${mx} ${my} ${b.x} ${b.y}`
-  }
-  return d
-}
-
+/**
+ * Spacious vertical winding sketchbook roadmap organized by Category Zones.
+ * Zero horizontal scrolling on both Desktop (1280px+) and Mobile (375px).
+ */
 export function RoadmapWorldSvg({
-  nodes,
-  activeNodeIndex,
+  zones,
   selectedNodeId,
-  introPhase,
+  tourPhase,
   onNodeSelect,
   onLockedTap,
 }: RoadmapWorldSvgProps) {
-  const slots = getSlotsForCount(nodes.length)
-  const trailD = buildTrailPath(slots)
-  const activeSlot = slots[activeNodeIndex] ?? slots[0]
-  const activeNode = nodes[activeNodeIndex] ?? nodes[0]
   const patternId = React.useId().replace(/:/g, "")
-  const showRunner = introPhase !== "trail"
-
-  const runnerX = activeSlot ? (activeSlot.x > 560 ? activeSlot.x - 94 : activeSlot.x + 42) : 100
-  const runnerY = activeSlot ? activeSlot.y - 34 : 100
-  const bubbleX = activeSlot ? (activeSlot.x > 560 ? activeSlot.x - 134 : activeSlot.x + 50) : 100
-  const bubbleY = activeSlot ? activeSlot.y - 68 : 54
 
   return (
-    <svg
-      viewBox="0 0 820 390"
-      overflow="visible"
-      className="w-full min-w-[600px] h-auto block select-none"
-      role="group"
-      aria-label="Fancy Pants adaptive mastery roadmap"
-    >
-      <defs>
-        <pattern
-          id={`hatch-${patternId}`}
-          width="6"
-          height="6"
-          patternTransform="rotate(-45)"
-          patternUnits="userSpaceOnUse"
-        >
-          <line x1="0" y1="0" x2="0" y2="6" stroke="hsl(var(--frame-border))" strokeWidth="2" opacity="0.58" />
-        </pattern>
-      </defs>
+    <div className="w-full max-w-2xl mx-auto space-y-10 pb-8">
+      {zones.map((zone) => {
+        const nodeCount = zone.nodes.length
+        const stepY = 174
+        const topPad = 76
+        const bottomPad = 68
+        const svgHeight = Math.max(220, topPad + Math.max(0, nodeCount - 1) * stepY + bottomPad)
 
-      {/* Subtle sketchbook swirl atmosphere */}
-      {[
-        { cx: 192, cy: 186, s: 0.68 },
-        { cx: 602, cy: 52, s: 0.56 },
-        { cx: 760, cy: 252, s: 0.64 },
-        { cx: 48, cy: 344, s: 0.56 },
-      ].map((sw, idx) => (
-        <g key={idx} transform={`translate(${sw.cx},${sw.cy}) scale(${sw.s})`} opacity="0.22" aria-hidden="true">
-          <path
-            d="M0 0 C6 -12, 22 -8, 18 6 C14 20, -8 22, -16 6 C-24 -12, -2 -28, 20 -20"
-            fill="none"
-            stroke="hsl(var(--primary))"
-            strokeWidth="3.6"
-            strokeLinecap="round"
-            className="ink-boil"
-          />
-        </g>
-      ))}
+        const points = zone.nodes.map((node, i) => {
+          const isSpecial = node.kind === "milestone" || node.kind === "final"
+          const x = isSpecial ? 240 : i % 2 === 0 ? 148 : 332
+          const y = topPad + i * stepY
+          return { x, y, node }
+        })
 
-      {/* Crisp unfiltered mood zone annotations */}
-      <text
-        x="186"
-        y="34"
-        textAnchor="middle"
-        fill="hsl(var(--muted-foreground))"
-        fontFamily="var(--font-mono), monospace"
-        fontStyle="italic"
-        fontSize="12"
-      >
-        ~ chill warmup ~
-      </text>
-      <text
-        x="592"
-        y="36"
-        textAnchor="middle"
-        fill="hsl(var(--muted-foreground))"
-        fontFamily="var(--font-mono), monospace"
-        fontStyle="italic"
-        fontSize="12"
-      >
-        boss &amp; timed doors
-      </text>
-
-      {/* Hand-drawn S-curve platformer trail */}
-      <path
-        d={trailD}
-        fill="none"
-        stroke="hsl(var(--muted-foreground))"
-        strokeWidth="8"
-        strokeLinecap="round"
-        strokeDasharray="1 16"
-        opacity="0.24"
-        className="ink-boil"
-        aria-hidden="true"
-      />
-      <path
-        d={trailD}
-        fill="none"
-        stroke="hsl(var(--muted-foreground))"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        strokeDasharray={introPhase === "trail" ? "900" : "12 9"}
-        strokeDashoffset={introPhase === "trail" ? "0" : undefined}
-        opacity="0.54"
-        className={introPhase === "trail" ? "animate-ink-draw" : ""}
-        aria-hidden="true"
-      />
-
-      {/* Completed jump arcs inked in archival success green */}
-      {nodes.slice(0, Math.min(activeNodeIndex, nodes.length - 1)).map((_, idx) => {
-        const a = slots[idx]
-        const b = slots[idx + 1]
-        if (!a || !b) return null
-        const mx = (a.x + b.x) / 2
-        const my = (a.y + b.y) / 2 - 22
-        return (
-          <path
-            key={`arc-${idx}`}
-            d={`M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`}
-            fill="none"
-            stroke="hsl(var(--status-success))"
-            strokeWidth="5.2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          />
-        )
-      })}
-
-      {/* Archway Doors & Platforms */}
-      {nodes.map((node, idx) => {
-        const pos = slots[idx]
-        if (!pos) return null
-        const done = node.status === "done"
-        const active = node.status === "active"
-        const locked = node.status === "locked"
-        const isSelected = selectedNodeId === node.id
-        const meta = MOOD_BADGE_META[node.mood]
-
-        const w = node.isFinal ? 82 : node.isBoss ? 78 : 70
-        const h = node.isFinal ? 84 : node.isBoss ? 78 : 70
-        const hw = w / 2
-        const iconSize = node.isFinal ? 54 : node.isBoss ? 50 : 46
-
-        const archFill = active
-          ? "hsl(var(--primary))"
-          : done
-            ? "hsl(var(--card))"
-            : "hsl(var(--surface-deep))"
-        const strokeCol = locked
-          ? "hsl(var(--muted-foreground))"
-          : done
-            ? "hsl(var(--status-success))"
-            : "hsl(var(--frame-border))"
-
-        const archD = node.isBoss
-          ? `M ${-hw} 0 L ${-hw} ${-h + 24} L ${-hw + 8} ${-h} L ${-hw / 2} ${-h + 12} L 0 ${-h - 8} L ${hw / 2} ${-h + 12} L ${hw - 8} ${-h} L ${hw} ${-h + 24} L ${hw} 0 Z`
-          : `M ${-hw} 0 L ${-hw} ${-h + 28} Q ${-hw} ${-h} 0 ${-h} Q ${hw} ${-h} ${hw} ${-h + 28} L ${hw} 0 Z`
-
-        const ledgeW = w + 18
-        const lhw = ledgeW / 2
-        const handleActivate = () => {
-          if (locked) {
-            onLockedTap?.(node)
-          } else {
-            onNodeSelect(node)
-          }
+        let trailD = ""
+        for (let i = 0; i < points.length - 1; i++) {
+          const a = points[i]
+          const b = points[i + 1]
+          const cx = a.x === b.x ? a.x + (i % 2 === 0 ? 74 : -74) : (a.x + b.x) / 2
+          const cy = (a.y + b.y) / 2
+          if (i === 0) trailD += `M ${a.x} ${a.y}`
+          trailD += ` Q ${cx} ${cy} ${b.x} ${b.y}`
         }
 
-        const labelColor =
-          locked
-            ? "hsl(var(--muted-foreground))"
-            : node.mood === "chill"
-              ? "hsl(var(--status-success))"
-              : node.mood === "aggressive"
-                ? "hsl(var(--status-danger))"
-                : "hsl(var(--frame-border))"
+        const isUnitClear = zone.milestoneDone
+        const hasMilestone = zone.nodes.some((n) => n.kind === "milestone")
+        const statusText = zone.isFinalZone
+          ? isUnitClear
+            ? "CROWNED"
+            : "FINAL EXAM"
+          : `${zone.completedLevels}/${zone.totalLevels} ${zone.totalLevels === 1 ? "LEVEL" : "LEVELS"}${isUnitClear ? " · CLEAR ✓" : hasMilestone ? " · MILESTONE" : ""}`
 
         return (
-          <g
-            key={node.id}
-            transform={`translate(${pos.x}, ${pos.y + 30})`}
-            role="button"
-            tabIndex={0}
-            aria-label={`${node.title} — ${meta.label}${locked ? " (locked)" : done ? " (completed)" : " (next step)"}`}
-            aria-disabled={locked || undefined}
-            aria-pressed={isSelected || undefined}
-            onClick={(e) => {
-              e.stopPropagation()
-              handleActivate()
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                handleActivate()
-              }
-            }}
-            className="outline-none focus-visible:opacity-100 group"
-            style={{ cursor: locked ? "not-allowed" : "pointer" }}
+          <section
+            key={zone.id}
+            aria-label={zone.title}
+            className="relative scroll-mt-36"
           >
-            {/* Active pulsing spotlight ring */}
-            {(active || isSelected) && (
-              <path
-                d={archD}
-                transform="translate(0, 3) scale(1.14)"
-                fill="none"
-                stroke={isSelected ? "hsl(var(--frame-border))" : "hsl(var(--primary))"}
-                strokeWidth="5"
-                opacity="0.72"
-                className={introPhase === "focus" ? "motion-safe:animate-ping" : "motion-safe:animate-pulse"}
-                aria-hidden="true"
-              />
-            )}
+            {/* Airy Open-Parchment Unit Divider */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-1 px-2 border-b-2 border-dashed border-frame/30">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span
+                  className={cn(
+                    "ink-stamp text-[10px] px-2 py-0.5 whitespace-nowrap",
+                    zone.isFinalZone
+                      ? "bg-foreground text-background border-frame"
+                      : isUnitClear
+                        ? "bg-status-success text-status-success-foreground border-frame"
+                        : "bg-primary text-primary-foreground border-frame"
+                  )}
+                >
+                  {zone.isFinalZone ? "FINALE" : `UNIT ${String(zone.index + 1).padStart(2, "0")}`}
+                </span>
+                <h2 className="font-serif font-bold text-lg sm:text-xl text-foreground leading-tight break-words">
+                  {zone.title}
+                </h2>
+              </div>
+              <span className="font-mono text-xs font-bold text-muted-foreground tabular-nums whitespace-nowrap">
+                {statusText}
+              </span>
+            </div>
 
-            {/* Crosshatched diagonal sketchbook shadow */}
-            <path
-              d={archD}
-              transform="translate(7, 6)"
-              fill={`url(#hatch-${patternId})`}
-              opacity={locked ? 0.28 : 0.85}
-              aria-hidden="true"
-            />
-
-            {/* Twin Victory Gate pennants for Final node */}
-            {node.isFinal && (
-              <g className="ink-boil-twitch" aria-hidden="true">
-                <line x1={-hw + 8} y1={-h + 12} x2={-hw + 8} y2={-h - 24} stroke="hsl(var(--frame-border))" strokeWidth="2.6" strokeLinecap="round" />
-                <path d={`M ${-hw + 8} ${-h - 24} L ${-hw + 28} ${-h - 17} L ${-hw + 8} ${-h - 10} Z`} fill="hsl(var(--primary))" stroke="hsl(var(--frame-border))" strokeWidth="2" />
-                <line x1={hw - 8} y1={-h + 12} x2={hw - 8} y2={-h - 24} stroke="hsl(var(--frame-border))" strokeWidth="2.6" strokeLinecap="round" />
-                <path d={`M ${hw - 8} ${-h - 24} L ${hw - 28} ${-h - 17} L ${hw - 8} ${-h - 10} Z`} fill="hsl(var(--primary))" stroke="hsl(var(--frame-border))" strokeWidth="2" />
-              </g>
-            )}
-
-            {/* Archway door */}
-            <path
-              d={archD}
-              fill={archFill}
-              stroke={strokeCol}
-              strokeWidth={active ? 3.2 : 2.6}
-              strokeLinejoin="round"
-              strokeDasharray={locked ? "6 4" : undefined}
-              className={locked ? "" : "ink-boil"}
-            />
-
-            {/* Nested SVG renders the exact shared 3-color RoadmapIcon inside the archway */}
+            {/* Spacious Vertical SVG Trail */}
             <svg
-              x={-iconSize / 2}
-              y={-iconSize - 9}
-              width={iconSize}
-              height={iconSize}
+              viewBox={`0 0 480 ${svgHeight}`}
               overflow="visible"
-              opacity={locked ? 0.62 : 1}
-              aria-hidden="true"
+              className="w-full h-auto block select-none"
+              role="group"
+              aria-label={`${zone.title} levels`}
             >
-              <RoadmapIcon id={node.icon.id} boil={locked ? "none" : "twitch"} className="w-full h-full" />
-            </svg>
+              <defs>
+                <pattern
+                  id={`vhatch-${patternId}-${zone.index}`}
+                  width="6"
+                  height="6"
+                  patternTransform="rotate(-45)"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="hsl(var(--frame-border))" strokeWidth="2" opacity="0.52" />
+                </pattern>
+              </defs>
 
-            {/* Sketchbook ledge */}
-            <rect
-              x={-lhw}
-              y={-1}
-              width={ledgeW}
-              height={10}
-              rx="3"
-              fill={
-                active
-                  ? "hsl(var(--frame-border))"
+              {/* Soft spiral world doodle */}
+              <g
+                transform={`translate(${zone.index % 2 === 0 ? 426 : 56}, ${Math.round(svgHeight * 0.45)}) scale(0.62)`}
+                opacity="0.2"
+                aria-hidden="true"
+              >
+                <path
+                  d="M0 0 C6 -12, 22 -8, 18 6 C14 20, -8 22, -16 6 C-24 -12, -2 -28, 20 -20"
+                  fill="none"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="3.6"
+                  strokeLinecap="round"
+                  className="ink-boil"
+                />
+              </g>
+
+              {/* Vertical S-curve trail */}
+              {trailD && (
+                <>
+                  <path
+                    d={trailD}
+                    fill="none"
+                    stroke="hsl(var(--muted-foreground))"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray="1 18"
+                    opacity="0.22"
+                    className="ink-boil"
+                    aria-hidden="true"
+                  />
+                  <path
+                    d={trailD}
+                    fill="none"
+                    stroke="hsl(var(--muted-foreground))"
+                    strokeWidth="4.2"
+                    strokeLinecap="round"
+                    strokeDasharray={tourPhase === "overview" ? "900" : "12 10"}
+                    opacity="0.52"
+                    className={tourPhase === "overview" ? "animate-ink-draw" : ""}
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+
+              {/* Completed green trail arcs */}
+              {points.slice(0, -1).map((pt, i) => {
+                const next = points[i + 1]
+                if (pt.node.status !== "done") return null
+                const cx = pt.x === next.x ? pt.x + (i % 2 === 0 ? 74 : -74) : (pt.x + next.x) / 2
+                const cy = (pt.y + next.y) / 2
+                return (
+                  <path
+                    key={`done-arc-${pt.node.id}`}
+                    d={`M ${pt.x} ${pt.y} Q ${cx} ${cy} ${next.x} ${next.y}`}
+                    fill="none"
+                    stroke="hsl(var(--status-success))"
+                    strokeWidth="5.5"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  />
+                )
+              })}
+
+              {/* Archway Doors */}
+              {points.map(({ x, y, node }) => {
+                const done = node.status === "done"
+                const active = node.status === "active"
+                const locked = node.status === "locked"
+                const isSelected = selectedNodeId === node.id
+                const meta = MOOD_BADGE_META[node.mood]
+
+                const w = node.isFinal ? 88 : node.isBoss ? 84 : 74
+                const h = node.isFinal ? 88 : node.isBoss ? 82 : 74
+                const hw = w / 2
+                const iconSize = node.isFinal ? 56 : node.isBoss ? 52 : 46
+
+                const archFill = active
+                  ? "hsl(var(--primary))"
+                  : done
+                    ? "hsl(var(--card))"
+                    : "hsl(var(--surface-deep))"
+                const strokeCol = locked
+                  ? "hsl(var(--muted-foreground))"
                   : done
                     ? "hsl(var(--status-success))"
-                    : "hsl(var(--surface-deep))"
-              }
-              stroke={locked ? "hsl(var(--muted-foreground))" : "hsl(var(--frame-border))"}
-              strokeWidth="2.2"
-            />
+                    : "hsl(var(--frame-border))"
 
-            {/* Completion stamp */}
-            {done && (
-              <g aria-hidden="true">
-                <circle
-                  cx={hw - 2}
-                  cy={-h + 8}
-                  r="11"
-                  fill="hsl(var(--status-success))"
-                  stroke="hsl(var(--card))"
-                  strokeWidth="2"
-                />
-                <text
-                  x={hw - 2}
-                  y={-h + 12}
-                  textAnchor="middle"
-                  fill="hsl(var(--status-success-foreground))"
-                  fontFamily="var(--font-mono), monospace"
-                  fontWeight="700"
-                  fontSize="12"
-                >
-                  ✓
-                </text>
-              </g>
-            )}
+                const archD = node.isBoss
+                  ? `M ${-hw} 0 L ${-hw} ${-h + 24} L ${-hw + 9} ${-h} L ${-hw / 2} ${-h + 12} L 0 ${-h - 9} L ${hw / 2} ${-h + 12} L ${hw - 9} ${-h} L ${hw} ${-h + 24} L ${hw} 0 Z`
+                  : `M ${-hw} 0 L ${-hw} ${-h + 30} Q ${-hw} ${-h} 0 ${-h} Q ${hw} ${-h} ${hw} ${-h + 30} L ${hw} 0 Z`
 
-            {/* Recall % pill above unlocked doors */}
-            {node.recallPct !== null && !locked && (
-              <text
-                x="0"
-                y={-h - 10}
-                textAnchor="middle"
-                fill={node.recallPct < 70 ? "hsl(var(--status-danger))" : "hsl(var(--status-success))"}
-                fontFamily="var(--font-mono), monospace"
-                fontWeight="700"
-                fontSize="12"
-              >
-                {node.recallPct}%
-              </text>
-            )}
+                const ledgeW = w + 22
+                const lhw = ledgeW / 2
 
-            {/* Crisp unfiltered milestone label & mood tag */}
-            <text
-              x="0"
-              y="26"
-              textAnchor="middle"
-              fill="hsl(var(--foreground))"
-              fontFamily="var(--font-mono), monospace"
-              fontWeight="700"
-              fontSize="12"
-            >
-              {node.shortTitle}
-            </text>
-            <text
-              x="0"
-              y="42"
-              textAnchor="middle"
-              fill={labelColor}
-              fontFamily="var(--font-mono), monospace"
-              fontWeight="700"
-              fontSize="12"
-            >
-              {meta.label}
-            </text>
-          </g>
+                const handleActivate = () => {
+                  if (locked) onLockedTap?.(node)
+                  else onNodeSelect(node)
+                }
+
+                // Runner positioned opposite the node side with wide clearance so arms never clip
+                const runnerOnRight = x <= 260
+                const runnerX = runnerOnRight ? hw + 18 : -hw - 70
+                const bubbleTag = node.isFinal
+                  ? "FINALE!"
+                  : node.isBoss
+                    ? "MILESTONE!"
+                    : meta.calloutTag
+                const bubbleW = bubbleTag.length > 7 ? 94 : 68
+                const bubbleX = runnerOnRight ? hw + 14 : -hw - bubbleW - 10
+
+                return (
+                  <g
+                    key={node.id}
+                    transform={`translate(${x}, ${y + 26})`}
+                    role="button"
+                    tabIndex={0}
+                    data-roadmap-active={active ? "true" : undefined}
+                    data-roadmap-node-id={node.id}
+                    aria-label={`${node.title} — ${node.questionCount} ${node.questionCount === 1 ? "question" : "questions"} — ${meta.label}${locked ? " (locked)" : done ? " (completed)" : " (next step)"}`}
+                    aria-disabled={locked || undefined}
+                    aria-pressed={isSelected || undefined}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleActivate()
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault()
+                        handleActivate()
+                      }
+                    }}
+                    className="outline-none scroll-mt-36"
+                    style={{ cursor: locked ? "not-allowed" : "pointer" }}
+                  >
+                    {/* Spotlight pulse for active/selected node */}
+                    {(active || isSelected) && (
+                      <path
+                        d={archD}
+                        transform="translate(0, 3) scale(1.16)"
+                        fill="none"
+                        stroke={isSelected ? "hsl(var(--frame-border))" : "hsl(var(--primary))"}
+                        strokeWidth="5.5"
+                        opacity="0.72"
+                        className={tourPhase === "locate" ? "motion-safe:animate-ping" : "motion-safe:animate-pulse"}
+                        aria-hidden="true"
+                      />
+                    )}
+
+                    {/* Diagonal crosshatched shadow */}
+                    <path
+                      d={archD}
+                      transform="translate(8, 7)"
+                      fill={`url(#vhatch-${patternId}-${zone.index})`}
+                      opacity={locked ? 0.25 : 0.85}
+                      aria-hidden="true"
+                    />
+
+                    {/* Twin Victory pennants */}
+                    {node.isFinal && (
+                      <g className="ink-boil-twitch" aria-hidden="true">
+                        <line x1={-hw + 8} y1={-h + 12} x2={-hw + 8} y2={-h - 24} stroke="hsl(var(--frame-border))" strokeWidth="2.6" strokeLinecap="round" />
+                        <path d={`M ${-hw + 8} ${-h - 24} L ${-hw + 30} ${-h - 17} L ${-hw + 8} ${-h - 10} Z`} fill="hsl(var(--primary))" stroke="hsl(var(--frame-border))" strokeWidth="2" />
+                        <line x1={hw - 8} y1={-h + 12} x2={hw - 8} y2={-h - 24} stroke="hsl(var(--frame-border))" strokeWidth="2.6" strokeLinecap="round" />
+                        <path d={`M ${hw - 8} ${-h - 24} L ${hw - 30} ${-h - 17} L ${hw - 8} ${-h - 10} Z`} fill="hsl(var(--primary))" stroke="hsl(var(--frame-border))" strokeWidth="2" />
+                      </g>
+                    )}
+
+                    {/* Archway door */}
+                    <path
+                      d={archD}
+                      fill={archFill}
+                      stroke={strokeCol}
+                      strokeWidth={active ? 3.2 : 2.6}
+                      strokeLinejoin="round"
+                      strokeDasharray={locked ? "6 4" : undefined}
+                      className={locked ? "" : "ink-boil"}
+                    />
+
+                    {/* Boiling 3-color icon inside the archway */}
+                    <svg
+                      x={-iconSize / 2}
+                      y={-iconSize - 10}
+                      width={iconSize}
+                      height={iconSize}
+                      overflow="visible"
+                      opacity={locked ? 0.62 : 1}
+                      aria-hidden="true"
+                    >
+                      <RoadmapIcon id={node.icon.id} boil={locked ? "none" : "twitch"} className="w-full h-full" />
+                    </svg>
+
+                    {/* Ground ledge */}
+                    <rect
+                      x={-lhw}
+                      y="-1"
+                      width={ledgeW}
+                      height="11"
+                      rx="3"
+                      fill={
+                        active
+                          ? "hsl(var(--frame-border))"
+                          : done
+                            ? "hsl(var(--status-success))"
+                            : "hsl(var(--surface-deep))"
+                      }
+                      stroke={locked ? "hsl(var(--muted-foreground))" : "hsl(var(--frame-border))"}
+                      strokeWidth="2.2"
+                    />
+
+                    {/* Completion checkmark stamp */}
+                    {done && (
+                      <g aria-hidden="true">
+                        <circle
+                          cx={hw - 2}
+                          cy={-h + 8}
+                          r="11.5"
+                          fill="hsl(var(--status-success))"
+                          stroke="hsl(var(--card))"
+                          strokeWidth="2"
+                        />
+                        <text
+                          x={hw - 2}
+                          y={-h + 12.5}
+                          textAnchor="middle"
+                          fill="hsl(var(--status-success-foreground))"
+                          fontFamily="var(--font-mono), monospace"
+                          fontWeight="700"
+                          fontSize="12"
+                        >
+                          ✓
+                        </text>
+                      </g>
+                    )}
+
+                    {/* Spacious crisp unfiltered title & bite-sized metadata */}
+                    <text
+                      x="0"
+                      y="29"
+                      textAnchor="middle"
+                      fill="hsl(var(--foreground))"
+                      fontFamily="var(--font-mono), monospace"
+                      fontWeight="700"
+                      fontSize="13"
+                    >
+                      {node.shortTitle}
+                    </text>
+                    <text
+                      x="0"
+                      y="47"
+                      textAnchor="middle"
+                      fill={
+                        locked
+                          ? "hsl(var(--muted-foreground))"
+                          : node.mood === "chill"
+                            ? "hsl(var(--status-success))"
+                            : node.mood === "aggressive"
+                              ? "hsl(var(--status-danger))"
+                              : "hsl(var(--frame-border))"
+                      }
+                      fontFamily="var(--font-mono), monospace"
+                      fontWeight="700"
+                      fontSize="12"
+                    >
+                      {node.isFinal
+                        ? `FINAL · ${node.questionCount} ${node.questionCount === 1 ? "Q" : "QS"}`
+                        : node.isBoss
+                          ? `MILESTONE · ${node.questionCount} ${node.questionCount === 1 ? "Q" : "QS"}`
+                          : `${node.questionCount} ${node.questionCount === 1 ? "Q" : "QS"} · ${meta.label}`}
+                    </text>
+
+                    {/* Fancy Pants stick runner beside active archway */}
+                    {active && (
+                      <g aria-hidden="true" style={{ pointerEvents: "none" }}>
+                        <svg
+                          x={runnerX}
+                          y={-64}
+                          width="52"
+                          height="72"
+                          overflow="visible"
+                          className="animate-ink-snap"
+                        >
+                          <InkFancyRunnerIllustration className="w-full h-full" />
+                        </svg>
+                        <g transform={`translate(${bubbleX}, -92)`}>
+                          <rect
+                            x="0"
+                            y="0"
+                            width={bubbleW}
+                            height="24"
+                            rx="4"
+                            fill="hsl(var(--card))"
+                            stroke="hsl(var(--frame-border))"
+                            strokeWidth="2"
+                          />
+                          <text
+                            x={bubbleW / 2}
+                            y="16"
+                            textAnchor="middle"
+                            fill="hsl(var(--foreground))"
+                            fontFamily="var(--font-mono), monospace"
+                            fontWeight="700"
+                            fontSize="12"
+                          >
+                            {bubbleTag}
+                          </text>
+                        </g>
+                      </g>
+                    )}
+                  </g>
+                )
+              })}
+            </svg>
+          </section>
         )
       })}
-
-      {/* Fancy Pants spiky-haired stick runner perched beside active door */}
-      {showRunner && activeNode && (
-        <g aria-hidden="true" style={{ pointerEvents: "none" }}>
-          <svg
-            x={runnerX}
-            y={runnerY}
-            width="52"
-            height="72"
-            overflow="visible"
-            className="animate-ink-snap"
-          >
-            <InkFancyRunnerIllustration className="w-full h-full" />
-          </svg>
-          <g transform={`translate(${bubbleX}, ${bubbleY})`}>
-            <rect
-              x="0"
-              y="0"
-              width="66"
-              height="24"
-              rx="4"
-              fill="hsl(var(--card))"
-              stroke="hsl(var(--frame-border))"
-              strokeWidth="2"
-            />
-            <text
-              x="33"
-              y="16"
-              textAnchor="middle"
-              fill="hsl(var(--foreground))"
-              fontFamily="var(--font-mono), monospace"
-              fontWeight="700"
-              fontSize="12"
-            >
-              {MOOD_BADGE_META[activeNode.mood].calloutTag}
-            </text>
-          </g>
-        </g>
-      )}
-    </svg>
+    </div>
   )
 }

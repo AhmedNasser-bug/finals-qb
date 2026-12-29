@@ -169,6 +169,11 @@ export function HomeScreen({
   function handleSwitchCohort(next: StudyCohort) {
     setStudyCohortOverride(next)
     setCohort(next)
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href)
+      url.searchParams.set("ab", next)
+      window.history.replaceState({}, "", url.pathname + url.search)
+    }
   }
 
   function handleLaunchFromRoadmap(
@@ -292,12 +297,12 @@ export function HomeScreen({
       )
       const before = buildSubjectRoadmap(activeSubject, prevRuns, recallMap)
       const after = buildSubjectRoadmap(activeSubject, [run, ...prevRuns], recallMap)
-      if (after.completedCount > before.completedCount) {
+      if (after.completedMilestones > before.completedMilestones) {
         trackStudyEvent({
           subjectId: activeSubject.id,
           cohort,
           eventType: "milestone_unlocked",
-          nodeIndex: after.completedCount - 1,
+          nodeIndex: after.completedMilestones - 1,
           studyGoal: activeSubject.config.studyGoal,
         })
       }
@@ -354,6 +359,7 @@ export function HomeScreen({
               onOpenQuickForge={() => setShowQuickForge(true)}
               onShowStats={() => setView("stats")}
               onSwitchCohortA={() => handleSwitchCohort("A")}
+              onOpenTheme={() => setShowThemeModal(true)}
             />
           </div>
         </main>

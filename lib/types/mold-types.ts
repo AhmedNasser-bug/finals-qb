@@ -13,6 +13,7 @@ export interface Question {
   type: QuestionType
   difficulty: QuestionDifficulty
   category: string      // matches CategoryData.id
+  subcategory?: string  // optional bite-sized sub-topic slug for roadmap levels
   question: string
   options: MCQOption[]  // for TrueFalse: [{label:"A",text:"True"},{label:"B",text:"False"}]
   answer: string        // correct option label e.g. "B"
@@ -37,6 +38,7 @@ export interface Flashcard {
   term: string
   definition: string
   category: string
+  subcategory?: string
   front?: string
   back?: string
 }
@@ -133,7 +135,9 @@ export interface GameConfig {
   timeLimitEnabled: boolean
   hintsEnabled: boolean
   questionCount: number           // 0 = all
-  selectedCategory: string | null // practice mode only
+  selectedCategory: string | null // practice mode or roadmap scoping
+  selectedSubcategory?: string | null
+  questionIds?: string[]
   subjectId: string
   difficulty?: string
   roadmapNodeId?: string
@@ -214,7 +218,9 @@ export interface SetupConfig {
   timeLimitEnabled: boolean
   hintsEnabled: boolean
   questionCount: number   // 0 = all
-  selectedCategory: string | null  // only used in practice mode
+  selectedCategory: string | null  // only used in practice mode or roadmap scoping
+  selectedSubcategory?: string | null
+  questionIds?: string[]
 }
 
 // ─── Grade Calculator ────────────────────────────────────────────────────────

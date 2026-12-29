@@ -95,14 +95,45 @@ export function GameRunner({ config, subject, runs, onReturnHome, onRunComplete,
         <div className="h-screen bg-background tex-surface flex flex-col animate-fade-in">
           {/* Error boundary wraps the engine so crashes are recoverable */}
           <GameErrorBoundary onReturnHome={onReturnHome}>
-            {activeConfig.mode === "flashcards" ? (
-              <FlashcardScreen
-                flashcards={subject.flashcards}
-                subjectId={subject.id}
-                onComplete={onReturnHome}
-                onReturnHome={onReturnHome}
-              />
-            ) : (
+            {activeConfig.mode === "flashcards" ? (() => {
+              const scopedCards = activeConfig.selectedCategory
+                ? subject.flashcards.filter((c) => {
+                    if (c.category !== activeConfig.selectedCategory) return false
+                    if (activeConfig.selectedSubcategory && c.subcategory) {
+                      return c.subcategory === activeConfig.selectedSubcategory
+                    }
+                    return true
+                  })
+                : subject.flashcards
+              const finalCards = scopedCards.length > 0 ? scopedCards : subject.flashcards
+
+              return (
+                <FlashcardScreen
+                  flashcards={finalCards}
+                  subjectId={subject.id}
+                  onComplete={() => {
+                    const fcRun: RunRecord = {
+                      id: uuid(),
+                      subjectId: subject.id,
+                      date: new Date().toISOString(),
+                      mode: "flashcards",
+                      score: 100,
+                      correctAnswers: finalCards.length,
+                      totalQuestions: finalCards.length,
+                      answeredQuestions: finalCards.length,
+                      timeTaken: 0,
+                      streak: finalCards.length,
+                      grade: "S+",
+                      selectedCategory: activeConfig.selectedCategory,
+                      ...(activeConfig.roadmapNodeId ? { roadmapNodeId: activeConfig.roadmapNodeId } : {}),
+                    }
+                    onRunSaved?.(fcRun)
+                    onReturnHome()
+                  }}
+                  onReturnHome={onReturnHome}
+                />
+              )
+            })() : (
               <GameEngineProvider
                 key={sessionKey}
                 config={activeConfig}

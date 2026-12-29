@@ -70,7 +70,7 @@ export function RoadmapIconVaultModal({
       >
         <div className="flex items-start justify-between gap-3 border-b-2 border-frame pb-3">
           <div className="min-w-0">
-            <span className="ink-stamp bg-foreground text-background text-[10px] px-2 py-0.5">
+            <span className="ink-stamp inline-block whitespace-nowrap bg-foreground text-background text-[10px] px-2 py-0.5">
               SCRATCHY ICON STORE · 16 SVGS
             </span>
             <h2 id="vault-modal-title" className="font-serif font-bold text-xl text-foreground mt-1.5">

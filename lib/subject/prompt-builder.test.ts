@@ -27,6 +27,11 @@ describe("SubjectPromptBuilder", () => {
 
     // Reference bank
     assert.ok(prompt.includes("REFERENCE DOCUMENT CONSTRAINTS"), "Should include reference bank constraints");
+
+    // Automatic bite-sized subcategorization
+    assert.ok(prompt.includes('"subcategory": "bite-sized-subtopic-slug"'), "Should include subcategory in JSON schema");
+    assert.ok(prompt.includes("Automatic Bite-Sized Subcategorization"), "Should include automatic subcategorization instructions");
+    assert.ok(prompt.includes("Do NOT ask the user to supply subcategories"), "Should tell AI not to ask user for subcategories");
   });
 
   test("can change topic", () => {

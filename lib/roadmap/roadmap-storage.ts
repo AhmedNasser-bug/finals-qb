@@ -50,19 +50,21 @@ export function saveRoadmapPrefs(subjectId: string, prefs: RoadmapPrefs): void {
   }
 }
 
-export function hasSeenRoadmapIntro(subjectId: string): boolean {
+const INTRO_SEEN_KEY = "finalist_roadmap_tour_seen_v2"
+
+export function hasSeenRoadmapIntro(_subjectId?: string): boolean {
   if (typeof window === "undefined") return true
   try {
-    return window.sessionStorage.getItem(`${INTRO_SEEN_PREFIX}${subjectId}`) === "1"
+    return window.localStorage.getItem(INTRO_SEEN_KEY) === "1"
   } catch {
     return false
   }
 }
 
-export function markRoadmapIntroSeen(subjectId: string): void {
+export function markRoadmapIntroSeen(_subjectId?: string): void {
   if (typeof window === "undefined") return
   try {
-    window.sessionStorage.setItem(`${INTRO_SEEN_PREFIX}${subjectId}`, "1")
+    window.localStorage.setItem(INTRO_SEEN_KEY, "1")
   } catch {
     // ignore storage errors
   }

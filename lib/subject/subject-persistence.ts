@@ -326,6 +326,14 @@ function autoFixQuestions(obj: Record<string, unknown>, warnings: string[]) {
 
     const qObj = { ...(q as Record<string, unknown>) }
 
+    if (qObj.subcategory !== undefined) {
+      if (typeof qObj.subcategory === "string" && qObj.subcategory.trim() !== "") {
+        qObj.subcategory = qObj.subcategory.trim()
+      } else {
+        delete qObj.subcategory
+      }
+    }
+
     if (autoFixSingleQuestion(qObj, i, seenIds, VALID_TYPES, VALID_DIFFICULTIES, warnings)) {
         fixedQuestionsCount++;
     }

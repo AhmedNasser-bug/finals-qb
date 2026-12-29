@@ -184,6 +184,7 @@ export class SubjectPromptBuilder {
       `      "type": "MCQ" or "TrueFalse",\n` +
       `      "difficulty": "Easy" or "Medium" or "Hard",\n` +
       `      "category": "category-slug",\n` +
+      `      "subcategory": "bite-sized-subtopic-slug",\n` +
       `      "question": "The question text (HTML supported — see FORMATTING RULES).",\n` +
       (this.formats.has("diagrams")
         ? `      "diagram": "Optional. Raw Mermaid diagram source code string (see DIAGRAM RULES). Omit field entirely if no diagram.",\n` +
@@ -201,7 +202,7 @@ export class SubjectPromptBuilder {
       `    }\n` +
       `  ],\n` +
       `  "flashcards": [\n` +
-      `    { "id": "f1", "term": "Key Concept", "definition": "Clear definition", "category": "category-slug" }\n` +
+      `    { "id": "f1", "term": "Key Concept", "definition": "Clear definition", "category": "category-slug", "subcategory": "bite-sized-subtopic-slug" }\n` +
       `  ],\n` +
       `  "terminology": {\n` +
       `    "category-slug": [{ "term": "Term", "definition": "Definition" }]\n` +
@@ -235,6 +236,7 @@ export class SubjectPromptBuilder {
       `- Include a substantial amount of questions, flashcards, and achievements to provide thorough practice.\n` +
       `- Ensure varying levels of difficulty (Easy, Medium, Hard).\n` +
       `- Spread questions across distinct categories.\n` +
+      `- Automatic Bite-Sized Subcategorization (MANDATORY): Do NOT ask the user to supply subcategories. Automatically subdivide every category into 2-4 concise, kebab-case "subcategory" slugs (4-8 questions per subcategory), ordered from foundational recall to applied edge cases so each subcategory forms a bite-sized, easy-to-finish roadmap level and completing every subcategory completes the category milestone.\n` +
       `- All ids must be unique and kebab-case.\n` +
       `- No duplicate question text.\n` +
       `- Every category slug used in questions must exist in terminology.\n` +

@@ -12,7 +12,7 @@
       "type": "MCQ",
       "difficulty": "Medium",
       "category": "finite-automata",
-      "question": "The state machine below defines a deterministic finite automaton $$\\mathcal{M} = \\langle Q, \\Sigma, \\delta, q_0, F \\rangle$$ over alphabet $$\\Sigma = \\{a, b\\}$$. Which regular language $$L(\\mathcal{M})$$ does it recognize?",
+      "question": "The state machine below defines a deterministic finite automaton $\\mathcal{M} = \\langle Q, \\Sigma, \\delta, q_0, F \\rangle$ over alphabet $\\Sigma = \\{a, b\\}$. Which regular language $L(\\mathcal{M})$ does it recognize?",
       "diagram": "stateDiagram-v2\n    [*] --> q0\n    q0 --> q0: b\n    q0 --> q1: a\n    q1 --> q1: a\n    q1 --> q2: b\n    q2 --> q2: b\n    q2 --> [*]",
       "options": [
         {
@@ -41,7 +41,7 @@
       "type": "MCQ",
       "difficulty": "Hard",
       "category": "pumping-lemma",
-      "question": "According to the Pumping Lemma for regular languages, for any regular language $$L$$ with pumping length $$p$$, any string $$s \\in L$$ with $$|s| \\ge p$$ can be divided as $$s = xyz$$ such that for all $$i \\ge 0$$, $$xy^i z \\in L$$. Which of the following conditions must also hold?",
+      "question": "According to the Pumping Lemma for regular languages, for any regular language $L$ with pumping length $p$, any string $s \\in L$ with $|s| \\ge p$ can be divided as $s = xyz$ such that for all $i \\ge 0$, $xy^i z \\in L$. Which of the following conditions must also hold?",
       "options": [
         {
           "label": "A",

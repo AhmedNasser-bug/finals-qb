@@ -125,9 +125,31 @@ function shuffleQuestionOptions(q: Question): Question {
   }
 }
 
+function scopeQuestionsForConfig(config: GameConfig, allQuestions: Question[]): Question[] {
+  if (config.questionIds && config.questionIds.length > 0) {
+    const idSet = new Set(config.questionIds)
+    const matched = allQuestions.filter((q) => idSet.has(q.id))
+    if (matched.length > 0) return matched
+  }
+  if (config.selectedSubcategory) {
+    const matched = allQuestions.filter(
+      (q) =>
+        q.subcategory === config.selectedSubcategory &&
+        (!config.selectedCategory || q.category === config.selectedCategory)
+    )
+    if (matched.length > 0) return matched
+  }
+  if (config.selectedCategory && config.mode !== "practice") {
+    const matched = allQuestions.filter((q) => q.category === config.selectedCategory)
+    if (matched.length > 0) return matched
+  }
+  return allQuestions
+}
+
 function buildQuestionPool(config: GameConfig, allQuestions: Question[]): Question[] {
+  const scoped = scopeQuestionsForConfig(config, allQuestions);
   const builder = POOL_BUILDERS[config.mode] || POOL_BUILDERS["default"];
-  const pool = builder(config, allQuestions);
+  const pool = builder(config, scoped);
   return pool.map(shuffleQuestionOptions);
 }
 
