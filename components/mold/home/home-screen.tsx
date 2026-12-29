@@ -82,8 +82,9 @@ export function HomeScreen({
   const [showAiWizard, setShowAiWizard]     = useState(false)
   const [showThemeModal, setShowThemeModal] = useState(false)
   const [showLayoutModal, setShowLayoutModal] = useState(false)
-  const [cohort, setCohort] = useState<StudyCohort>("A")
-  const [cohortReady, setCohortReady] = useState(false)
+  const [cohort, setCohort] = useState<StudyCohort | null>(() =>
+    typeof window !== "undefined" ? resolveStudyCohort(window.location.search) : null
+  )
   const landedAtRef = useRef<number>(Date.now())
   const firstDrillTrackedRef = useRef<string | null>(null)
   const landedTrackedRef = useRef<string | null>(null)
@@ -98,11 +99,10 @@ export function HomeScreen({
     syncSubjectAchievements(activeSubject)
   }, [activeSubject.id, setSubjectId, syncSubjectAchievements])
 
-  // Resolve A/B study cohort on client mount to stay 100% hydration-safe
+  // Synchronize A/B study cohort on navigation / subject change & record session_landed
   useEffect(() => {
     const resolved = resolveStudyCohort(window.location.search)
     setCohort(resolved)
-    setCohortReady(true)
     landedAtRef.current = Date.now()
     getOrRecordSubjectFirstSeenMs(activeSubject.id)
 
@@ -156,9 +156,10 @@ export function HomeScreen({
   function recordFirstDrillIfNeeded(mode: GameModeId) {
     if (firstDrillTrackedRef.current === activeSubject.id) return
     firstDrillTrackedRef.current = activeSubject.id
+    const activeCohort: StudyCohort = cohort ?? "B"
     trackStudyEvent({
       subjectId: activeSubject.id,
-      cohort,
+      cohort: activeCohort,
       eventType: "first_drill_started",
       durationMs: Math.max(0, Date.now() - landedAtRef.current),
       mode,
@@ -275,9 +276,10 @@ export function HomeScreen({
     const timeToMasterySec =
       run.score >= 80 ? Math.max(1, Math.round((Date.now() - firstSeenMs) / 1000)) : undefined
 
+    const activeCohort: StudyCohort = cohort ?? "B"
     trackStudyEvent({
       subjectId: activeSubject.id,
-      cohort,
+      cohort: activeCohort,
       eventType: "run_completed",
       scorePct: run.score,
       baselineScorePct: baselineRun?.score,
@@ -300,7 +302,7 @@ export function HomeScreen({
       if (after.completedMilestones > before.completedMilestones) {
         trackStudyEvent({
           subjectId: activeSubject.id,
-          cohort,
+          cohort: activeCohort,
           eventType: "milestone_unlocked",
           nodeIndex: after.completedMilestones - 1,
           studyGoal: activeSubject.config.studyGoal,
@@ -334,6 +336,16 @@ export function HomeScreen({
     )
   }
 
+  if (cohort === null) {
+    return (
+      <main
+        className="min-h-screen tex-surface bg-background"
+        aria-busy="true"
+        aria-label="Loading workspace"
+      />
+    )
+  }
+
   const LayoutComponent = activeLayout.Component
   const isSidebarlessLayout =
     activeLayout.id === "zen-minimal-dock" || activeLayout.id === "zen-focus"
@@ -343,7 +355,7 @@ export function HomeScreen({
       ? "hidden sm:flex lg:hidden"
       : "hidden sm:flex md:hidden"
 
-  const isRoadmapView = cohortReady && cohort === "B" && view === "home"
+  const isRoadmapView = cohort === "B" && view === "home"
 
   if (isRoadmapView) {
     return (

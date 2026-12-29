@@ -177,9 +177,14 @@ export default function RootLayout({
   )
 
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${outfit.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} ${outfit.variable}`}>
       <head>
         <meta name="color-scheme" content="light dark" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var id=localStorage.getItem('mold_v2_color_theme');var d=['archival-obsidian','amber-phosphor','cyber-emerald','midnight-sapphire','crimson-dracula','solar-sepia','synthwave-neon','nordic-frost'];if(id&&d.indexOf(id)!==-1){var r=document.documentElement;r.setAttribute('data-theme-mode','dark');r.setAttribute('data-theme-id',id);r.style.colorScheme='dark';}}catch(e){}})();`,
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

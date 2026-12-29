@@ -61,7 +61,7 @@ export function RoadmapNodeBubble({
               onClick={onClose}
               aria-label="Close step directive"
               className={cn(
-                "min-w-[28px] min-h-[28px] inline-flex items-center justify-center p-1 rounded-sm text-muted-foreground hover:text-foreground cursor-pointer",
+                "min-w-[44px] min-h-[44px] sm:min-w-[28px] sm:min-h-[28px] inline-flex items-center justify-center p-1 rounded-sm text-muted-foreground hover:text-foreground cursor-pointer",
                 FOCUS_CLASS
               )}
             >
@@ -90,7 +90,7 @@ export function RoadmapNodeBubble({
         type="button"
         onClick={() => onStart(node.recommendedMode, node.recommendedConfig, node.id)}
         className={cn(
-          "ink-btn-gold w-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm cursor-pointer",
+          "ink-btn-gold w-full min-h-[44px] py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm cursor-pointer",
           FOCUS_CLASS
         )}
       >
@@ -108,7 +108,7 @@ export function RoadmapNodeBubble({
             )
           }
           className={cn(
-            "ink-btn bg-surface-deep text-foreground hover:bg-secondary py-1.5 px-2 rounded-sm cursor-pointer",
+            "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[44px] sm:min-h-[34px] py-1.5 px-2 rounded-sm cursor-pointer",
             FOCUS_CLASS
           )}
         >
@@ -124,7 +124,7 @@ export function RoadmapNodeBubble({
             )
           }
           className={cn(
-            "ink-btn bg-surface-deep text-foreground hover:bg-secondary py-1.5 px-2 rounded-sm cursor-pointer",
+            "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[44px] sm:min-h-[34px] py-1.5 px-2 rounded-sm cursor-pointer",
             FOCUS_CLASS
           )}
         >
@@ -134,7 +134,7 @@ export function RoadmapNodeBubble({
           type="button"
           onClick={() => onOpenVault(node.id)}
           className={cn(
-            "ink-btn bg-card text-foreground hover:bg-secondary py-1.5 px-2 rounded-sm cursor-pointer",
+            "ink-btn bg-card text-foreground hover:bg-secondary min-h-[44px] sm:min-h-[34px] py-1.5 px-2 rounded-sm cursor-pointer",
             FOCUS_CLASS
           )}
         >

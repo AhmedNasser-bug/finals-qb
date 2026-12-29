@@ -116,6 +116,23 @@
   [data-theme-mode="dark"] {
     color-scheme: dark;
 
+    /* Baseline dark tokens (archival-obsidian) for zero light-to-dark first-paint flash;
+       ColorThemeProvider overrides inline with the user's exact selected dark edition. */
+    --background: 60 4% 5%;
+    --foreground: 45 36% 93%;
+    --card: 40 7% 9%;
+    --card-foreground: 45 36% 93%;
+    --surface: 60 4% 5%;
+    --surface-deep: 40 7% 9%;
+    --muted-foreground: 42 14% 66%;
+    --border: 40 8% 20%;
+    --frame-border: 45 25% 80%;
+    --shadow-ink: 44 100% 45%;
+    --primary: 44 100% 45%;
+    --primary-foreground: 60 4% 5%;
+    --hatch-a: hsl(45 36% 93% / 0.10);
+    --hatch-b: hsl(44 100% 45% / 0.075);
+
     /* Supplemental dark surface tokens not written inline by ColorThemeProvider */
     --surface-container-highest: 40 8% 17%;
     --surface-container-lowest: 60 5% 3.5%;

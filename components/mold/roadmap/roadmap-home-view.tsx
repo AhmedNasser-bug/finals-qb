@@ -89,19 +89,31 @@ export function RoadmapHomeView({
   onOpenTheme,
 }: RoadmapHomeViewProps) {
   const router = useRouter()
-  const [preset, setPreset] = useState<StudyGoalPreset>(
-    subject.config.studyGoal ?? "finals_prep"
+  const initialPrefs = useMemo(
+    () => (typeof window !== "undefined" ? loadRoadmapPrefs(subject.id) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
   )
-  const [iconStyle, setIconStyle] = useState<RoadmapIconStyle>("mix")
-  const [rerollSeed, setRerollSeed] = useState(0)
-  const [iconOverrides, setIconOverrides] = useState<Record<string, RoadmapIconId>>({})
+  const [preset, setPreset] = useState<StudyGoalPreset>(
+    () => initialPrefs?.studyGoal ?? subject.config.studyGoal ?? "finals_prep"
+  )
+  const [iconStyle, setIconStyle] = useState<RoadmapIconStyle>(
+    () => initialPrefs?.iconStyle ?? "mix"
+  )
+  const [rerollSeed, setRerollSeed] = useState(() => initialPrefs?.rerollSeed ?? 0)
+  const [iconOverrides, setIconOverrides] = useState<Record<string, RoadmapIconId>>(
+    () => initialPrefs?.iconOverrides ?? {}
+  )
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [vaultNodeId, setVaultNodeId] = useState<string | null>(null)
   const [showModesDock, setShowModesDock] = useState(false)
   const [showSubjectPopover, setShowSubjectPopover] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
-  const [tourPhase, setTourPhase] = useState<RoadmapTourPhase>("done")
+  const [tourPhase, setTourPhase] = useState<RoadmapTourPhase>(() =>
+    typeof window !== "undefined" && !hasSeenRoadmapIntro(subject.id) ? "overview" : "done"
+  )
   const toastTimerRef = useRef<number | null>(null)
+  const prevSubjectIdRef = useRef(subject.id)
 
   const showNotice = useCallback((msg: string) => {
     setToast(msg)
@@ -141,16 +153,19 @@ export function RoadmapHomeView({
     setTourPhase("overview")
   }, [subject.id])
 
-  // Load persisted prefs & trigger first-time user-paced 3-step tour
+  // Reload persisted prefs & tour only when switching subjects (initial mount is already synchronous)
   useEffect(() => {
-    const prefs = loadRoadmapPrefs(subject.id)
-    setPreset(prefs.studyGoal ?? subject.config.studyGoal ?? "finals_prep")
-    setIconStyle(prefs.iconStyle)
-    setRerollSeed(prefs.rerollSeed)
-    setIconOverrides(prefs.iconOverrides)
-    setSelectedNodeId(null)
-    setShowSubjectPopover(false)
-    startTour(false)
+    if (prevSubjectIdRef.current !== subject.id) {
+      prevSubjectIdRef.current = subject.id
+      const prefs = loadRoadmapPrefs(subject.id)
+      setPreset(prefs.studyGoal ?? subject.config.studyGoal ?? "finals_prep")
+      setIconStyle(prefs.iconStyle)
+      setRerollSeed(prefs.rerollSeed)
+      setIconOverrides(prefs.iconOverrides)
+      setSelectedNodeId(null)
+      setShowSubjectPopover(false)
+      startTour(false)
+    }
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
     }
@@ -307,136 +322,98 @@ export function RoadmapHomeView({
 
   return (
     <div
-      className="relative w-full flex flex-col min-h-[calc(100vh-1.5rem)] pb-24"
+      className="relative w-full flex flex-col min-h-[calc(100vh-1.5rem)] pb-28 sm:pb-24"
       onClick={() => {
         setSelectedNodeId(null)
         setShowSubjectPopover(false)
       }}
     >
-      {/* Floating Sticky Top Pills (Zero ambiguity: explicit All Subjects back button + in-place Subject Info popover) */}
+      {/* Floating Sticky Top Pills (2 clean rows on mobile <sm:, 1 row on sm:+, 44px mobile touch targets) */}
       <div
         className={cn(
-          "sticky top-2 z-40 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 transition-all duration-300 mb-4 sm:mb-6",
+          "sticky top-2 z-40 relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition-all duration-300 mb-4 sm:mb-6",
           hudVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 relative min-w-0">
-          <button
-            type="button"
-            onClick={onChangeSubject}
-            aria-label="Back to All Subjects"
-            className={cn(
-              "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap",
-              FOCUS_CLASS
-            )}
-          >
-            <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>All Subjects</span>
-          </button>
-
-          <button
-            type="button"
-            aria-expanded={showSubjectPopover}
-            aria-haspopup="menu"
-            onClick={() => setShowSubjectPopover((prev) => !prev)}
-            className={cn(
-              "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer max-w-[168px] sm:max-w-[220px]",
-              FOCUS_CLASS
-            )}
-            title="Deck summary & quick switch"
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-primary border border-frame shrink-0" aria-hidden="true" />
-            <span className="truncate">{subject.name}</span>
-            <span className="text-muted-foreground" aria-hidden="true">▾</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCyclePreset}
-            className={cn(
-              "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap",
-              FOCUS_CLASS
-            )}
-            title="Click to cycle study goal preset"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-status-warning shrink-0" aria-hidden="true" />
-            <span>{PRESET_LABELS[preset]}</span>
-            <RefreshCw className="w-3 h-3 text-muted-foreground shrink-0" aria-hidden="true" />
-          </button>
-
-          {/* In-Place Deck Info & Quick-Switcher Popover (never ambushes away!) */}
-          {showSubjectPopover && (
-            <div
-              role="menu"
-              aria-label="Course overview and quick switcher"
-              className="absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] ink-frame bg-card rounded-sm p-3.5 z-[60] space-y-3 animate-ink-snap"
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 min-w-0">
+          {/* Mobile Row 1 / Desktop Left Group: All Subjects + Subject Pill */}
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onChangeSubject}
+              aria-label="Back to All Subjects"
+              className={cn(
+                "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[44px] sm:min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0",
+                FOCUS_CLASS
+              )}
             >
-              <div className="flex items-start justify-between gap-2 border-b border-frame/30 pb-2">
-                <div className="min-w-0">
-                  <p className="font-serif font-bold text-sm text-foreground leading-tight break-words">
-                    {subject.name}
-                  </p>
-                  <p className="font-mono text-[11px] text-muted-foreground mt-0.5">
-                    {roadmap.completedCount}/{roadmap.totalCount} steps · {roadmap.completedMilestones}/{roadmap.totalMilestones} milestones
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowSubjectPopover(false)}
-                  aria-label="Close deck menu"
-                  className={cn("min-w-[28px] min-h-[28px] inline-flex items-center justify-center p-1 text-muted-foreground hover:text-foreground cursor-pointer", FOCUS_CLASS)}
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>All Subjects</span>
+            </button>
 
-              <div className="space-y-1 max-h-52 overflow-y-auto">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground px-1">
-                  Quick Switch Deck
-                </p>
-                {quickSwitchCourses.map((c) => {
-                  const active = c.id === subject.id
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => handleQuickSwitch(c.id)}
-                      className={cn(
-                        "w-full text-left px-2 py-1.5 rounded-sm font-mono text-xs flex items-center justify-between gap-2 cursor-pointer",
-                        active
-                          ? "bg-primary text-primary-foreground font-bold"
-                          : "hover:bg-surface-deep text-foreground",
-                        FOCUS_CLASS
-                      )}
-                    >
-                      <span className="truncate">{c.name}</span>
-                      <span className="text-[10px] opacity-80 shrink-0">{c.count} Qs</span>
-                    </button>
-                  )
-                })}
+            <button
+              type="button"
+              aria-expanded={showSubjectPopover}
+              aria-haspopup="menu"
+              onClick={() => setShowSubjectPopover((prev) => !prev)}
+              className={cn(
+                "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[44px] sm:min-h-[32px] flex-1 min-w-0 sm:flex-none sm:max-w-[220px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer",
+                FOCUS_CLASS
+              )}
+              title="Deck summary & quick switch"
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-primary border border-frame shrink-0" aria-hidden="true" />
+              <span className="truncate">{subject.name}</span>
+              <span className="text-muted-foreground shrink-0 ml-auto sm:ml-0" aria-hidden="true">▾</span>
+            </button>
+          </div>
+
+          {/* Mobile Row 2 / Desktop Middle+Right Group */}
+          <div className="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={handleCyclePreset}
+              className={cn(
+                "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[44px] sm:min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap",
+                FOCUS_CLASS
+              )}
+              title="Click to cycle study goal preset"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-status-warning shrink-0" aria-hidden="true" />
+              <span>{PRESET_LABELS[preset]}</span>
+              <RefreshCw className="w-3 h-3 text-muted-foreground shrink-0" aria-hidden="true" />
+            </button>
+
+            <div className="flex sm:hidden items-center gap-1.5">
+              <div className="ink-frame-sm bg-card/95 backdrop-blur-sm min-h-[44px] px-2.5 py-1 rounded-sm font-mono text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 text-foreground">
+                  <Flame className="w-3.5 h-3.5 text-status-danger" aria-hidden="true" />
+                  {dayStreak}D
+                </span>
+                <span className="text-muted-foreground" aria-hidden="true">·</span>
+                <span className="text-status-success">{roadmap.readinessPct}%</span>
               </div>
 
               <button
                 type="button"
-                onClick={() => {
-                  setShowSubjectPopover(false)
-                  onChangeSubject()
-                }}
+                onClick={onSwitchCohortA}
+                aria-label="Switch to Classic 7-Mode Grid (Control A)"
                 className={cn(
-                  "ink-btn-gold w-full py-2 px-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.1em] cursor-pointer",
+                  "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-sm font-mono text-[11px] font-bold inline-flex items-center justify-center cursor-pointer",
                   FOCUS_CLASS
                 )}
+                title="Compare against Classic 7-Mode Grid (Control A)"
               >
-                Open Full Subject Library →
+                <Repeat className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </button>
             </div>
-          )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="ink-frame-sm bg-card/95 backdrop-blur-sm min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold flex items-center gap-1.5">
+        {/* Desktop Right Group */}
+        <div className="hidden sm:flex items-center gap-2 shrink-0">
+          <div className="ink-frame-sm bg-card/95 backdrop-blur-sm min-h-[32px] px-3 py-1.5 rounded-sm font-mono text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
             <span className="inline-flex items-center gap-1 text-foreground">
               <Flame className="w-3.5 h-3.5 text-status-danger" aria-hidden="true" />
               {dayStreak}D
@@ -450,15 +427,87 @@ export function RoadmapHomeView({
             onClick={onSwitchCohortA}
             aria-label="Switch to Classic 7-Mode Grid (Control A)"
             className={cn(
-              "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[32px] min-w-[32px] px-2.5 py-1 sm:py-1.5 rounded-sm font-mono text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer",
+              "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[32px] min-w-[32px] px-2.5 py-1.5 rounded-sm font-mono text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap",
               FOCUS_CLASS
             )}
             title="Compare against Classic 7-Mode Grid (Control A)"
           >
             <Repeat className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Classic (A)</span>
+            <span>Classic (A)</span>
           </button>
         </div>
+
+        {/* In-Place Deck Info & Quick-Switcher Popover (never ambushes away!) */}
+        {showSubjectPopover && (
+          <div
+            role="menu"
+            aria-label="Course overview and quick switcher"
+            className="absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] ink-frame bg-card rounded-sm p-3.5 z-[60] space-y-3 animate-ink-snap"
+          >
+            <div className="flex items-start justify-between gap-2 border-b border-frame/30 pb-2">
+              <div className="min-w-0">
+                <p className="font-serif font-bold text-sm text-foreground leading-tight break-words">
+                  {subject.name}
+                </p>
+                <p className="font-mono text-[11px] text-muted-foreground mt-0.5">
+                  {roadmap.completedCount}/{roadmap.totalCount} steps · {roadmap.completedMilestones}/{roadmap.totalMilestones} milestones
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSubjectPopover(false)}
+                aria-label="Close deck menu"
+                className={cn(
+                  "min-w-[44px] min-h-[44px] sm:min-w-[28px] sm:min-h-[28px] inline-flex items-center justify-center p-1 text-muted-foreground hover:text-foreground cursor-pointer",
+                  FOCUS_CLASS
+                )}
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="space-y-1 max-h-52 overflow-y-auto">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground px-1">
+                Quick Switch Deck
+              </p>
+              {quickSwitchCourses.map((c) => {
+                const active = c.id === subject.id
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleQuickSwitch(c.id)}
+                    className={cn(
+                      "w-full text-left min-h-[44px] sm:min-h-0 px-2 py-1.5 rounded-sm font-mono text-xs flex items-center justify-between gap-2 cursor-pointer",
+                      active
+                        ? "bg-primary text-primary-foreground font-bold"
+                        : "hover:bg-surface-deep text-foreground",
+                      FOCUS_CLASS
+                    )}
+                  >
+                    <span className="truncate">{c.name}</span>
+                    <span className="text-[10px] opacity-80 shrink-0">{c.count} Qs</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowSubjectPopover(false)
+                onChangeSubject()
+              }}
+              className={cn(
+                "ink-btn-gold w-full min-h-[44px] sm:min-h-[36px] py-2 px-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.1em] cursor-pointer",
+                FOCUS_CLASS
+              )}
+            >
+              Open Full Subject Library →
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Spacious Vertical Multi-Zone Roadmap */}
@@ -480,7 +529,7 @@ export function RoadmapHomeView({
 
       {/* Fixed Bottom-Right Floating Directive Bubble (stays in viewport while scrolling!) */}
       {selectedNode && tourPhase === "done" && (
-        <div className="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-5 z-40 flex justify-center sm:justify-end pointer-events-none">
+        <div className="fixed bottom-24 sm:bottom-20 left-3 right-3 sm:left-auto sm:right-5 z-40 flex justify-center sm:justify-end pointer-events-none">
           <div className="pointer-events-auto w-full max-w-sm">
             <RoadmapNodeBubble
               node={selectedNode}
@@ -667,7 +716,7 @@ export function RoadmapHomeView({
             onClick={scrollToActiveDoor}
             aria-label="Jump to current level"
             title="Jump to current active door"
-            className={cn("min-h-[32px] min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
           >
             <Crosshair className="w-3.5 h-3.5 text-status-warning shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Current</span>
@@ -675,14 +724,14 @@ export function RoadmapHomeView({
           <button
             type="button"
             onClick={() => setVaultNodeId(activeNode?.id ?? null)}
-            className={cn("min-h-[32px] bg-primary text-primary-foreground border-2 border-frame shadow-[2px_2px_0_hsl(var(--shadow-ink))] hover:bg-primary/90 px-2.5 py-1 rounded-sm inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] bg-primary text-primary-foreground border-2 border-frame shadow-[2px_2px_0_hsl(var(--shadow-ink))] hover:bg-primary/90 px-2.5 py-1 rounded-sm inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors", FOCUS_CLASS)}
           >
             Icons (16)
           </button>
           <button
             type="button"
             onClick={handleCycleStyle}
-            className={cn("min-h-[32px] min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center cursor-pointer shrink-0", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center cursor-pointer shrink-0", FOCUS_CLASS)}
             title="Cycle Mix / Mode SVGs / Weird Doodles"
           >
             {STYLE_LABELS[iconStyle]}
@@ -691,14 +740,14 @@ export function RoadmapHomeView({
             type="button"
             onClick={handleReroll}
             aria-label="Shuffle mood-matched icons"
-            className={cn("min-h-[32px] min-w-[32px] p-1.5 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center cursor-pointer shrink-0", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-1.5 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center cursor-pointer shrink-0", FOCUS_CLASS)}
           >
             <Dices className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onOpenQuickForge}
-            className={cn("min-h-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
           >
             <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             Subject
@@ -706,7 +755,7 @@ export function RoadmapHomeView({
           <button
             type="button"
             onClick={() => setShowModesDock(true)}
-            className={cn("min-h-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center cursor-pointer shrink-0", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center cursor-pointer shrink-0", FOCUS_CLASS)}
           >
             Modes
           </button>
@@ -716,7 +765,7 @@ export function RoadmapHomeView({
               onClick={onOpenTheme}
               aria-label="Switch color theme"
               title="Switch color theme (12 print editions)"
-              className={cn("min-h-[32px] min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
+              className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
             >
               <Palette className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Theme</span>
@@ -727,14 +776,14 @@ export function RoadmapHomeView({
             onClick={onShowStats}
             aria-label="Stats"
             title="Stats"
-            className={cn("min-h-[32px] min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
           >
             <BarChart3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Stats</span>
           </button>
           <Link
             href="/analytics"
-            className={cn("min-h-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep text-muted-foreground hover:text-foreground inline-flex items-center justify-center shrink-0", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep text-muted-foreground hover:text-foreground inline-flex items-center justify-center shrink-0", FOCUS_CLASS)}
           >
             Lab
           </Link>
@@ -743,7 +792,7 @@ export function RoadmapHomeView({
             onClick={() => startTour(true)}
             aria-label="Open 3-step roadmap tour"
             title="Replay 3-step tour"
-            className={cn("min-h-[32px] min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
+            className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
           >
             <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Tour</span>
@@ -752,12 +801,12 @@ export function RoadmapHomeView({
         </div>
       </div>
 
-      {/* Transient Feedback Toast (bottom on mobile clear of header pills, top on desktop) */}
+      {/* Transient Feedback Toast (bottom clear of 44px mobile dock, top on desktop) */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-16 sm:bottom-auto sm:top-20 left-1/2 -translate-x-1/2 z-[80] ink-stamp bg-foreground text-background border-2 border-primary px-4 py-2 text-xs shadow-ink-sm max-w-[90vw] text-center"
+          className="fixed bottom-20 sm:bottom-auto sm:top-20 left-1/2 -translate-x-1/2 z-[80] ink-stamp bg-foreground text-background border-2 border-primary px-4 py-2 text-xs shadow-ink-sm max-w-[90vw] text-center"
         >
           {toast}
         </div>

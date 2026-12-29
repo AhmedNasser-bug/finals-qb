@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { SubjectSelector } from "@/components/mold/subject/subject-selector"
 import { ShareReceiver } from "@/components/mold/subject/share-receiver"
 import {
@@ -15,6 +16,7 @@ import type { FullSubjectData } from "@/lib/mold-types"
 type SubjectsView = "loading" | "receiving" | "selecting"
 
 export default function SubjectsPage() {
+  const router = useRouter()
   const [view, setView] = useState<SubjectsView>("loading")
   const [subjects, setSubjects] = useState<FullSubjectData[]>([])
   const [sharePayload, setSharePayload] = useState<string | null>(null)
@@ -37,8 +39,8 @@ export default function SubjectsPage() {
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   function handleSubjectSelected(subject: FullSubjectData) {
-    // Use URL param so the session is bookmarkable/shareable
-    window.location.href = `/?subject=${encodeURIComponent(subject.id)}`
+    // Client transition preserves theme/providers with zero document reload flash
+    router.push(`/?subject=${encodeURIComponent(subject.id)}`)
   }
 
 
@@ -46,8 +48,7 @@ export default function SubjectsPage() {
     const updated = addSubject(subjects, incoming)
     saveSubjects(updated)
     setSubjects(updated)
-    // Navigate via URL param (subject is now persisted in localStorage)
-    window.location.href = `/?subject=${encodeURIComponent(incoming.id)}`
+    router.push(`/?subject=${encodeURIComponent(incoming.id)}`)
   }
 
 
