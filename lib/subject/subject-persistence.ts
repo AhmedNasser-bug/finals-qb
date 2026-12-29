@@ -400,6 +400,10 @@ function autoFixSubjectData(obj: Record<string, unknown>, warnings: string[]) {
       config.description = `Study subject generated for ${obj.name}.`
       warnings.push(`"config.description" was missing; generated placeholder description.`)
     }
+    if (config.studyGoal !== undefined && !VALID_STUDY_GOALS.has(config.studyGoal as string)) {
+      warnings.push(`"config.studyGoal" value "${String(config.studyGoal)}" was unrecognized; cleared to default.`)
+      delete config.studyGoal
+    }
   }
 
   // 3. Recover Questions Array
@@ -451,6 +455,13 @@ function autoFixSubjectData(obj: Record<string, unknown>, warnings: string[]) {
   autoFixTerminology(obj, warnings)
 }
 
+const VALID_STUDY_GOALS = new Set([
+  "finals_prep",
+  "concept_journey",
+  "quick_drill",
+  "full_revision",
+])
+
 function validateConfigBlock(obj: Record<string, unknown>, errors: string[]) {
   if (typeof obj.config !== "object" || obj.config === null || Array.isArray(obj.config)) {
     errors.push('Missing required object field: "config".')
@@ -463,6 +474,9 @@ function validateConfigBlock(obj: Record<string, unknown>, errors: string[]) {
   }
   if (typeof config.description !== "string" || config.description.trim() === "") {
     errors.push('"config.description" must be a non-empty string.')
+  }
+  if (config.studyGoal !== undefined && !VALID_STUDY_GOALS.has(config.studyGoal as string)) {
+    errors.push('"config.studyGoal" must be one of "finals_prep", "concept_journey", "quick_drill", or "full_revision".')
   }
 }
 

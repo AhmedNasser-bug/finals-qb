@@ -1,0 +1,136 @@
+"use client"
+
+import React from "react"
+import { X } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { MOOD_BADGE_META } from "@/lib/roadmap/roadmap-icons"
+import type { RoadmapNode } from "@/lib/roadmap/roadmap-engine"
+import { RoadmapIcon } from "@/components/mold/roadmap/roadmap-icon"
+import { formatLabel, type GameModeId, type SetupConfig } from "@/lib/mold-types"
+
+const FOCUS_CLASS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+
+interface RoadmapNodeBubbleProps {
+  node: RoadmapNode
+  isIntroCallout?: boolean
+  onStart: (mode: GameModeId, config: SetupConfig, nodeId: string) => void
+  onOpenVault: (nodeId: string) => void
+  onClose: () => void
+}
+
+export function RoadmapNodeBubble({
+  node,
+  isIntroCallout = false,
+  onStart,
+  onOpenVault,
+  onClose,
+}: RoadmapNodeBubbleProps) {
+  const meta = MOOD_BADGE_META[node.mood]
+  const sourceBadge = node.icon.source === "mode" ? "MODE SVG" : "DOODLE"
+
+  return (
+    <div
+      role="region"
+      aria-label={`Next step: ${node.title}`}
+      className="ink-frame bg-card/95 backdrop-blur-sm rounded-sm p-4 w-full max-w-sm space-y-3 animate-ink-snap"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="flex items-start gap-3">
+        <div className="w-14 h-14 rounded-sm bg-surface-deep border-2 border-frame flex items-center justify-center shrink-0 p-1">
+          <RoadmapIcon id={node.icon.id} className="w-12 h-12" />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className={cn("ink-stamp text-[10px] px-1.5 py-0.5 whitespace-nowrap", meta.badgeClass)}>
+              {meta.label}
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close step directive"
+              className={cn(
+                "p-1 rounded-sm text-muted-foreground hover:text-foreground cursor-pointer",
+                FOCUS_CLASS
+              )}
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <h3 className="font-serif font-bold text-lg leading-tight text-foreground mt-1 break-words">
+            {node.title}
+          </h3>
+          <p className="text-xs font-sans text-muted-foreground mt-0.5">
+            {isIntroCallout ? node.avatarCallout : node.actionReason}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-surface-deep border border-dashed border-frame/50 rounded-sm text-xs font-mono">
+        <span className="italic text-muted-foreground truncate">
+          &ldquo;{node.icon.quip}&rdquo;
+        </span>
+        <span className="text-[10px] font-bold text-foreground shrink-0">
+          {sourceBadge}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onStart(node.recommendedMode, node.recommendedConfig, node.id)}
+        className={cn(
+          "ink-btn-gold w-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-[0.12em] rounded-sm cursor-pointer",
+          FOCUS_CLASS
+        )}
+      >
+        Start · {formatLabel(node.recommendedMode)} ({node.estLabel}) →
+      </button>
+
+      <div className="grid grid-cols-3 gap-1.5 font-mono text-[11px] font-bold">
+        <button
+          type="button"
+          onClick={() =>
+            onStart(
+              "flashcards",
+              { ...node.recommendedConfig, timeLimitEnabled: false, hintsEnabled: true },
+              node.id
+            )
+          }
+          className={cn(
+            "ink-btn bg-surface-deep text-foreground hover:bg-secondary py-1.5 px-2 rounded-sm cursor-pointer",
+            FOCUS_CLASS
+          )}
+        >
+          Cards
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onStart(
+              "blitz",
+              { ...node.recommendedConfig, timeLimitEnabled: true, hintsEnabled: false },
+              node.id
+            )
+          }
+          className={cn(
+            "ink-btn bg-surface-deep text-foreground hover:bg-secondary py-1.5 px-2 rounded-sm cursor-pointer",
+            FOCUS_CLASS
+          )}
+        >
+          Timed
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenVault(node.id)}
+          className={cn(
+            "ink-btn bg-card text-foreground hover:bg-secondary py-1.5 px-2 rounded-sm cursor-pointer",
+            FOCUS_CLASS
+          )}
+        >
+          Swap Icon
+        </button>
+      </div>
+    </div>
+  )
+}

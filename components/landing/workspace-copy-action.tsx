@@ -41,7 +41,7 @@ export function WorkspaceCopyAction() {
     <div className="ink-frame bg-background p-5 sm:p-6 space-y-4 min-w-0 w-full">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-frame pb-3">
         <span className="font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-foreground">
-          FINALIST JSON PROMPT · $0
+          QUICK DECK STARTER · $0
         </span>
         <button
           id="copy-ai-prompt-btn"

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 
 import { PerformanceTable } from "@/components/mold/home/performance-table"
 import { GameRunner } from "@/components/mold/game/game-runner"
@@ -12,6 +12,11 @@ import { InkHingeDivider } from "@/components/mold/common/ink-ornaments"
 import { useAchievements } from "@/lib/achievement-engine"
 import { toSubjectData } from "@/lib/subject-persistence"
 import { downloadSubjectHtml, downloadSubjectPdf, downloadSubjectSolvedPdf } from "@/lib/subject/subject-sharing"
+import { resolveStudyCohort, setStudyCohortOverride } from "@/lib/study/study-cohort"
+import { getOrRecordSubjectFirstSeenMs, trackStudyEvent } from "@/lib/study/study-client"
+import { computeHakeGain } from "@/lib/study/pedagogical-metrics"
+import { buildSubjectRoadmap } from "@/lib/roadmap/roadmap-engine"
+import { computeCategoryRecallabilities } from "@/lib/game/recallability"
 
 const SubjectImporter = dynamic(
   () => import("@/components/mold/subject/subject-importer").then((mod) => mod.SubjectImporter),
@@ -22,6 +27,9 @@ const AddQuestionsWizard = dynamic(
   () => import("@/components/mold/home/add-questions-wizard").then((mod) => mod.AddQuestionsWizard),
   { ssr: false }
 )
+
+import { RoadmapHomeView } from "@/components/mold/roadmap/roadmap-home-view"
+import { QuickSubjectForgeModal } from "@/components/mold/roadmap/quick-subject-forge-modal"
 
 import { TopNavBar } from "@/components/mold/home/top-nav-bar"
 import { SideNavBar } from "@/components/mold/home/side-nav-bar"
@@ -41,6 +49,7 @@ import {
   type SetupConfig,
   type GameConfig,
   type RunRecord,
+  type StudyCohort,
 } from "@/lib/mold-types"
 import type { FullSubjectData } from "@/lib/mold-types"
 
@@ -69,12 +78,18 @@ export function HomeScreen({
   const [showGallery, setShowGallery]       = useState(false)
   const [showEncyclopedia, setShowEncyclopedia] = useState(false)
   const [showImporter, setShowImporter]     = useState(false)
+  const [showQuickForge, setShowQuickForge] = useState(false)
   const [showAiWizard, setShowAiWizard]     = useState(false)
   const [showThemeModal, setShowThemeModal] = useState(false)
   const [showLayoutModal, setShowLayoutModal] = useState(false)
+  const [cohort, setCohort] = useState<StudyCohort>("A")
+  const [cohortReady, setCohortReady] = useState(false)
+  const landedAtRef = useRef<number>(Date.now())
+  const firstDrillTrackedRef = useRef<string | null>(null)
+  const landedTrackedRef = useRef<string | null>(null)
 
   const { activeLayout } = usePageLayout()
-  const { runs, stats, recordSession, setSubjectId } = useStats()
+  const { runs, dayStreak, stats, recordSession, setSubjectId } = useStats()
   const { achievements, syncSubjectAchievements } = useAchievements()
 
   // Seed achievement definitions and synchronize subject-scoped stats on mount / subject change.
@@ -82,6 +97,26 @@ export function HomeScreen({
     setSubjectId(activeSubject.id)
     syncSubjectAchievements(activeSubject)
   }, [activeSubject.id, setSubjectId, syncSubjectAchievements])
+
+  // Resolve A/B study cohort on client mount to stay 100% hydration-safe
+  useEffect(() => {
+    const resolved = resolveStudyCohort(window.location.search)
+    setCohort(resolved)
+    setCohortReady(true)
+    landedAtRef.current = Date.now()
+    getOrRecordSubjectFirstSeenMs(activeSubject.id)
+
+    const landKey = `${activeSubject.id}:${resolved}`
+    if (landedTrackedRef.current !== landKey) {
+      landedTrackedRef.current = landKey
+      trackStudyEvent({
+        subjectId: activeSubject.id,
+        cohort: resolved,
+        eventType: "session_landed",
+        studyGoal: activeSubject.config.studyGoal,
+      })
+    }
+  }, [activeSubject.id, activeSubject.config.studyGoal])
   
   const subjectData = toSubjectData(activeSubject)
 
@@ -118,7 +153,43 @@ export function HomeScreen({
     }
   }
 
+  function recordFirstDrillIfNeeded(mode: GameModeId) {
+    if (firstDrillTrackedRef.current === activeSubject.id) return
+    firstDrillTrackedRef.current = activeSubject.id
+    trackStudyEvent({
+      subjectId: activeSubject.id,
+      cohort,
+      eventType: "first_drill_started",
+      durationMs: Math.max(0, Date.now() - landedAtRef.current),
+      mode,
+      studyGoal: activeSubject.config.studyGoal,
+    })
+  }
+
+  function handleSwitchCohort(next: StudyCohort) {
+    setStudyCohortOverride(next)
+    setCohort(next)
+  }
+
+  function handleLaunchFromRoadmap(
+    mode: GameModeId,
+    nextConfig: SetupConfig,
+    roadmapNodeId?: string
+  ) {
+    recordFirstDrillIfNeeded(mode)
+    setSelectedMode(mode)
+    setConfig(nextConfig)
+    setActiveConfig({
+      ...nextConfig,
+      mode,
+      subjectId: activeSubject.id,
+      ...(roadmapNodeId ? { roadmapNodeId } : {}),
+    })
+    setView("game")
+  }
+
   function handleInitialize() {
+    recordFirstDrillIfNeeded(selectedMode)
     const gameConfig: GameConfig = {
       ...config,
       mode: selectedMode,
@@ -135,6 +206,7 @@ export function HomeScreen({
         if (showGallery) setShowGallery(false)
         else if (showEncyclopedia) setShowEncyclopedia(false)
         else if (showImporter) setShowImporter(false)
+        else if (showQuickForge) setShowQuickForge(false)
         else if (showAiWizard) setShowAiWizard(false)
         else if (showThemeModal) setShowThemeModal(false)
         else if (showLayoutModal) setShowLayoutModal(false)
@@ -142,11 +214,11 @@ export function HomeScreen({
     }
     window.addEventListener("keydown", handleEscape)
     return () => window.removeEventListener("keydown", handleEscape)
-  }, [showGallery, showEncyclopedia, showImporter, showAiWizard, showThemeModal, showLayoutModal])
+  }, [showGallery, showEncyclopedia, showImporter, showQuickForge, showAiWizard, showThemeModal, showLayoutModal])
 
-  // Home Screen Global Hotkeys (1-7 for Modes, Enter to Initialize)
+  // Home Screen Global Hotkeys (1-7 for Modes, Enter to Initialize) — Control A only
   useEffect(() => {
-    if (view !== "home" || showGallery || showEncyclopedia || showImporter || showAiWizard) return
+    if (view !== "home" || cohort !== "A" || showGallery || showEncyclopedia || showImporter || showQuickForge || showAiWizard) return
 
     const handleHomeKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -186,10 +258,52 @@ export function HomeScreen({
 
     window.addEventListener("keydown", handleHomeKeyDown)
     return () => window.removeEventListener("keydown", handleHomeKeyDown)
-  }, [view, showGallery, showEncyclopedia, showImporter, showAiWizard, selectedMode, config, activeSubject.id])
+  }, [view, cohort, showGallery, showEncyclopedia, showImporter, showQuickForge, showAiWizard, selectedMode, config, activeSubject.id])
 
   function handleRunSaved(run: RunRecord) {
+    const prevRuns = runs
     recordSession(run)
+
+    const baselineRun = prevRuns.length > 0 ? prevRuns[prevRuns.length - 1] : null
+    const hakeGain = baselineRun ? computeHakeGain(baselineRun.score, run.score) : null
+    const firstSeenMs = getOrRecordSubjectFirstSeenMs(activeSubject.id)
+    const timeToMasterySec =
+      run.score >= 80 ? Math.max(1, Math.round((Date.now() - firstSeenMs) / 1000)) : undefined
+
+    trackStudyEvent({
+      subjectId: activeSubject.id,
+      cohort,
+      eventType: "run_completed",
+      scorePct: run.score,
+      baselineScorePct: baselineRun?.score,
+      hakeGain: hakeGain ?? undefined,
+      timeToMasterySec,
+      mode: run.mode,
+      durationMs: run.timeTaken > 0 ? run.timeTaken * 1000 : undefined,
+      studyGoal: activeSubject.config.studyGoal,
+    })
+
+    // Detect milestone unlock delta for roadmap analytics
+    try {
+      const recallMap = computeCategoryRecallabilities(
+        activeSubject.questions,
+        activeSubject.id,
+        subjectData.categories
+      )
+      const before = buildSubjectRoadmap(activeSubject, prevRuns, recallMap)
+      const after = buildSubjectRoadmap(activeSubject, [run, ...prevRuns], recallMap)
+      if (after.completedCount > before.completedCount) {
+        trackStudyEvent({
+          subjectId: activeSubject.id,
+          cohort,
+          eventType: "milestone_unlocked",
+          nodeIndex: after.completedCount - 1,
+          studyGoal: activeSubject.config.studyGoal,
+        })
+      }
+    } catch {
+      // non-fatal analytics guard
+    }
   }
 
   function handleReturnHome() {
@@ -199,6 +313,7 @@ export function HomeScreen({
 
   function handleImport(subject: FullSubjectData) {
     setShowImporter(false)
+    setShowQuickForge(false)
     onAddSubject(subject)
   }
 
@@ -222,6 +337,57 @@ export function HomeScreen({
     : activeLayout.id === "split-terminal"
       ? "hidden sm:flex lg:hidden"
       : "hidden sm:flex md:hidden"
+
+  const isRoadmapView = cohortReady && cohort === "B" && view === "home"
+
+  if (isRoadmapView) {
+    return (
+      <>
+        <main className="min-h-screen tex-surface text-foreground px-3.5 sm:px-6 py-3 flex flex-col">
+          <div className="max-w-5xl mx-auto w-full flex-1 flex flex-col">
+            <RoadmapHomeView
+              subject={activeSubject}
+              runs={runs}
+              dayStreak={dayStreak}
+              onLaunchSession={handleLaunchFromRoadmap}
+              onChangeSubject={onChangeSubject}
+              onOpenQuickForge={() => setShowQuickForge(true)}
+              onShowStats={() => setView("stats")}
+              onSwitchCohortA={() => handleSwitchCohort("A")}
+            />
+          </div>
+        </main>
+
+        {showQuickForge && (
+          <QuickSubjectForgeModal
+            existingIds={allSubjectIds}
+            onCreated={handleImport}
+            onOpenFullImporter={() => {
+              setShowQuickForge(false)
+              setShowImporter(true)
+            }}
+            onClose={() => setShowQuickForge(false)}
+          />
+        )}
+
+        {showImporter && (
+          <SubjectImporter
+            onImport={handleImport}
+            onCancel={() => setShowImporter(false)}
+            existingIds={allSubjectIds}
+          />
+        )}
+
+        {showThemeModal && (
+          <ThemeSwitcherModal onClose={() => setShowThemeModal(false)} />
+        )}
+
+        {showLayoutModal && (
+          <LayoutSwitcherModal onClose={() => setShowLayoutModal(false)} />
+        )}
+      </>
+    )
+  }
 
   return (
     <>
@@ -276,6 +442,13 @@ export function HomeScreen({
           className={`${quickToolsVisibilityClass} flex-wrap items-center justify-between gap-2 mb-5 px-3 py-2 ink-frame-sm bg-surface-deep rounded-sm font-mono text-[10px] font-bold uppercase tracking-[0.12em]`}
         >
             <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleSwitchCohort("B")}
+                className="ink-btn-gold px-2.5 py-1 rounded-sm cursor-pointer focus-ring"
+              >
+                Try Roadmap (B)
+              </button>
               <button
                 type="button"
                 onClick={() => setShowEncyclopedia(true)}
@@ -333,6 +506,7 @@ export function HomeScreen({
               description={activeSubject.config.description}
               runCount={runs.length}
               visualAccuracyPct={visualAccuracyPct}
+              onSwitchToRoadmap={() => handleSwitchCohort("B")}
             />
 
             <MainContentGrid
@@ -376,6 +550,18 @@ export function HomeScreen({
         <EncyclopediaOverlay
           subject={activeSubject}
           onClose={() => setShowEncyclopedia(false)}
+        />
+      )}
+
+      {showQuickForge && (
+        <QuickSubjectForgeModal
+          existingIds={allSubjectIds}
+          onCreated={handleImport}
+          onOpenFullImporter={() => {
+            setShowQuickForge(false)
+            setShowImporter(true)
+          }}
+          onClose={() => setShowQuickForge(false)}
         />
       )}
 

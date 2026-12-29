@@ -19,18 +19,16 @@ export const LANDING_SCENES: SceneMeta[] = [
   { id: "s-09", idx: 8, tempo: 150, label: "09 / 09 · FINALS READY", railTitle: "09 · Finals Ready", inverted: true },
 ]
 
-export const QUICKSTART_AI_PROMPT = `Generate a valid Finalist FullSubjectData JSON object for "[YOUR COURSE]".
-Keys: id (kebab-case), name, config { title, description, version: "1.0" }, questions[], flashcards[], terminology{}, achievements[].
-Each question: id, type ("MCQ" | "TrueFalse"), difficulty ("Easy" | "Medium" | "Hard"), category, question, options (4 equal-length A-D), answer, hint, explanation. Use $$...$$ for KaTeX and optional Mermaid in "diagram".`
+export const QUICKSTART_AI_PROMPT = `Help me turn my course notes for "[YOUR COURSE]" into a clean practice deck with balanced multiple-choice questions, hints, concise explanations, and quick revision flashcards.`
 
 export const STUDY_MODES_LIST = [
-  { name: "Speedrun", tag: "5:00 CLOCK", desc: "Fixed countdown pressure against the full bank." },
-  { name: "Blitz", tag: "2:00 SPRINT", desc: "Rapid-fire 20-item daily cognitive warm-up." },
-  { name: "Hardcore", tag: "HARD ONLY", desc: "Strips easy stems so only edge cases remain." },
-  { name: "Survival", tag: "15s -> 5s", desc: "3 lives with progressive per-question compression." },
-  { name: "Practice", tag: "UNTIMED", desc: "Isolate weak syllabus categories with Socratic hints." },
-  { name: "Flashcards", tag: "SM-2 + CHI", desc: "Spaced retrieval tuned to >7,000 ms hesitation." },
-  { name: "Full Revision", tag: "1..N ORDER", desc: "Deterministic exam-order coverage audit." },
+  { name: "Speedrun", tag: "TIMED RUN", desc: "Fixed countdown pressure against the full bank." },
+  { name: "Blitz", tag: "QUICK SPRINT", desc: "Rapid-fire daily cognitive warm-up." },
+  { name: "Hardcore", tag: "HARD ONLY", desc: "Strips easy stems so only tough edge cases remain." },
+  { name: "Survival", tag: "3 LIVES", desc: "Escalating exam tension with limited mistakes." },
+  { name: "Practice", tag: "UNTIMED", desc: "Isolate weak syllabus chapters with guided hints." },
+  { name: "Flashcards", tag: "ADAPTIVE", desc: "Smart review scheduling tuned to your recall pace." },
+  { name: "Full Revision", tag: "ORDERED", desc: "Complete syllabus coverage from basics to finals." },
 ]
 
 export const PRELOADED_COURSES = [
@@ -65,7 +63,7 @@ export const PRICING_ROWS: PricingMatrixRow[] = [
   },
   {
     feature: "Best for",
-    core: "BYO JSON & preloaded banks",
+    core: "Self-imported & starter decks",
     monthly: "Finals-week cramming",
     yearly: "Full-year degree prep",
     lifetime: "Multi-year & board exams",
@@ -79,14 +77,14 @@ export const PRICING_ROWS: PricingMatrixRow[] = [
   },
   {
     feature: "One-click AI exam synthesis",
-    core: "BYO prompt",
+    core: "Bring your own",
     monthly: "Unlimited",
     yearly: "Unlimited",
     lifetime: "Unlimited",
   },
   {
-    feature: "Automated KaTeX & Mermaid decks",
-    core: "Manual JSON",
+    feature: "Math equations & visual diagrams",
+    core: "Starter support",
     monthly: "Included",
     yearly: "Included",
     lifetime: "Included",
@@ -111,30 +109,30 @@ export const LANDING_FAQS: LandingFaqItem[] = [
     id: "faq-free",
     question: "How does pricing work?",
     answer:
-      "The core Finalist engine is free forever with zero account wall. All 7 game modes, all 11 preloaded courses (848 questions and 324 flashcards), SM-2 flashcards, and unlimited BYO JSON imports cost $0. Finalist AI Pass is strictly optional for one-click server-side AI syllabus generation.",
+      "The core Finalist workspace is free forever with zero account wall. All 7 study modes, all 11 starter courses (848 questions and 324 flashcards), adaptive review cards, and custom imports cost $0. Finalist AI Pass is optional for one-click automated course deck creation.",
   },
   {
     id: "faq-start",
     question: "How fast can I turn my lecture notes into a mock exam?",
     answer:
-      "Copy our one-line JSON prompt, paste it with your syllabus into ChatGPT, Claude, or Gemini, and drop the result into the importer at /subjects. Finalist validates every question, hint, equation, and Mermaid diagram live in your browser.",
+      "Pick a course name and goal in our 2-step deck creator, bring your notes or AI-drafted deck into /subjects, and start rehearsing right away.",
   },
   {
     id: "faq-storage",
     question: "Where is my study progress stored?",
     answer:
-      "Everything runs local-first inside your browser storage for instant zero-latency transitions. Your imported banks, run grades, streaks, and SM-2 retention states stay private on your device.",
+      "Your decks, grades, and daily streaks stay private right on your device for instant, distraction-free study sessions.",
   },
   {
     id: "faq-stem",
     question: "Does Finalist support math proofs, diagrams, and Arabic RTL?",
     answer:
-      "Yes. Questions natively render KaTeX equations, safe code traces, and strict-sandbox Mermaid flowcharts and state machines, alongside full Arabic RTL subject support.",
+      "Yes. Questions cleanly render equations, code traces, interactive study diagrams, and full Arabic right-to-left courses.",
   },
   {
     id: "faq-share",
     question: "Can I share a generated bank with classmates?",
     answer:
-      "Yes. Export any course as a compressed #share= URL or downloadable JSON file. Anyone who opens the link imports the exact deck in one click without signing up.",
+      "Yes. Generate a single share link or downloadable course packet so classmates can open the exact deck in one click without signing up.",
   },
 ]

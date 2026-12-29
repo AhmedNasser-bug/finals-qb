@@ -400,6 +400,7 @@ function GameRunnerInner({
         streak: state.bestStreak,
         grade: calculateGrade(accuracyPctValue),
         selectedCategory: config.selectedCategory,
+        ...(config.roadmapNodeId ? { roadmapNodeId: config.roadmapNodeId } : {}),
       }
 
       onRunSaved?.(run)

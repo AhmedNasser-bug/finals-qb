@@ -449,7 +449,7 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
                 className="ink-btn w-full flex items-center justify-between gap-3 bg-background text-foreground px-4 py-3 font-mono text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 <span>Robotics Engineering</span>
-                <span className="text-muted-foreground shrink-0">160 Qs · KaTeX</span>
+                <span className="text-muted-foreground shrink-0">160 Qs · Math &amp; Proofs</span>
               </Link>
 
               <Link
@@ -464,7 +464,7 @@ export function FoldEngine({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="mt-5 pt-4 border-t border-frame/20 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
-              <span>LOCAL-FIRST · NO SIGN-UP REQUIRED</span>
+              <span>PRIVATE ON YOUR DEVICE · NO SIGN-UP</span>
               <Link
                 href="/guide"
                 onClick={() => setModalOpen(false)}

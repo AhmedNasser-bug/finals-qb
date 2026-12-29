@@ -50,6 +50,16 @@ export interface Terminology {
   [category: string]: TerminologyEntry[]
 }
 
+export type StudyGoalPreset =
+  | "finals_prep"
+  | "concept_journey"
+  | "quick_drill"
+  | "full_revision"
+
+export type StudyCohort = "A" | "B"
+
+export type RoadmapViewStyle = "map" | "zen"
+
 // Full subject payload — matches the provided SubjectData contract
 export interface FullSubjectData {
   id: string
@@ -60,6 +70,7 @@ export interface FullSubjectData {
     themeColor?: string
     version?: string
     storageKey?: string
+    studyGoal?: StudyGoalPreset
   }
   questions: Question[]
   flashcards: Flashcard[]
@@ -125,6 +136,7 @@ export interface GameConfig {
   selectedCategory: string | null // practice mode only
   subjectId: string
   difficulty?: string
+  roadmapNodeId?: string
 }
 
 // ─── Core Types for MOLD V2 ─────────────────────────────────────────────────
@@ -164,6 +176,7 @@ export interface RunRecord {
   streak: number
   grade: LetterGrade
   selectedCategory?: string | null // optional category targeted in practice mode
+  roadmapNodeId?: string
 }
 
 export interface AggregateStats {

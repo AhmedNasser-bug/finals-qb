@@ -31,4 +31,5 @@ next-env.d.ts
 
 # project specific ignored dirs
 /Material/
+/.study-analytics/
 

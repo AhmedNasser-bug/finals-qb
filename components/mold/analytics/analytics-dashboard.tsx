@@ -42,8 +42,9 @@ import { loadSubjects } from "@/lib/subject-persistence"
 import { PRELOADED_COURSES } from "@/components/landing/landing-data"
 import type { CognitiveTelemetryEvent } from "@/lib/telemetry/telemetry-types"
 import { formatLabel, gradeColor, modeLabel, type RunRecord } from "@/lib/mold-types"
+import { PedagogicalStudyPanel } from "@/components/mold/analytics/pedagogical-study-panel"
 
-type ActiveTab = "clarity" | "lighthouse" | "stream"
+type ActiveTab = "clarity" | "lighthouse" | "stream" | "pedagogical"
 
 const FOCUS_CLASS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
@@ -52,6 +53,7 @@ const ANALYTICS_TABS: ReadonlyArray<{ id: ActiveTab; label: string; isStream?: b
   { id: "clarity", label: "1. BEHAVIORAL RUM (CLARITY)" },
   { id: "lighthouse", label: "2. GOOGLE LIGHTHOUSE AUDIT" },
   { id: "stream", label: "3. LIVE EVENT STREAM", isStream: true },
+  { id: "pedagogical", label: "4. PEDAGOGICAL & A/B STUDY" },
 ]
 
 function getScoreStatusMeta(score: number) {
@@ -1160,6 +1162,11 @@ export function AnalyticsDashboard() {
               </div>
             )}
           </div>
+        )}
+
+        {/* TAB 4: PEDAGOGICAL EFFECTIVENESS & A/B STUDY */}
+        {activeTab === "pedagogical" && (
+          <PedagogicalStudyPanel selectedSubject={selectedSubject} />
         )}
       </main>
     </div>

@@ -162,8 +162,8 @@ export function LandingPage() {
                   Pure focus.
                 </h2>
                 <p className="text-base text-background/75 leading-relaxed">
-                  No loading spinners between stems. Local-first state responds on the exact
-                  keystroke: press 1 to 4, verify the kernel diagram, and race the 00:48 clock.
+                  No loading spinners between questions. Tap or press 1 to 4, check the
+                  explanation, and race the 00:48 clock.
                 </p>
                 <div className="pt-2">
                   <Link
@@ -205,7 +205,7 @@ export function LandingPage() {
                   </div>
 
                   <div className="pt-2 border-t border-background/20 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-background/70">
-                    <span>LATENCY LOGGED: 1,420 MS · OPTIMAL</span>
+                    <span>STREAK ACTIVE · 7 IN A ROW</span>
                     <span className="bg-primary text-primary-foreground px-1.5 py-0.5 font-bold">
                       GRADE PACE: S+
                     </span>
@@ -217,7 +217,7 @@ export function LandingPage() {
         </div>
 
         {/* ==========================================================
-            SCENE 03 · KEEP YOURS (PAPER DEEP - JSON OWNERSHIP)
+            SCENE 03 · KEEP YOURS (PAPER DEEP - PORTABLE COURSE PACKS)
             ========================================================== */}
         <div
           id="s-03"
@@ -236,32 +236,29 @@ export function LandingPage() {
               data-depth="-0.18"
               aria-hidden="true"
             >
-              JSON
+              DECK
             </div>
 
             <div className="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-6 min-w-0 p-layer order-2 lg:order-1" data-depth="-0.08">
                 <div className="ink-frame bg-background p-5 sm:p-7 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-frame pb-3 font-mono text-[11px] font-bold tracking-[0.14em] uppercase">
-                    <span>SCHEMA: FULLSUBJECTDATA</span>
+                    <span>ARCHIVAL COURSE PACK</span>
                     <span className="bg-primary text-primary-foreground px-2 py-0.5 border border-frame">
-                      LOCAL STORAGE
+                      YOUR DEVICE
                     </span>
                   </div>
 
-                  <pre className="font-mono text-xs leading-relaxed text-foreground overflow-x-auto m-0">
-{`{
-  "id": "system-programming",
-  "questions": [ 200 stems + Mermaid ],
-  "flashcards": [ 42 SM-2 items ],
-  "terminology": { 21 categories },
-  "achievements": [ unlocked locally ]
-}`}
-                  </pre>
+                  <ul className="font-mono text-xs leading-relaxed text-foreground space-y-2 m-0 list-none p-0">
+                    <li>• 200 Exam Practice Questions + Visuals</li>
+                    <li>• 42 Guided Active-Recall Flashcards</li>
+                    <li>• 21 Chapter Glossaries &amp; Summaries</li>
+                    <li>• Streaks, Grades &amp; Printable Packets</li>
+                  </ul>
 
                   <div className="pt-3 border-t-2 border-frame flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
                     <span>ZERO VENDOR LOCK-IN</span>
-                    <span>EXPORT JSON ANYTIME</span>
+                    <span>PORTABLE EXPORT</span>
                   </div>
                 </div>
               </div>
@@ -276,9 +273,8 @@ export function LandingPage() {
                   Forever.
                 </h2>
                 <p className="text-base text-muted-foreground leading-relaxed">
-                  No paywalled flashcard hostage tricks. Every course is a clean, inspectable
-                  JSON file stored right inside your browser so your exam archive survives any
-                  semester.
+                  No paywalled flashcard hostage tricks. Every course stays in a portable,
+                  offline-ready study pack so your exam archive survives every semester.
                 </p>
                 <div className="pt-2">
                   <Link
@@ -286,7 +282,7 @@ export function LandingPage() {
                     href="/subjects"
                     className="ink-btn inline-block bg-background text-foreground font-mono text-xs font-bold tracking-[0.14em] uppercase px-5 py-3 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                   >
-                    Open JSON Importer →
+                    Open Course Library →
                   </Link>
                 </div>
               </div>
@@ -314,7 +310,7 @@ export function LandingPage() {
               data-depth="-0.20"
               aria-hidden="true"
             >
-              #SHARE
+              SHARE
             </div>
 
             <div className="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -326,11 +322,8 @@ export function LandingPage() {
                   One link equips the lecture hall.
                 </h2>
                 <p className="text-base text-background/75 leading-relaxed">
-                  Compress a 200-question deck into a self-contained{" "}
-                  <code className="text-background underline decoration-primary decoration-2 underline-offset-2">
-                    #share=
-                  </code>{" "}
-                  URL or downloadable JSON file. Classmates open the link and drill offline in one click.
+                  Share an entire 200-question course deck with one simple link or printable
+                  packet. Classmates open it and start drilling in one tap.
                 </p>
               </div>
 
@@ -354,13 +347,13 @@ export function LandingPage() {
 
                   <div className="space-y-3 min-w-0 w-full">
                     <span className="inline-block font-mono text-[10px] font-bold tracking-[0.16em] uppercase bg-primary text-primary-foreground px-2 py-0.5">
-                      ZERO-BACKEND HANDOFF
+                      CLASSROOM SHARE LINK
                     </span>
                     <p className="font-mono text-xs text-background/85 break-all m-0 border border-background/25 p-3">
-                      /subjects#share=eJx9kMtqwzAQRX9l0NoW...
+                      finalist.study/shared/cs310-study-pack
                     </p>
                     <p className="font-mono text-[11px] text-background/65 m-0">
-                      BUILD ONCE · VALIDATED ON IMPORT · SHARE LINK READY
+                      BUILD ONCE · ONE-CLICK ACCESS · NO SIGN-UP REQUIRED
                     </p>
                   </div>
                 </div>
@@ -370,7 +363,7 @@ export function LandingPage() {
         </div>
 
         {/* ==========================================================
-            SCENE 05 · FOCUS & PRINT (PAPER - KATEX, MERMAID, RTL, A4)
+            SCENE 05 · FOCUS & PRINT (PAPER - MATH, DIAGRAMS, RTL, A4)
             ========================================================== */}
         <div
           id="s-05"
@@ -400,10 +393,10 @@ export function LandingPage() {
                       STEM MATH
                     </span>
                     <p className="font-mono text-sm font-bold text-foreground m-0">
-                      R(t) = e^(-t / S)
+                      ∫ f(x) dx = F(b) − F(a)
                     </p>
                     <p className="text-xs text-muted-foreground m-0">
-                      KaTeX equations + strict Mermaid diagrams.
+                      Crisp math notation &amp; interactive study diagrams.
                     </p>
                   </div>
 
@@ -449,7 +442,7 @@ export function LandingPage() {
         </div>
 
         {/* ==========================================================
-            SCENE 06 · ANY AI $0 (PAPER DEEP - PROMPT IMPORTER)
+            SCENE 06 · ANY AI $0 (PAPER DEEP - QUICK DECK STARTER)
             ========================================================== */}
         <div
           id="s-06"
@@ -477,12 +470,11 @@ export function LandingPage() {
                   {"//"} SCENE 06 · ANY AI $0
                 </p>
                 <h2 className="font-serif font-black text-4xl sm:text-5xl text-foreground leading-[1.05]">
-                  Bring your own AI. Pay zero.
+                  Bring your own notes. Start in seconds.
                 </h2>
                 <p className="text-base text-muted-foreground leading-relaxed">
-                  Copy this schema prompt into ChatGPT, Claude, or Gemini alongside your lecture
-                  slides. Paste the JSON back into Finalist and start drilling in under sixty
-                  seconds.
+                  Use our quick starter prompt with your favorite study assistant or import your
+                  own slides into the 2-step deck creator.
                 </p>
               </div>
 

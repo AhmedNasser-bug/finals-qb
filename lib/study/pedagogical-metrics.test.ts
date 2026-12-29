@@ -1,0 +1,55 @@
+import { describe, it } from "node:test"
+import assert from "node:assert/strict"
+import {
+  computeHakeGain,
+  computePedagogicalSummary,
+  formatStudyCsv,
+  formatStudyLatexTable,
+} from "./pedagogical-metrics.ts"
+import type { StudyEvent } from "./study-types.ts"
+
+const SAMPLE_EVENTS: StudyEvent[] = [
+  { id: "e1", participantId: "user-a-0001", cohort: "A", subjectId: "hci", eventType: "session_landed", ts: "2026-12-28T10:00:00.000Z" },
+  { id: "e2", participantId: "user-a-0001", cohort: "A", subjectId: "hci", eventType: "first_drill_started", ts: "2026-12-28T10:00:40.000Z", durationMs: 40_000 },
+  { id: "e3", participantId: "user-a-0001", cohort: "A", subjectId: "hci", eventType: "run_completed", ts: "2026-12-28T10:03:00.000Z", scorePct: 50 },
+  { id: "e4", participantId: "user-a-0001", cohort: "A", subjectId: "hci", eventType: "run_completed", ts: "2026-12-28T10:09:00.000Z", scorePct: 70 },
+  { id: "e5", participantId: "user-a-0002", cohort: "A", subjectId: "hci", eventType: "run_completed", ts: "2026-12-28T10:05:00.000Z", scorePct: 60 },
+
+  { id: "e6", participantId: "user-b-0001", cohort: "B", subjectId: "hci", eventType: "session_landed", ts: "2026-12-28T11:00:00.000Z" },
+  { id: "e7", participantId: "user-b-0001", cohort: "B", subjectId: "hci", eventType: "first_drill_started", ts: "2026-12-28T11:00:10.000Z", durationMs: 10_000 },
+  { id: "e8", participantId: "user-b-0001", cohort: "B", subjectId: "hci", eventType: "run_completed", ts: "2026-12-28T11:02:00.000Z", scorePct: 50 },
+  { id: "e9", participantId: "user-b-0001", cohort: "B", subjectId: "hci", eventType: "run_completed", ts: "2026-12-28T11:04:00.000Z", scorePct: 85 },
+  { id: "e10", participantId: "user-b-0001", cohort: "B", subjectId: "hci", eventType: "milestone_unlocked", ts: "2026-12-28T11:04:01.000Z", nodeIndex: 1 },
+  { id: "e11", participantId: "user-b-0002", cohort: "B", subjectId: "hci", eventType: "run_completed", ts: "2026-12-28T11:06:00.000Z", scorePct: 90 },
+]
+
+describe("pedagogical metrics aggregation", () => {
+  it("computes normalized Hake gain accurately", () => {
+    assert.equal(computeHakeGain(50, 80), 0.6)
+    assert.equal(computeHakeGain(100, 100), 0)
+  })
+
+  it("aggregates A/B cohorts, record mastery time, progress rate, and Cohen's d", () => {
+    const summary = computePedagogicalSummary(SAMPLE_EVENTS)
+    assert.equal(summary.totalParticipants, 4)
+    assert.equal(summary.cohorts.A.medianTimeToFirstDrillMs, 40_000)
+    assert.equal(summary.cohorts.B.medianTimeToFirstDrillMs, 10_000)
+    assert.equal(summary.deltas.timeToFirstDrillDeltaPct, -75)
+    assert.equal(summary.cohorts.A.meanHakeGain, 0.4)
+    assert.equal(summary.cohorts.B.meanHakeGain, 0.7)
+    assert.equal(summary.recordMasterySec, 240)
+    assert.ok(summary.deltas.cohensD !== null && summary.deltas.cohensD > 0)
+  })
+
+  it("exports valid IEEE LaTeX table and zero-PII CSV", () => {
+    const summary = computePedagogicalSummary(SAMPLE_EVENTS)
+    const tex = formatStudyLatexTable(summary)
+    assert.match(tex, /\\begin\{table\}/)
+    assert.match(tex, /Control \(A\)/)
+    assert.match(tex, /Roadmap \(B\)/)
+
+    const csv = formatStudyCsv(SAMPLE_EVENTS)
+    assert.match(csv, /^id,participantId,cohort,subjectId,eventType/)
+    assert.equal(csv.split("\n").length, SAMPLE_EVENTS.length + 1)
+  })
+})
