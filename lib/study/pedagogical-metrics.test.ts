@@ -50,6 +50,65 @@ describe("pedagogical metrics aggregation", () => {
 
     const csv = formatStudyCsv(SAMPLE_EVENTS)
     assert.match(csv, /^id,participantId,cohort,subjectId,eventType/)
+    assert.match(csv.split("\n")[0], /achievementId,isSecret$/)
     assert.equal(csv.split("\n").length, SAMPLE_EVENTS.length + 1)
+  })
+
+  it("computes achievement effectiveness metrics accurately and handles zero events", () => {
+    const empty = computePedagogicalSummary([])
+    assert.equal(empty.achievements.totalUnlocks, 0)
+    assert.equal(empty.achievements.secretUnlocks, 0)
+    assert.equal(empty.achievements.galleryOpens, 0)
+    assert.equal(empty.achievements.uniqueUnlockers, 0)
+    assert.equal(empty.achievements.unlockParticipationRatePct, 0)
+    assert.equal(empty.achievements.continuationRateAfterUnlockPct, null)
+    assert.equal(empty.achievements.baselineContinuationRatePct, null)
+    assert.equal(empty.achievements.meanRunsWithUnlock, null)
+    assert.equal(empty.achievements.meanRunsWithoutUnlock, null)
+    assert.equal(empty.achievements.medianTimeToFirstUnlockSec, null)
+
+    const withAchievements: StudyEvent[] = [
+      ...SAMPLE_EVENTS,
+      {
+        id: "ea1",
+        participantId: "user-b-0001",
+        cohort: "B",
+        subjectId: "hci",
+        eventType: "achievement_unlocked",
+        achievementId: "first-run",
+        isSecret: false,
+        ts: "2026-12-28T11:02:10.000Z",
+      },
+      {
+        id: "ea2",
+        participantId: "user-b-0001",
+        cohort: "B",
+        subjectId: "hci",
+        eventType: "achievement_unlocked",
+        achievementId: "secret-comeback-shield",
+        isSecret: true,
+        ts: "2026-12-28T11:04:10.000Z",
+      },
+      {
+        id: "ea3",
+        participantId: "user-b-0001",
+        cohort: "B",
+        subjectId: "hci",
+        eventType: "achievement_gallery_opened",
+        ts: "2026-12-28T11:04:20.000Z",
+      },
+    ]
+
+    const summary = computePedagogicalSummary(withAchievements)
+    assert.equal(summary.achievements.totalUnlocks, 2)
+    assert.equal(summary.achievements.secretUnlocks, 1)
+    assert.equal(summary.achievements.galleryOpens, 1)
+    assert.equal(summary.achievements.uniqueUnlockers, 1)
+    assert.equal(summary.achievements.unlockParticipationRatePct, 25)
+    assert.equal(summary.achievements.continuationRateAfterUnlockPct, 100)
+    assert.equal(summary.achievements.baselineContinuationRatePct, 33)
+    assert.equal(summary.achievements.meanRunsWithUnlock, 2)
+    assert.equal(summary.achievements.meanRunsWithoutUnlock, 1.33)
+    assert.equal(summary.achievements.medianTimeToFirstUnlockSec, 130)
   })
 })

@@ -89,6 +89,7 @@ export function GameRunner({ config, subject, runs, onReturnHome, onRunComplete,
               <FlashcardSession
                 config={activeConfig}
                 subject={subject}
+                runs={runs}
                 onRunSaved={onRunSaved}
                 onReturnHome={onReturnHome}
               />
@@ -136,7 +137,6 @@ function GameRunnerInner({
   onReDrillMistakes,
   config,
   runs,
-  showUnlocks,
   subject,
 }: InnerProps) {
   const {
@@ -149,7 +149,7 @@ function GameRunnerInner({
     useHint,
     accuracyPct,
   } = useGameEngine()
-  const { onGameComplete } = useAchievements()
+  const { onGameComplete, onMidRunProgress } = useAchievements()
   const { recordSession } = useStreak()
   const { isOpen: isCheatSheetOpen, setIsOpen: setCheatSheetOpen, addEntry, toggleCheatSheet, clearEntries } = useCheatSheet()
   const { setQuizActive } = useGraphics()
@@ -161,6 +161,7 @@ function GameRunnerInner({
 
   const processedQuestionsRef = useRef<Record<number, boolean>>({})
   const completionProcessedRef = useRef(false)
+  const midRunCheckedStreakRef = useRef(0)
   const {
     showHint,
     setShowHint,
@@ -188,8 +189,16 @@ function GameRunnerInner({
   useEffect(() => {
     if (state.currentIndex === 0 && !state.isRevealed) {
       processedQuestionsRef.current = {}
+      midRunCheckedStreakRef.current = 0
     }
   }, [state.currentIndex, state.isRevealed])
+
+  useEffect(() => {
+    if (!state.isRevealed || state.streak <= 0 || state.phase === "complete") return
+    if (state.streak <= midRunCheckedStreakRef.current) return
+    midRunCheckedStreakRef.current = state.streak
+    void onMidRunProgress(state)
+  }, [state, onMidRunProgress])
 
   const handleSelectOption = (opt: string) => {
     playKeyClick()
@@ -279,11 +288,11 @@ function GameRunnerInner({
       logger.warn("Failed to persist question retention updates:", err)
     }
 
-    onGameComplete(state, [...runs, run]).then((unlocked) => {
-      if (unlocked.length > 0) showUnlocks(unlocked)
+    // AchievementProvider pushes unlocks directly to root GlobalAchievementToasts
+    onGameComplete(state, [...runs, run]).then(() => {
       onRunComplete?.()
     })
-  }, [state, runs, subject, config.selectedCategory, config.roadmapNodeId, recordSession, onRunSaved, onGameComplete, showUnlocks, onRunComplete])
+  }, [state, runs, subject, config.selectedCategory, config.roadmapNodeId, recordSession, onRunSaved, onGameComplete, onRunComplete])
 
   if (state.phase === "complete") {
     return (

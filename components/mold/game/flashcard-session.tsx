@@ -2,20 +2,24 @@
 
 import * as React from "react"
 import { FlashcardScreen } from "@/components/mold/flashcard/flashcard-screen"
+import { useAchievements } from "@/lib/achievement-engine"
 import { uuid } from "@/lib/crypto-utils"
 import type { FullSubjectData, GameConfig, RunRecord } from "@/lib/mold-types"
 
 export function FlashcardSession({
   config,
   subject,
+  runs = [],
   onRunSaved,
   onReturnHome,
 }: {
   config: GameConfig
   subject: FullSubjectData
+  runs?: RunRecord[]
   onRunSaved?: (run: RunRecord) => void
   onReturnHome: () => void
 }) {
+  const { onFlashcardComplete } = useAchievements()
   const scopedCards = config.selectedCategory
     ? subject.flashcards.filter((c) => {
         if (c.category !== config.selectedCategory) return false
@@ -48,6 +52,7 @@ export function FlashcardSession({
           ...(config.roadmapNodeId ? { roadmapNodeId: config.roadmapNodeId } : {}),
         }
         onRunSaved?.(fcRun)
+        void onFlashcardComplete(subject.id, finalCards.length, [...runs, fcRun])
         onReturnHome()
       }}
       onReturnHome={onReturnHome}

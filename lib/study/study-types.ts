@@ -8,6 +8,8 @@ export const STUDY_EVENT_TYPES = [
   "subject_created",
   "run_completed",
   "milestone_unlocked",
+  "achievement_unlocked",
+  "achievement_gallery_opened",
   "ux_friction",
 ] as const
 
@@ -58,6 +60,8 @@ export const StudyEventSchema = z
     mode: z.enum(STUDY_MODES).optional(),
     studyGoal: z.enum(STUDY_GOALS).optional(),
     createMethod: z.enum(CREATE_METHODS).optional(),
+    achievementId: z.string().min(1).max(64).regex(/^[a-zA-Z0-9_-]+$/).optional(),
+    isSecret: z.boolean().optional(),
   })
   .strip()
 

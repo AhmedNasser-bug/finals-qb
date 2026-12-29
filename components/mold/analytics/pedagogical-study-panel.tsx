@@ -24,6 +24,7 @@ import {
 } from "@/lib/study/pedagogical-metrics"
 import type { StudyEvent, StudyStorageBackend } from "@/lib/study/study-types"
 import { formatLabel } from "@/lib/mold-types"
+import { AchievementEffectivenessCard } from "@/components/mold/analytics/achievement-effectiveness-card"
 
 const FOCUS_CLASS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
@@ -330,6 +331,8 @@ export function PedagogicalStudyPanel({ selectedSubject }: PedagogicalStudyPanel
           </p>
         </div>
       </section>
+
+      <AchievementEffectivenessCard metrics={summary.achievements} />
 
       {/* Cohort Comparison Table */}
       <div className="ink-frame bg-card rounded-sm overflow-hidden">

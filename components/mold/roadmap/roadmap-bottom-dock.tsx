@@ -2,7 +2,7 @@
 
 import React from "react"
 import Link from "next/link"
-import { BarChart3, Crosshair, Dices, HelpCircle, Palette, Plus } from "lucide-react"
+import { BarChart3, Crosshair, Dices, HelpCircle, Palette, Plus, Trophy } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { RoadmapIconStyle } from "@/lib/roadmap/roadmap-icons"
 
@@ -26,6 +26,9 @@ interface RoadmapBottomDockProps {
   onOpenQuickForge: () => void
   onOpenModesDock: () => void
   onOpenTheme?: () => void
+  onOpenAchievements?: () => void
+  unlockedCount?: number
+  totalAchievementsCount?: number
   onShowStats: () => void
   onReplayTour: () => void
 }
@@ -40,6 +43,9 @@ export function RoadmapBottomDock({
   onOpenQuickForge,
   onOpenModesDock,
   onOpenTheme,
+  onOpenAchievements,
+  unlockedCount,
+  totalAchievementsCount,
   onShowStats,
   onReplayTour,
 }: RoadmapBottomDockProps) {
@@ -111,6 +117,26 @@ export function RoadmapBottomDock({
             >
               <Palette className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Theme</span>
+            </button>
+          )}
+          {onOpenAchievements && (
+            <button
+              type="button"
+              onClick={onOpenAchievements}
+              aria-label="Open achievements and secret unlocks"
+              title="Achievements & Secret Unlocks"
+              className={cn("min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] px-2 py-1 rounded-sm hover:bg-surface-deep inline-flex items-center justify-center gap-1 cursor-pointer shrink-0", FOCUS_CLASS)}
+            >
+              <Trophy className="w-3.5 h-3.5 text-status-warning shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Trophies</span>
+              {typeof unlockedCount === "number" && (
+                <span className="text-[10px] font-mono tabular-nums px-1 py-0.5 rounded-sm bg-surface-deep border border-frame leading-none">
+                  {unlockedCount}
+                  {typeof totalAchievementsCount === "number" && totalAchievementsCount > 0
+                    ? `/${totalAchievementsCount}`
+                    : ""}
+                </span>
+              )}
             </button>
           )}
           <button

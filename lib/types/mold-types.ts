@@ -87,10 +87,24 @@ export interface RawAchievementDef {
   description: string
   icon: string
   condition: AchievementCondition
+  secret?: boolean
+  teaser?: string
+  category?: "milestone" | "skill" | "streak" | "secret"
 }
 
 export interface AchievementCondition {
-  type: "accuracy_gte" | "streak_gte" | "mode_complete" | "speedrun_under" | "no_hints" | "all_categories" | "runs_gte" | "all_unlocked"
+  type:
+    | "accuracy_gte"
+    | "streak_gte"
+    | "mode_complete"
+    | "speedrun_under"
+    | "no_hints"
+    | "all_categories"
+    | "runs_gte"
+    | "all_unlocked"
+    | "night_owl"
+    | "flawless_timed"
+    | "flashcards_complete"
   value?: number          // numeric threshold
   mode?: GameModeId       // required for mode_complete / speedrun_under / no_hints
   seconds?: number        // for speedrun_under
@@ -198,6 +212,9 @@ export interface Achievement {
   description: string
   icon: string           // emoji or lucide icon name
   unlockedAt: string | null  // ISO string when unlocked, null if locked
+  secret?: boolean
+  teaser?: string
+  category?: "milestone" | "skill" | "streak" | "secret"
 }
 
 export interface SubjectData {

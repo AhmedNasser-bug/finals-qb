@@ -357,6 +357,15 @@ export function HomeScreen({
 
   const isRoadmapView = cohort === "B" && view === "home"
 
+  function handleOpenGallery() {
+    setShowGallery(true)
+    trackStudyEvent({
+      subjectId: activeSubject.id,
+      cohort: cohort ?? "B",
+      eventType: "achievement_gallery_opened",
+    })
+  }
+
   if (isRoadmapView) {
     return (
       <>
@@ -372,9 +381,14 @@ export function HomeScreen({
               onShowStats={() => setView("stats")}
               onSwitchCohortA={() => handleSwitchCohort("A")}
               onOpenTheme={() => setShowThemeModal(true)}
+              onOpenAchievements={handleOpenGallery}
+              unlockedCount={unlockedCount}
+              totalAchievementsCount={totalAchievementsCount}
             />
           </div>
         </main>
+
+        {showGallery && <AchievementGallery onClose={() => setShowGallery(false)} />}
 
         {showQuickForge && (
           <QuickSubjectForgeModal
@@ -414,7 +428,7 @@ export function HomeScreen({
           <TopNavBar
             activeSubjectName={activeSubject.name}
             onShowEncyclopedia={() => setShowEncyclopedia(true)}
-            onShowGallery={() => setShowGallery(true)}
+            onShowGallery={handleOpenGallery}
             onImportNew={() => setShowImporter(true)}
             onAddQuestions={() => setShowAiWizard(true)}
             onDownloadHtml={() => downloadSubjectHtml(activeSubject)}
@@ -431,7 +445,7 @@ export function HomeScreen({
             onShowDashboard={() => setView("home")}
             onShowStats={() => setView("stats")}
             onShowEncyclopedia={() => setShowEncyclopedia(true)}
-            onShowGallery={() => setShowGallery(true)}
+            onShowGallery={handleOpenGallery}
             onChangeSubject={onChangeSubject}
             onImportNew={() => setShowImporter(true)}
             onAddQuestions={() => setShowAiWizard(true)}

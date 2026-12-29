@@ -12,17 +12,25 @@ import {
 import type {
   Achievement,
   AchievementCondition,
+  FullSubjectData,
+  GameModeId,
   GameState,
   RunRecord,
 } from "@/lib/mold-types"
 import {
   checkNewUnlocks,
+  evaluateMidRunUnlocks,
   loadConditionsFromSubject,
-} from "@/lib/achievement-logic"
+} from "./achievement-logic"
+import { mergeSubjectWithDefaults } from "./achievement-defaults"
+import { resolveStudyCohort } from "@/lib/study/study-cohort"
+import { trackStudyEvent } from "@/lib/study/study-client"
 
 // Re-export logic for backward compatibility
 export {
   evaluateCondition,
+  evaluateMidRunUnlocks,
+  getNextSecretTeaser,
   checkNewUnlocks,
   loadConditionsFromSubject,
   ACHIEVEMENT_CONDITIONS,
@@ -87,14 +95,84 @@ export async function saveSubjectAchievements(
   }
 }
 
+// ─── Toast Queue & Telemetry ──────────────────────────────────────────────────
+
+export interface AchievementToastItem {
+  id: string
+  achievement: Achievement
+}
+
+function emitUnlockTelemetry(
+  unlocked: Achievement[],
+  subjectId: string,
+  mode?: GameModeId
+) {
+  if (typeof window === "undefined" || unlocked.length === 0) return
+  const cohort = resolveStudyCohort(window.location.search)
+  for (const a of unlocked) {
+    trackStudyEvent({
+      subjectId,
+      cohort,
+      eventType: "achievement_unlocked",
+      achievementId: a.id,
+      isSecret: Boolean(a.secret),
+      ...(mode ? { mode } : {}),
+    })
+  }
+}
+
+function createFlashcardCompletionState(subjectId: string, cardCount: number): GameState {
+  return {
+    phase: "complete",
+    mode: "flashcards",
+    questions: [],
+    currentIndex: cardCount,
+    selectedOption: null,
+    isRevealed: true,
+    score: cardCount,
+    // Keep quiz streak zero so flipping flashcards never awards challenge streak trophies
+    streak: 0,
+    bestStreak: 0,
+    wrongAnswers: 0,
+    answers: [],
+    livesRemaining: 0,
+    startTime: Date.now(),
+    elapsedSeconds: 0,
+    perQuestionTimeLimit: 0,
+    perQuestionTimeRemaining: 0,
+    globalTimeLimit: 0,
+    globalTimeRemaining: 0,
+    hintsUsedTotal: 0,
+    streakShieldActive: false,
+    config: {
+      mode: "flashcards",
+      timeLimitEnabled: false,
+      hintsEnabled: false,
+      questionCount: cardCount,
+      selectedCategory: null,
+      subjectId,
+    },
+  }
+}
+
 // ─── Context ──────────────────────────────────────────────────────────────────
 
 interface AchievementContextValue {
   achievements: Achievement[]
+  toasts: AchievementToastItem[]
+  dismissToast: (id: string) => void
   /** Call when a subject is loaded to seed/merge its achievement definitions. */
-  syncSubjectAchievements: (subject: import("@/lib/mold-types").FullSubjectData) => Promise<void>
+  syncSubjectAchievements: (subject: FullSubjectData) => Promise<void>
   /** Call after a game completes to evaluate + persist any new unlocks */
   onGameComplete: (state: GameState, allRuns: RunRecord[]) => Promise<Achievement[]>
+  /** Call mid-run on streak progression to trigger immediate streak unlocks */
+  onMidRunProgress: (state: GameState) => Promise<Achievement[]>
+  /** Call when a flashcard recall session finishes */
+  onFlashcardComplete: (
+    subjectId: string,
+    cardCount: number,
+    allRuns: RunRecord[]
+  ) => Promise<Achievement[]>
   /** Reset all achievements for current subject to locked (dev/debug use only) */
   reset: () => Promise<void>
 }
@@ -112,8 +190,23 @@ export function useAchievements(): AchievementContextValue {
 export function AchievementProvider({ children }: { children: ReactNode }) {
   const { userId } = useSafeAuth()
   const [achievements, setAchievements] = useState<Achievement[]>([])
-  const [conditions, setConditions] = useState<Record<string, AchievementCondition>>({})
+  const [toasts, setToasts] = useState<AchievementToastItem[]>([])
+  const conditionsRef = useRef<Record<string, AchievementCondition>>({})
   const activeSubjectIdRef = useRef<string>("theory-of-computation")
+
+  const pushToasts = useCallback((unlocked: Achievement[]) => {
+    if (unlocked.length === 0) return
+    const now = Date.now()
+    const items: AchievementToastItem[] = unlocked.map((a, idx) => ({
+      id: `${a.id}-${now}-${idx}`,
+      achievement: a,
+    }))
+    setToasts((prev) => [...prev, ...items])
+  }, [])
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id))
+  }, [])
 
   // Reload achievements when user session changes
   useEffect(() => {
@@ -124,54 +217,13 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
     })
   }, [userId])
 
-  /**
-   * Sync the active subject's achievement definitions strictly into that subject's storage namespace.
-   * Completely eliminates cross-subject ID collision and state corruption.
-   */
-  const syncSubjectAchievements = useCallback(
-    async (subject: import("@/lib/mold-types").FullSubjectData): Promise<void> => {
-      activeSubjectIdRef.current = subject.id
-
-      // 1. Extract and store conditions for this subject
-      const subjectConditions = loadConditionsFromSubject(subject)
-      setConditions(subjectConditions)
-
-      // 2. Load stored achievements specifically for THIS subject
-      const stored = await loadSubjectAchievements(subject.id, userId)
-      const storedMap = new Map(stored.map((a) => [a.id, a]))
-
-      // 3. Prepare achievements for this subject
-      const subjectAchievements: Achievement[] = subject.achievements.map((raw) => ({
-        id:          raw.id,
-        title:       raw.title,
-        description: raw.description,
-        icon:        raw.icon,
-        // Preserve unlock state if this achievement was already unlocked in THIS subject
-        unlockedAt:  storedMap.get(raw.id)?.unlockedAt ?? null,
-      }))
-
-      // 4. Save specifically to this subject's storage namespace
-      await saveSubjectAchievements(subjectAchievements, subject.id, userId)
-
-      // 5. Update local React state with this subject's achievements
-      setAchievements(subjectAchievements)
-    },
-    [userId]
-  )
-
-  const onGameComplete = useCallback(
-    async (state: GameState, allRuns: RunRecord[]): Promise<Achievement[]> => {
-      const activeSubjectId = state.config.subjectId || activeSubjectIdRef.current || "theory-of-computation"
-      const current = await loadSubjectAchievements(activeSubjectId, userId)
-
-      // Strictly evaluate only against runs belonging to the active subject
-      const subjectRuns = allRuns.filter(
-        (r) => !r.subjectId || r.subjectId === activeSubjectId
-      )
-
-      // Use subject-specific conditions for evaluation
-      const newIds = checkNewUnlocks(current, state, subjectRuns, conditions)
-
+  const persistAndNotify = useCallback(
+    async (
+      activeSubjectId: string,
+      current: Achievement[],
+      newIds: string[],
+      mode?: GameModeId
+    ): Promise<Achievement[]> => {
       if (newIds.length === 0) return []
 
       const now = new Date().toISOString()
@@ -182,19 +234,102 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
 
       await saveSubjectAchievements(updated, activeSubjectId, userId)
 
-      // Sync local state: update unlockedAt for achievements currently displayed
-      const updatedMap = new Map(updated.map((u) => [u.id, u]))
-      setAchievements((prev) =>
-        prev.map((a) => {
-          const match = updatedMap.get(a.id)
-          return match ? { ...a, unlockedAt: match.unlockedAt } : a
-        })
-      )
+      if (activeSubjectIdRef.current === activeSubjectId) {
+        const updatedMap = new Map(updated.map((u) => [u.id, u]))
+        setAchievements((prev) =>
+          prev.length === 0
+            ? updated
+            : prev.map((a) => {
+                const match = updatedMap.get(a.id)
+                return match ? { ...a, unlockedAt: match.unlockedAt } : a
+              })
+        )
+      }
 
-      // Return the newly unlocked Achievement objects for the toast
-      return updated.filter((a) => newIdsSet.has(a.id))
+      const unlocked = updated.filter((a) => newIdsSet.has(a.id))
+      pushToasts(unlocked)
+      emitUnlockTelemetry(unlocked, activeSubjectId, mode)
+      return unlocked
     },
-    [conditions, userId]
+    [pushToasts, userId]
+  )
+
+  /**
+   * Sync the active subject's achievement definitions strictly into that subject's storage namespace.
+   * Merges default baseline achievements (if empty) and secret challenges (if none present).
+   */
+  const syncSubjectAchievements = useCallback(
+    async (subject: FullSubjectData): Promise<void> => {
+      activeSubjectIdRef.current = subject.id
+
+      const mergedDefs = mergeSubjectWithDefaults(subject)
+      const subjectConditions = loadConditionsFromSubject({
+        ...subject,
+        achievements: mergedDefs,
+      })
+      conditionsRef.current = subjectConditions
+
+      const stored = await loadSubjectAchievements(subject.id, userId)
+      const storedMap = new Map(stored.map((a) => [a.id, a]))
+
+      const subjectAchievements: Achievement[] = mergedDefs.map((raw) => ({
+        id: raw.id,
+        title: raw.title,
+        description: raw.description,
+        icon: raw.icon,
+        unlockedAt: storedMap.get(raw.id)?.unlockedAt ?? null,
+        ...(raw.secret !== undefined ? { secret: raw.secret } : {}),
+        ...(raw.teaser !== undefined ? { teaser: raw.teaser } : {}),
+        ...(raw.category !== undefined ? { category: raw.category } : {}),
+      }))
+
+      await saveSubjectAchievements(subjectAchievements, subject.id, userId)
+      setAchievements(subjectAchievements)
+    },
+    [userId]
+  )
+
+  const onGameComplete = useCallback(
+    async (state: GameState, allRuns: RunRecord[]): Promise<Achievement[]> => {
+      const activeSubjectId =
+        state.config.subjectId || activeSubjectIdRef.current || "theory-of-computation"
+      const current = await loadSubjectAchievements(activeSubjectId, userId)
+      const subjectRuns = allRuns.filter(
+        (r) => !r.subjectId || r.subjectId === activeSubjectId
+      )
+      const newIds = checkNewUnlocks(current, state, subjectRuns, conditionsRef.current)
+      return persistAndNotify(activeSubjectId, current, newIds, state.mode)
+    },
+    [persistAndNotify, userId]
+  )
+
+  const onMidRunProgress = useCallback(
+    async (state: GameState): Promise<Achievement[]> => {
+      const activeSubjectId =
+        state.config.subjectId || activeSubjectIdRef.current || "theory-of-computation"
+      const current = await loadSubjectAchievements(activeSubjectId, userId)
+      const newIds = evaluateMidRunUnlocks(current, state, conditionsRef.current)
+      return persistAndNotify(activeSubjectId, current, newIds, state.mode)
+    },
+    [persistAndNotify, userId]
+  )
+
+  const onFlashcardComplete = useCallback(
+    async (
+      subjectId: string,
+      cardCount: number,
+      allRuns: RunRecord[]
+    ): Promise<Achievement[]> => {
+      const activeSubjectId = subjectId || activeSubjectIdRef.current || "theory-of-computation"
+      const current = await loadSubjectAchievements(activeSubjectId, userId)
+      const subjectRuns = allRuns.filter(
+        (r) => !r.subjectId || r.subjectId === activeSubjectId
+      )
+      const synthState = createFlashcardCompletionState(activeSubjectId, cardCount)
+      const newIds = checkNewUnlocks(current, synthState, subjectRuns, conditionsRef.current)
+      return persistAndNotify(activeSubjectId, current, newIds, "flashcards")
+    },
+    [persistAndNotify, userId]
   )
 
   const reset = useCallback(async () => {
@@ -207,7 +342,16 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
 
   return (
     <AchievementContext.Provider
-      value={{ achievements, syncSubjectAchievements, onGameComplete, reset }}
+      value={{
+        achievements,
+        toasts,
+        dismissToast,
+        syncSubjectAchievements,
+        onGameComplete,
+        onMidRunProgress,
+        onFlashcardComplete,
+        reset,
+      }}
     >
       {children}
     </AchievementContext.Provider>

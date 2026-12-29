@@ -49,6 +49,9 @@ interface RoadmapHomeViewProps {
   onShowStats: () => void
   onSwitchCohortA: () => void
   onOpenTheme?: () => void
+  onOpenAchievements?: () => void
+  unlockedCount?: number
+  totalAchievementsCount?: number
 }
 
 export function RoadmapHomeView({
@@ -61,6 +64,9 @@ export function RoadmapHomeView({
   onShowStats,
   onSwitchCohortA,
   onOpenTheme,
+  onOpenAchievements,
+  unlockedCount,
+  totalAchievementsCount,
 }: RoadmapHomeViewProps) {
   const router = useRouter()
   const initialPrefs = useMemo(
@@ -374,6 +380,9 @@ export function RoadmapHomeView({
         onOpenQuickForge={onOpenQuickForge}
         onOpenModesDock={() => setShowModesDock(true)}
         onOpenTheme={onOpenTheme}
+        onOpenAchievements={onOpenAchievements}
+        unlockedCount={unlockedCount}
+        totalAchievementsCount={totalAchievementsCount}
         onShowStats={onShowStats}
         onReplayTour={() => startTour(true)}
       />

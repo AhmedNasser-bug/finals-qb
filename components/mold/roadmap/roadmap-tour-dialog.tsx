@@ -53,7 +53,7 @@ export function RoadmapTourDialog({
                 type="button"
                 onClick={() => onFinishTour(true)}
                 className={cn(
-                  "font-mono text-xs text-muted-foreground hover:text-foreground underline cursor-pointer",
+                  "min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] inline-flex items-center justify-end font-mono text-xs text-muted-foreground hover:text-foreground underline cursor-pointer",
                   FOCUS_CLASS
                 )}
               >
@@ -68,7 +68,8 @@ export function RoadmapTourDialog({
                 </h3>
                 <p className="text-xs sm:text-sm font-sans text-muted-foreground leading-relaxed">
                   Every archway is a quick 5–6 question sub-topic. Clear all doors in a unit
-                  to unlock its <strong>Category Milestone</strong> boss door.
+                  to unlock its <strong>Category Milestone</strong> boss door, and earn{" "}
+                  <strong>Achievements &amp; Secret Unlocks</strong> along the way.
                 </p>
               </>
             )}

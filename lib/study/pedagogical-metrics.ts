@@ -30,6 +30,19 @@ export interface SubjectBenchmarkRow {
   completedRuns: number
 }
 
+export interface AchievementEffectivenessMetrics {
+  totalUnlocks: number
+  secretUnlocks: number
+  galleryOpens: number
+  uniqueUnlockers: number
+  unlockParticipationRatePct: number
+  continuationRateAfterUnlockPct: number | null
+  baselineContinuationRatePct: number | null
+  meanRunsWithUnlock: number | null
+  meanRunsWithoutUnlock: number | null
+  medianTimeToFirstUnlockSec: number | null
+}
+
 export interface PedagogicalStudySummary {
   generatedAt: string
   subjectFilter: string | null
@@ -45,6 +58,7 @@ export interface PedagogicalStudySummary {
     progressRateDeltaPct: number
     cohensD: number | null
   }
+  achievements: AchievementEffectivenessMetrics
   subjectRecords: SubjectBenchmarkRow[]
 }
 
@@ -300,6 +314,109 @@ function buildSubjectRecords(events: StudyEvent[]): SubjectBenchmarkRow[] {
   })
 }
 
+function summarizeAchievementEffectiveness(
+  events: StudyEvent[],
+  totalParticipants: number
+): AchievementEffectivenessMetrics {
+  let totalUnlocks = 0
+  let secretUnlocks = 0
+  let galleryOpens = 0
+
+  interface AchievementParticipant {
+    firstSeenMs: number | null
+    unlockTimesMs: number[]
+    runTimesMs: number[]
+    drillTimesMs: number[]
+  }
+
+  const byParticipant = new Map<string, AchievementParticipant>()
+
+  for (const ev of events) {
+    const tsMs = Date.parse(ev.ts)
+    const validTs = Number.isFinite(tsMs) ? tsMs : null
+    let p = byParticipant.get(ev.participantId)
+    if (!p) {
+      p = {
+        firstSeenMs: validTs,
+        unlockTimesMs: [],
+        runTimesMs: [],
+        drillTimesMs: [],
+      }
+      byParticipant.set(ev.participantId, p)
+    } else if (validTs !== null && (p.firstSeenMs === null || validTs < p.firstSeenMs)) {
+      p.firstSeenMs = validTs
+    }
+
+    if (ev.eventType === "achievement_unlocked") {
+      totalUnlocks += 1
+      if (ev.isSecret) secretUnlocks += 1
+      if (validTs !== null) p.unlockTimesMs.push(validTs)
+    } else if (ev.eventType === "achievement_gallery_opened") {
+      galleryOpens += 1
+    } else if (ev.eventType === "run_completed" && validTs !== null) {
+      p.runTimesMs.push(validTs)
+    } else if (ev.eventType === "first_drill_started" && validTs !== null) {
+      p.drillTimesMs.push(validTs)
+    }
+  }
+
+  let uniqueUnlockers = 0
+  let continuedAfterUnlock = 0
+  let baselineEligible = 0
+  let baselineContinued = 0
+  const runsWithUnlock: number[] = []
+  const runsWithoutUnlock: number[] = []
+  const timesToFirstUnlockSec: number[] = []
+
+  for (const p of byParticipant.values()) {
+    if (p.unlockTimesMs.length > 0) {
+      uniqueUnlockers += 1
+      runsWithUnlock.push(p.runTimesMs.length)
+
+      const firstUnlockMs = Math.min(...p.unlockTimesMs)
+      const hasSubsequentActivity =
+        p.runTimesMs.some((t) => t > firstUnlockMs) ||
+        p.drillTimesMs.some((t) => t > firstUnlockMs)
+      if (hasSubsequentActivity) continuedAfterUnlock += 1
+
+      if (p.firstSeenMs !== null && firstUnlockMs >= p.firstSeenMs) {
+        const elapsedSec = Math.round((firstUnlockMs - p.firstSeenMs) / 1000)
+        if (elapsedSec <= 604_800) {
+          timesToFirstUnlockSec.push(elapsedSec)
+        }
+      }
+    } else {
+      runsWithoutUnlock.push(p.runTimesMs.length)
+      if (p.runTimesMs.length >= 1) {
+        baselineEligible += 1
+        if (p.runTimesMs.length >= 2) baselineContinued += 1
+      }
+    }
+  }
+
+  return {
+    totalUnlocks,
+    secretUnlocks,
+    galleryOpens,
+    uniqueUnlockers,
+    unlockParticipationRatePct:
+      totalParticipants > 0
+        ? Math.min(100, Math.round((uniqueUnlockers / totalParticipants) * 100))
+        : 0,
+    continuationRateAfterUnlockPct:
+      uniqueUnlockers > 0
+        ? Math.round((continuedAfterUnlock / uniqueUnlockers) * 100)
+        : null,
+    baselineContinuationRatePct:
+      baselineEligible > 0
+        ? Math.round((baselineContinued / baselineEligible) * 100)
+        : null,
+    meanRunsWithUnlock: round(mean(runsWithUnlock), 2),
+    meanRunsWithoutUnlock: round(mean(runsWithoutUnlock), 2),
+    medianTimeToFirstUnlockSec: median(timesToFirstUnlockSec),
+  }
+}
+
 export function computePedagogicalSummary(
   rawEvents: StudyEvent[],
   options: { subjectId?: string | null } = {}
@@ -356,6 +473,7 @@ export function computePedagogicalSummary(
       progressRateDeltaPct: B.progressRatePct - A.progressRatePct,
       cohensD: computeCohensD(resA.latestScores, resB.latestScores),
     },
+    achievements: summarizeAchievementEffectiveness(scoped, totalParticipants),
     subjectRecords: buildSubjectRecords(deduped),
   }
 }
@@ -425,6 +543,8 @@ export function formatStudyCsv(events: StudyEvent[]): string {
     "mode",
     "studyGoal",
     "createMethod",
+    "achievementId",
+    "isSecret",
   ]
   const rows = deduplicateStudyEvents(events).map((ev) =>
     header.map((k) => csvCell((ev as Record<string, unknown>)[k])).join(",")
