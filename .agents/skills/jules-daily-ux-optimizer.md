@@ -45,29 +45,37 @@ The priority taxonomy provides baseline guidance, but **the agent is NOT limited
 
 ---
 
-## 4. MODULAR DIRECTORY MAP & QUALITY STANDARDS
+## 4. AUTHORITATIVE RUBRIC & MODULAR DIRECTORY MAP
 
-Always target components in their respective subdirectories:
+Always read [`.agents/skills/finalist-daily-audit-rubric/SKILL.md`](finalist-daily-audit-rubric/SKILL.md) and `AhmedNasser-bug/finals-qb-knowledge/ledger/error-ledger.md` first — it is the single authoritative contract for Question UI (Calm Tactile Archival Sheet), Achievements, WCAG 2.2 AA, and the 10-category Error Ledger.
+
+Current modular directory map (never reference retired `question-card-blocks.tsx` or `question-card-components.tsx`):
 - `components/mold/home/`: `hero-header.tsx`, `action-hub.tsx`, `mode-selector.tsx`, `setup-panel.tsx`, `setup-panel-blocks.tsx`, `performance-table.tsx`, `bottom-mobile-nav.tsx`, `add-questions-wizard.tsx`
-- `components/mold/game/`: `game-runner.tsx`, `game-header.tsx`, `question-card-builder.tsx`, `question-card-components.tsx`, `question-card-blocks.tsx`, `game-footer.tsx`, `results-screen.tsx`, `results-screen-components.tsx`
+- `components/mold/roadmap/`: `roadmap-home-view.tsx`, `roadmap-top-bar.tsx`, `roadmap-tour-dialog.tsx`, `roadmap-bottom-dock.tsx`, `roadmap-world-svg.tsx`, `roadmap-node-bubble.tsx`
+- `components/mold/game/`: `game-runner.tsx`, `game-header.tsx`, `game-progress-bar.tsx`, `game-hud-mobile.tsx`, `game-hud-desktop.tsx`, `game-footer.tsx`, `question-card-builder.tsx`, `question-card-option.tsx`, `question-card-visuals.tsx`, `question-card-footer.tsx`, `question-card-variants.tsx`, `use-question-visuals.ts`, `use-hint-timers.ts`, `use-game-keyboard.ts`, `survival-stress-bar.tsx`, `flashcard-session.tsx`, `results-screen.tsx`
+- `components/mold/guide/`: `guide-page-content.tsx`, `guide-nav-bar.tsx`, `guide-sidebar.tsx`, `guide-sections.tsx` (barrel) + `sections/`
+- `components/mold/analytics/`: `analytics-dashboard.tsx` + `dashboard/`, `pedagogical-study-panel.tsx`, `achievement-effectiveness-card.tsx`
 - `components/mold/achievement/`: `achievement-gallery.tsx`, `achievement-toast.tsx`
 - `components/mold/subject/`: `subject-importer.tsx`, `subject-selector.tsx`, `encyclopedia-overlay.tsx`
 - `components/mold/flashcard/`: `flashcard-screen.tsx`
+- `lib/subject/`: `subject-persistence.ts` (barrel) + `persistence/`, `subject-sharing.ts` (barrel) + `sharing/`
 
 ---
 
-## 5. IMPLEMENTATION & VERIFICATION
+## 5. IMPLEMENTATION, SCHEDULES & VERIFICATION
 
-1. **Implement UI Changes**: Edit target files using `replace_file_content` or `multi_replace_file_content`. Ensure zero breaking changes to data contracts (`GameState`, `RunRecord`, `FullSubjectData`).
-2. **Execute Unit Tests**:
+- **Daily Audit (`03:00 Africa/Cairo`):** Opens 1–2 non-breaking improvements as a review PR (`automation/daily-audit-YYYYMMDD`). NEVER push directly to `main`.
+- **Bidaily PR Triage (`05:00 Africa/Cairo`):** Compares open PRs, deduplicates repeats, resolves conflicts, merges green PRs, updates the 10-category Error Ledger, and escalates repeat patterns into the Daily Audit prompt.
+
+1. **Implement UI Changes**: Keep presentation files `<300 LOC`, ensure zero breaking changes to data contracts (`GameState`, `RunRecord`, `FullSubjectData`, `QuestionCard.*`), zero hardcoded styles, zero robot-speak, and `>=44×44px` mobile targets.
+2. **Execute Full Verification Gate** (`pnpm` only, `;` chaining only):
    ```bash
-   pnpm test
+   set -e ; python3 .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py --strict ; pnpm lint ; pnpm test ; rm -rf .next ; pnpm build
    ```
-   Must pass with 100% success rate (`fail 0`).
-
+   Must pass with 0 violations, 0 TS errors, 100% passing tests (`fail 0`), and clean production build.
 3. **Update Ledger Files**:
    - Append completed feature record to `.Jules/ux-registry.json` and increment `totalFeaturesImplemented`.
-   - Append operational learning to `.Jules/palette.md`.
+   - Append operational learning to `.Jules/palette.md` and the 10-category Error Ledger in `AhmedNasser-bug/finals-qb-knowledge/ledger/error-ledger.{json,md}`.
 
 ---
 
@@ -76,5 +84,5 @@ Always target components in their respective subdirectories:
 Output a structured summary detailing:
 - Implemented UX features & category.
 - Components touched.
-- Test verification results.
+- Verification gate results.
 - Ledger update confirmation.

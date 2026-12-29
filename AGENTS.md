@@ -140,7 +140,7 @@ All shared contracts live in `lib/types/mold-types.ts`:
 - **Hardcoded Style Triage:** [`.agents/skills/hardcoded-styles-triage/SKILL.md`](.agents/skills/hardcoded-styles-triage/SKILL.md) (`triage_styles.py --strict`)
 - **Safe Refactoring:** `.agents/skills/refactor/SKILL.md` (`github/awesome-copilot`) & `.agents/skills/refactor-plan/SKILL.md`
 - **Game Feel & Engagement:** `.agents/skills/game-feel-and-juice/SKILL.md`, `.agents/skills/ui-ux-and-feedback/SKILL.md` (`gamestack`), `.agents/skills/delight/SKILL.md`, `.agents/skills/critique-rubric/SKILL.md`
-- **Daily Audit Rubric *(created in Stage 4)*:** `.agents/skills/finalist-daily-audit-rubric/SKILL.md`
+- **Daily Audit Rubric:** [`.agents/skills/finalist-daily-audit-rubric/SKILL.md`](.agents/skills/finalist-daily-audit-rubric/SKILL.md)
 - **PR Triage & Cleanup:** `.agent/workflows/pr_triage_release_cleanup.md`
 - **Self-Annealing:** `.agent/workflows/self_annealing.md`
 
