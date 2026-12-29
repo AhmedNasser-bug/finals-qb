@@ -25,14 +25,14 @@ function VisualSection({
         "flex flex-col gap-1.5 w-full min-w-0",
         mode === "below"
           ? isSingle
-            ? "shrink-0 min-h-[280px] h-[280px]"
-            : "shrink-0 min-h-[220px] h-[220px]"
+            ? "shrink-0 min-h-[240px] max-h-[300px]"
+            : "shrink-0 min-h-[200px] max-h-[240px]"
           : isSingle
             ? "flex-1 min-h-0 h-full"
-            : "shrink-0 min-h-[300px] h-[300px]"
+            : "shrink-0 min-h-[260px] h-[260px]"
       )}
     >
-      <span className="font-mono text-[9px] font-bold tracking-[0.14em] text-muted-foreground uppercase select-none shrink-0">
+      <span className="font-mono text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase select-none shrink-0">
         {label}
       </span>
       {children}
@@ -52,18 +52,15 @@ export function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | 
   const isSingle = activeVisualsCount === 1
 
   const inner = (
-    <div className="flex flex-col gap-2 h-full min-h-0 w-full min-w-0">
-      <span className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase text-muted-foreground select-none shrink-0">
-        VISUAL_SPECIMEN_PANEL
-      </span>
+    <div dir="ltr" className="flex flex-col gap-3 h-full min-h-0 w-full min-w-0">
       <div
         className={cn(
-          "flex-1 flex flex-col gap-4 pr-1 min-h-0 w-full min-w-0",
+          "flex-1 flex flex-col gap-3 pr-1 min-h-0 w-full min-w-0",
           mode === "below" ? "max-h-[320px] overflow-y-auto" : "h-full overflow-y-auto"
         )}
       >
         {chart && (
-          <VisualSection label="[VISUAL_1: MERMAID_DIAGRAM]" mode={mode} isSingle={isSingle}>
+          <VisualSection label="Diagram" mode={mode} isSingle={isSingle}>
             <div className="bg-surface-deep border-2 border-frame p-3 flex-1 overflow-auto rounded-sm relative w-full h-full">
               <MermaidDiagram chart={chart} id={diagId} className="w-full h-full" />
             </div>
@@ -71,9 +68,9 @@ export function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | 
         )}
 
         {hasVisualLatex && (
-          <VisualSection label="[VISUAL_2: LATEX_FORMULA]" mode={mode} isSingle={isSingle}>
+          <VisualSection label="Formula" mode={mode} isSingle={isSingle}>
             <div
-              className="bg-surface-deep border-2 border-frame p-4 text-center rounded-sm overflow-auto text-foreground w-full h-full flex items-center justify-center"
+              className="bg-surface-deep border-2 border-frame p-4 text-center rounded-sm overflow-x-auto overflow-y-auto text-foreground w-full h-full flex items-center justify-center"
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(renderMath(`$$${currentQuestion.visualLatex}$$`)),
               }}
@@ -82,10 +79,10 @@ export function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | 
         )}
 
         {hasVisualHtml && (
-          <VisualSection label="[VISUAL_3: SPECIMEN_HTML]" mode={mode} isSingle={isSingle}>
+          <VisualSection label="Reference" mode={mode} isSingle={isSingle}>
             <div
               dir="auto"
-              className="bg-surface-deep border-2 border-frame p-4 rounded-sm text-start text-sm text-foreground overflow-auto font-sans w-full h-full break-words"
+              className="bg-surface-deep border-2 border-frame p-4 rounded-sm text-start text-sm text-foreground overflow-x-auto overflow-y-auto font-sans w-full h-full break-words leading-relaxed"
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(renderMath(currentQuestion.visualHtml ?? "")),
               }}
@@ -100,5 +97,5 @@ export function QuestionCardMermaidDiagram({ mode = "side" }: { mode?: "side" | 
     return <div className="hidden md:flex flex-col min-h-0 h-full w-full">{inner}</div>
   }
 
-  return <div className="md:hidden w-full shrink-0 mb-4">{inner}</div>
+  return <div className="md:hidden w-full shrink-0 mb-2">{inner}</div>
 }

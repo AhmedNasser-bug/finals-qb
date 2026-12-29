@@ -5,12 +5,17 @@ import DOMPurify from "isomorphic-dompurify"
 import { cn } from "@/lib/utils"
 import { useQuestionCard, QuestionCardContext } from "@/lib/question-card-context"
 import { useGameEngine } from "@/lib/game-engine"
-import { calculateGrade, formatLabel, gradeColor } from "@/lib/mold-types"
+import { calculateAccuracy } from "@/lib/mold-types"
 import { renderMath } from "@/lib/utils/math-renderer"
 import { useQuestionVisuals } from "@/components/mold/game/use-question-visuals"
 import { QuestionCardMermaidDiagram } from "@/components/mold/game/question-card-visuals"
 import { OptionButton } from "@/components/mold/game/question-card-option"
 import { QuestionCardFooter } from "@/components/mold/game/question-card-footer"
+
+const MILESTONE_STREAKS = new Set([3, 5, 8, 10])
+function isMilestoneStreak(streak: number): boolean {
+  return MILESTONE_STREAKS.has(streak) || (streak >= 15 && streak % 5 === 0)
+}
 
 // ─── Main Compound Component Object ──────────────────────────────────────────
 
@@ -47,23 +52,23 @@ function QuestionCardFrame({ children }: { children: React.ReactNode }) {
   const { state } = useQuestionCard()
   const streak = state.streak ?? 0
 
-  // Dynamic archival ink top stripe for streak milestones (zero blur, zero glow)
   const isSupercharged = streak >= 10
   const isCombustion = streak >= 5 && streak < 10
 
+  // Rule #28: non-scrolling outer .ink-frame shell; inner container scrolls cleanly
   return (
     <div key={state.currentQuestion?.id} className="flex flex-col flex-1 min-h-0 animate-ink-snap w-full h-full">
       <div
         className={cn(
           "ink-frame relative bg-card flex flex-col flex-1 min-h-0 rounded-sm overflow-hidden transition-colors duration-200",
           isSupercharged
-            ? "border-t-[6px] border-t-status-danger"
+            ? "border-t-[5px] border-t-status-danger"
             : isCombustion
-              ? "border-t-[6px] border-t-status-warning"
+              ? "border-t-[5px] border-t-status-warning"
               : ""
         )}
       >
-        <div className="relative z-10 flex flex-col flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 gap-4 min-w-0">
+        <div className="relative z-10 flex flex-col flex-1 overflow-y-auto p-4 sm:p-5 lg:p-7 gap-3 min-w-0">
           {children}
         </div>
       </div>
@@ -71,11 +76,11 @@ function QuestionCardFrame({ children }: { children: React.ReactNode }) {
   )
 }
 
-// ─── Header & Telemetry ────────────────────────────────────────────────────────
+// ─── Header & Telemetry (Reserved 28px Zero-CLS Row) ──────────────────────────
 
 function QuestionCardHeader({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap justify-between items-start shrink-0 gap-3 pb-3 border-b-2 border-frame/20">
+    <div className="min-h-[28px] flex items-center justify-between shrink-0 gap-2">
       {children}
     </div>
   )
@@ -83,45 +88,66 @@ function QuestionCardHeader({ children }: { children: React.ReactNode }) {
 
 function QuestionCardCounter() {
   const { state } = useQuestionCard()
-  const { currentQuestion, currentIndex } = state
+  const { currentQuestion, isRevealed, isCorrect, streak } = state
+  const typeText = currentQuestion.type === "TrueFalse" ? "True / False" : "Multiple Choice"
+
+  if (isRevealed) {
+    const ok = Boolean(isCorrect)
+    return (
+      <span
+        role="status"
+        aria-live="polite"
+        className={cn(
+          "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm border-2 font-mono text-xs font-bold leading-snug animate-ink-snap tabular-nums",
+          ok
+            ? "border-status-success bg-status-success/10 text-foreground"
+            : "border-status-danger bg-status-danger/10 text-foreground"
+        )}
+      >
+        <span aria-hidden="true">{ok ? "✓" : "✕"}</span>
+        <span>{ok ? (streak && streak > 1 ? `Correct · ×${streak}` : "Correct") : "Not quite"}</span>
+      </span>
+    )
+  }
+
   return (
-    <span className="ink-stamp inline-block bg-surface-deep text-foreground px-2.5 py-1 text-[10px] tracking-[0.14em] tabular-nums break-words max-w-full min-w-0">
-      CHALLENGE_ID: {formatLabel(currentQuestion.category ?? "")} #{String(currentIndex + 1).padStart(2, "0")}
+    <span className="font-mono text-xs font-semibold text-muted-foreground tracking-[0.04em] truncate min-w-0">
+      {currentQuestion.difficulty} · {typeText}
     </span>
   )
 }
 
 function QuestionCardTelemetry({
   showSkills = false,
-  accuracyPct = 0,
+  accuracyPct,
 }: {
   showSkills?: boolean
   accuracyPct?: number
 }) {
   const { state } = useQuestionCard()
   const { state: gameState } = useGameEngine()
-  const hasAnswered = gameState.score + gameState.wrongAnswers > 0
-  const grade = hasAnswered ? calculateGrade(accuracyPct) : "—"
-  void state
+  const answeredCount = gameState.score + gameState.wrongAnswers
+  const streak = state.streak ?? gameState.streak
+  const showMilestone = state.isRevealed && state.isCorrect && isMilestoneStreak(streak)
+  void showSkills
+
+  if (showMilestone) {
+    return (
+      <span className="ink-stamp bg-primary text-primary-foreground px-2 py-0.5 text-[11px] leading-none shrink-0 animate-stamp-slam tabular-nums">
+        ★ Streak ×{streak}
+      </span>
+    )
+  }
+
+  // Defer accuracy until Q3 in untimed practice (reduces first-timer anxiety); Q1 otherwise
+  const minAnswered = gameState.mode === "practice" ? 3 : 1
+  if (answeredCount < minAnswered) return null
+
+  const pct = typeof accuracyPct === "number" ? accuracyPct : calculateAccuracy(gameState.score, gameState.wrongAnswers)
   return (
-    <div className="inline-flex flex-col items-end shrink-0 border-2 border-frame bg-surface-deep px-2.5 py-1 rounded-sm">
-      <span
-        className={cn(
-          "font-mono text-3xl sm:text-4xl font-black tracking-tighter leading-none block tabular-nums",
-          hasAnswered ? gradeColor(grade as import("@/lib/mold-types").LetterGrade) : "text-muted-foreground"
-        )}
-      >
-        {grade}
-      </span>
-      <span
-        className={cn(
-          "font-mono text-[9px] font-bold tracking-[0.14em] uppercase",
-          hasAnswered ? "text-status-success" : "text-muted-foreground"
-        )}
-      >
-        {showSkills ? "MASTERY_TELEMETRY" : "CURRENT_PERFORMANCE"}
-      </span>
-    </div>
+    <span className="font-mono text-xs font-bold text-muted-foreground tabular-nums shrink-0">
+      {pct}% accuracy
+    </span>
   )
 }
 
@@ -139,7 +165,7 @@ function QuestionCardSpecimen({ children }: { children: React.ReactNode }) {
     )
   }
 
-  return <div className="flex flex-col gap-4 flex-1 min-h-0">{children}</div>
+  return <div className="flex flex-col gap-3 flex-1 min-h-0">{children}</div>
 }
 
 function QuestionCardHtmlContent() {
@@ -148,10 +174,10 @@ function QuestionCardHtmlContent() {
   const { hasDedicatedDiagram, parts } = useQuestionVisuals(currentQuestion)
 
   return (
-    <div className="space-y-2 shrink-0 min-w-0">
+    <div className="shrink-0 min-w-0">
       <h2
         dir="auto"
-        className="font-serif text-xl sm:text-2xl font-bold text-foreground leading-snug tracking-tight text-pretty select-text break-words"
+        className="font-serif text-lg sm:text-xl font-bold text-foreground leading-relaxed tracking-tight text-pretty select-text break-words"
       >
         <span id={currentQuestion.id}>
           {hasDedicatedDiagram ? (
@@ -174,9 +200,6 @@ function QuestionCardHtmlContent() {
           )}
         </span>
       </h2>
-      <p className="font-mono text-[11px] font-bold text-muted-foreground uppercase tracking-[0.16em]">
-        {currentQuestion.difficulty} &mdash; {currentQuestion.type === "TrueFalse" ? "True / False" : "MCQ"}
-      </p>
     </div>
   )
 }
@@ -188,12 +211,24 @@ function QuestionCardOptions({ cols = "single" }: { cols?: "single" | "split" | 
   const { currentQuestion, selectedOption, isRevealed } = state
   const { hasDiagram, diagramBelow } = useQuestionVisuals(currentQuestion)
 
-  const computedCols = cols === "auto" ? (hasDiagram && !diagramBelow ? "split" : "single") : cols
+  const hasWideContent = currentQuestion.options.some((opt) => {
+    const t = opt.text ?? ""
+    return t.includes("$$") || t.length >= 60
+  })
+
+  const computedCols =
+    cols === "auto"
+      ? hasDiagram && !diagramBelow
+        ? "split"
+        : hasWideContent
+          ? "split"
+          : "single"
+      : cols
 
   return (
     <div
       className={cn(
-        "grid gap-3 content-start shrink-0",
+        "grid gap-2.5 content-start shrink-0",
         computedCols === "split" ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
       )}
       role="radiogroup"

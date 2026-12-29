@@ -37,6 +37,9 @@ export function useGameKeyboard({
 }: UseGameKeyboardArgs) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Never hijack browser/OS shortcuts (Ctrl+A, Cmd+H, Alt+R, etc.)
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+
       const target = e.target as HTMLElement | null
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
         return
@@ -81,7 +84,15 @@ export function useGameKeyboard({
         }
       }
 
-      if (e.key === "Enter" || e.key === " ") {
+      // Let focused buttons/links handle their own Enter/Space activation cleanly
+      const isInteractiveFocus =
+        !!target &&
+        (target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.tagName === "SELECT" ||
+          target.getAttribute("role") === "button")
+
+      if ((e.key === "Enter" || e.key === " ") && !isInteractiveFocus) {
         if (!state.isRevealed && state.selectedOption !== null && state.phase === "playing") {
           e.preventDefault()
           onRevealAnswer()

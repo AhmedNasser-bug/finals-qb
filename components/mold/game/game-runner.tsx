@@ -162,6 +162,48 @@ function GameRunnerInner({
   const processedQuestionsRef = useRef<Record<number, boolean>>({})
   const completionProcessedRef = useRef(false)
   const midRunCheckedStreakRef = useRef(0)
+  const autoNextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [autoNext, setAutoNext] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false
+    try {
+      return window.localStorage.getItem("finalist_quiz_auto_next") === "1"
+    } catch {
+      return false
+    }
+  })
+  const [autoNextPending, setAutoNextPending] = useState(false)
+
+  const cancelAutoNext = () => {
+    if (autoNextTimerRef.current) {
+      clearTimeout(autoNextTimerRef.current)
+      autoNextTimerRef.current = null
+    }
+    setAutoNextPending(false)
+  }
+
+  const toggleAutoNext = () => {
+    setAutoNext((prev) => {
+      const next = !prev
+      if (!next) cancelAutoNext()
+      try {
+        window.localStorage.setItem("finalist_quiz_auto_next", next ? "1" : "0")
+      } catch {
+        // ignore storage errors
+      }
+      return next
+    })
+  }
+
+  useEffect(() => {
+    return () => {
+      if (autoNextTimerRef.current) clearTimeout(autoNextTimerRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (isCheatSheetOpen) cancelAutoNext()
+  }, [isCheatSheetOpen])
+
   const {
     showHint,
     setShowHint,
@@ -200,6 +242,28 @@ function GameRunnerInner({
     void onMidRunProgress(state)
   }, [state, onMidRunProgress])
 
+  // Opt-in correct-only Auto-next (never skips wrong explanations)
+  useEffect(() => {
+    const isCorrect = !!currentQuestion && state.selectedOption === currentQuestion.answer
+    if (!autoNext || !state.isRevealed || state.phase !== "playing" || isCheatSheetOpen || !isCorrect) {
+      cancelAutoNext()
+      return
+    }
+    setAutoNextPending(true)
+    autoNextTimerRef.current = setTimeout(() => {
+      autoNextTimerRef.current = null
+      setAutoNextPending(false)
+      nextQuestion()
+    }, 1100)
+    return () => {
+      if (autoNextTimerRef.current) {
+        clearTimeout(autoNextTimerRef.current)
+        autoNextTimerRef.current = null
+      }
+      setAutoNextPending(false)
+    }
+  }, [autoNext, state.isRevealed, state.phase, state.selectedOption, state.currentIndex, isCheatSheetOpen, currentQuestion, nextQuestion])
+
   const handleSelectOption = (opt: string) => {
     playKeyClick()
     selectOption(opt)
@@ -211,8 +275,14 @@ function GameRunnerInner({
     revealAnswer()
   }
 
+  const handleNextSafe = () => {
+    cancelAutoNext()
+    nextQuestion()
+  }
+
   const handleRequestHint = () => {
     if (initialLockRemaining > 0 || hintUsedThisQuestion) return
+    cancelAutoNext()
     useHint()
     setShowHint(true)
     setHintUsedThisQuestion(true)
@@ -241,7 +311,7 @@ function GameRunnerInner({
     setCheatSheetOpen,
     onSelectOption: handleSelectOption,
     onRevealAnswer: handleRevealAnswer,
-    onNextQuestion: nextQuestion,
+    onNextQuestion: handleNextSafe,
     onRequestHint: handleRequestHint,
     onInstantRestart,
   })
@@ -341,7 +411,7 @@ function GameRunnerInner({
     actions: {
       selectOption: handleSelectOption,
       submitAnswer: handleRevealAnswer,
-      nextQuestion,
+      nextQuestion: handleNextSafe,
       useHint: handleRequestHint,
       forfeitSession: forfeit,
     },
@@ -359,32 +429,37 @@ function GameRunnerInner({
         {config.mode === "survival" && state.perQuestionTimeLimit > 0 && (
           <SurvivalStressBar timeLimit={state.perQuestionTimeLimit} isRevealed={state.isRevealed} />
         )}
-        <main className={`flex-1 flex flex-col min-h-0 w-full mx-auto px-4 md:px-8 py-2 ${
+        <main className={`flex-1 flex flex-col min-h-0 w-full mx-auto px-2.5 sm:px-4 md:px-8 py-2 ${
           hasVisual(currentQuestion)
-            ? "max-w-[calc(100vw-2rem)] lg:max-w-[calc(100vw-4rem)] xl:max-w-[1600px]"
+            ? "max-w-[calc(100vw-1rem)] lg:max-w-[calc(100vw-4rem)] xl:max-w-[1600px]"
             : "max-w-4xl"
         }`}>
           <CardComponent value={cardContextValue} accuracyPct={accuracyPct} showHint={showHint} />
         </main>
         <GameFooter
           onHintRequest={handleRequestHint}
+          onNextOverride={handleNextSafe}
+          onSkipOverride={handleNextSafe}
           initialLockRemaining={initialLockRemaining}
           hintTimeRemaining={hintTimeRemaining}
           hintUsedThisQuestion={hintUsedThisQuestion}
           showHint={showHint}
+          autoNext={autoNext}
+          onToggleAutoNext={toggleAutoNext}
+          autoNextPending={autoNextPending}
         />
       </div>
 
-      <div className="hidden md:block fixed right-0 top-1/2 -translate-y-1/2 z-30">
+      <div className="hidden lg:block fixed right-0 top-1/2 -translate-y-1/2 z-30">
         <button
           type="button"
           onClick={toggleCheatSheet}
           aria-label="Open Review Deck"
-          title="Open Review Deck (Ctrl + `)"
-          className="ink-frame-sm border-r-0 rounded-l-sm rounded-r-none bg-card hover:bg-primary hover:text-primary-foreground text-foreground font-mono text-[10px] font-bold py-3 px-2 transition-colors flex flex-col items-center gap-1.5 uppercase tracking-[0.14em] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground group"
+          title="Open Review Deck (Esc to close)"
+          className="ink-frame-sm border-r-0 rounded-l-sm rounded-r-none bg-card hover:bg-primary hover:text-primary-foreground text-foreground font-mono text-[10px] font-bold py-3 px-2 transition-colors flex flex-col items-center gap-1.5 tracking-[0.08em] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground group"
         >
           <BookOpen className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-110" aria-hidden="true" />
-          <span className="[writing-mode:vertical-lr] tracking-[0.14em] text-[9px]">REVIEW DECK</span>
+          <span className="[writing-mode:vertical-lr] tracking-[0.08em] text-[10px]">Review</span>
         </button>
       </div>
 
