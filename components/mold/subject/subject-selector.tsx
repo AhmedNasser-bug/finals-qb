@@ -256,15 +256,15 @@ export function SubjectSelector({
                   className="ink-btn-gold flex items-center justify-center gap-2 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
                 >
                   <PlusIcon aria-hidden="true" />
-                  <span>Quick 2-Step Forge</span>
+                  <span>Quick 3-Step Forge</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowImporter(true)}
-                  title="Import a subject via full 5-step wizard"
+                  title="Import a subject via full importer wizard"
                   className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
                 >
-                  <span>Full 5-Step Importer</span>
+                  <span>Full Importer Wizard</span>
                 </button>
               </div>
             )}

@@ -7,7 +7,7 @@ const QUICK_START_STEPS = [
   {
     num: "01",
     title: "Forge, Load, or Switch a Subject",
-    body: "Launch a pre-loaded course, tap + Subject for the 2-step Quick Subject Forge, or open the full 5-Step AI Import Wizard with automatic subcategorization. Switch courses anytime via ← All Subjects or the in-place Quick Switcher in the roadmap top bar.",
+    body: "Launch a pre-loaded course, tap + Subject for the 3-step Quick Subject Forge, or open the full AI Import Wizard with automatic subcategorization. Switch courses anytime via ← All Subjects or the in-place Quick Switcher in the roadmap top bar.",
     badge: "FORGE",
   },
   {

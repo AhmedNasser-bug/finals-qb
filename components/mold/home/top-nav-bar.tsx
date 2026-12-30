@@ -309,13 +309,13 @@ export function TopNavBar({
           </button>
         )}
 
-        {/* Import Subject JSON Trigger (tablet/desktop — icon-only at md, text at lg+) */}
+        {/* Import Subject Trigger (tablet/desktop — icon-only at md, text at lg+) */}
         {onImportNew && (
           <button
             type="button"
             onClick={onImportNew}
-            title="Import New Subject JSON"
-            aria-label="Import new subject from JSON file"
+            title="Import New Subject"
+            aria-label="Import new subject"
             className="ink-btn bg-card text-foreground hover:bg-secondary p-1.5 lg:px-2 lg:py-1.5 focus-ring cursor-pointer min-h-[32px] min-w-[32px] hidden md:flex items-center justify-center shrink-0 rounded-sm"
           >
             <FolderDown className="w-4 h-4 lg:hidden text-foreground shrink-0" aria-hidden="true" />
@@ -519,7 +519,7 @@ export function TopNavBar({
               </button>
             )}
 
-            {/* Import subject JSON */}
+            {/* Import subject */}
             {onImportNew && (
               <button
                 type="button"
@@ -527,10 +527,10 @@ export function TopNavBar({
                   setMobileMenuOpen(false)
                   onImportNew()
                 }}
-                aria-label="Import new subject from JSON file"
+                aria-label="Import new subject"
                 className="ink-btn flex items-center justify-between gap-2 p-2.5 bg-card hover:bg-secondary text-foreground text-left rounded-sm focus-ring cursor-pointer"
               >
-                <span className="text-[10px] tracking-[0.14em] uppercase font-bold">IMPORT JSON</span>
+                <span className="text-[10px] tracking-[0.14em] uppercase font-bold">IMPORT SUBJECT</span>
                 <FolderDown className="w-3.5 h-3.5 text-foreground" aria-hidden="true" />
               </button>
             )}

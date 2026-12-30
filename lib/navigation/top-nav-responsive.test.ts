@@ -32,7 +32,7 @@ describe("Top Navigation Bar Mobile Responsiveness & Utility Drawer", () => {
     assert.ok(content.includes("THEME"), "Drawer must provide light/dark theme control")
     assert.ok(content.includes("PALETTES"), "Drawer must provide theme palette switcher")
     assert.ok(content.includes("LAYOUT"), "Drawer must provide layout switcher")
-    assert.ok(content.includes("IMPORT JSON"), "Drawer must provide import JSON action")
+    assert.ok(content.includes("IMPORT SUBJECT"), "Drawer must provide import subject action")
     assert.ok(content.includes("ANALYTICS LAB"), "Drawer must provide telemetry & analytics link")
     assert.ok(content.includes("USER GUIDE & STRATEGIES"), "Drawer must provide user guide link")
     assert.ok(content.includes("SUBMIT FEEDBACK"), "Drawer must provide feedback submission link")

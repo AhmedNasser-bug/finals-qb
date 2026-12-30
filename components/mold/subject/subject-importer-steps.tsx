@@ -7,6 +7,7 @@ import type { FullSubjectData } from "@/lib/mold-types"
 import type { ValidationResult } from "@/lib/subject-persistence"
 import { DropZoneSection, ValidationFeedbackSection } from "./subject-importer-blocks"
 import { InfoToolbox } from "./subject-importer-components"
+import { AiBotLauncher } from "./ai-bot-launcher"
 import { logger } from "@/lib/utils/logger"
 
 // ─── Step 1 Component ────────────────────────────────────────────────────────
@@ -34,7 +35,7 @@ export function Step1PresetTopic({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2 min-w-0 flex-1">
           <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm">
-            {"STEP 01 // PRESET_CONFIG_SELECTION"}
+            Step 1 of 5 · Topic & Preset
           </span>
           <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
             <span>Choose Your Learning Science Preset</span>
@@ -48,9 +49,9 @@ export function Step1PresetTopic({
           <button
             type="button"
             onClick={onSkipToPaste}
-            className="ink-btn bg-card text-foreground hover:bg-secondary px-3 py-2 min-h-[36px] text-[11px] font-mono font-bold uppercase tracking-[0.12em] rounded-sm shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            className="ink-btn bg-card text-foreground hover:bg-secondary px-3 py-2 min-h-[44px] sm:min-h-[36px] text-[11px] font-mono font-bold uppercase tracking-[0.12em] rounded-sm shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
-            Skip to Paste JSON →
+            Skip to Paste Output →
           </button>
         )}
       </div>
@@ -168,7 +169,7 @@ export function Step2SubjectType({ subjectType, setSubjectType }: Step2SubjectTy
     <div className="space-y-8 animate-slide-up">
       <div className="space-y-2">
         <span className="ink-stamp inline-block bg-status-success text-status-success-foreground px-2 py-0.5 text-[10px] leading-none rounded-sm">
-          {"STEP 02 // COGNITIVE_BIAS_CALIBRATION"}
+          Step 2 of 5 · Subject Focus
         </span>
         <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
           <span>Calibrate Subject Bias Profile</span>
@@ -197,7 +198,7 @@ export function Step2SubjectType({ subjectType, setSubjectType }: Step2SubjectTy
               "text-[10px] font-mono tracking-[0.12em] uppercase font-bold block",
               subjectType === "theoretical" ? "text-foreground" : "text-muted-foreground"
             )}>
-              BIAS_PROFILE: TEXT_DICTIONARY
+              Reading & Concepts
             </span>
             <h4 className="font-serif font-black text-lg sm:text-xl tracking-tight text-foreground">
               Theoretical & Prose Focused
@@ -241,7 +242,7 @@ export function Step2SubjectType({ subjectType, setSubjectType }: Step2SubjectTy
               "text-[10px] font-mono tracking-[0.12em] uppercase font-bold block",
               subjectType === "technical" ? "text-foreground" : "text-muted-foreground"
             )}>
-              BIAS_PROFILE: DIAGRAMS_AND_CODE
+              Diagrams & Code
             </span>
             <h4 className="font-serif font-black text-lg sm:text-xl tracking-tight text-foreground">
               Technical & Analytical Focused
@@ -290,7 +291,7 @@ export function Step3QuestionCount({
     <div className="space-y-5 animate-slide-up">
       <div className="space-y-2">
         <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm">
-          {"STEP 03 // QUANTITY_THRESHOLD_CALIBRATION"}
+          Step 3 of 5 · Question Volume
         </span>
         <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
           <span>Configure Question Count Threshold</span>
@@ -563,15 +564,41 @@ ${bundledSourceMaterial}
     <div className="space-y-6 animate-slide-up">
       <div className="space-y-2">
         <span className="ink-stamp inline-block bg-status-success text-status-success-foreground px-2 py-0.5 text-[10px] leading-none rounded-sm">
-          {"STEP 04 // GENERATE_STUDY_PACKAGE"}
+          Step 4 of 5 · Copy Prompt & Run AI
         </span>
         <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
-          <span>Create Your Socratic Study Package</span>
-          <InfoToolbox content="This packages our learning science prompt alongside your study materials so your chatbot can generate the exact structure seamlessly." />
+          <span>Copy Your Prompt & Launch an AI Bot</span>
+          <InfoToolbox content="This packages our learning science prompt alongside your study materials so your AI bot can generate a complete study deck seamlessly." />
         </h3>
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl font-sans">
-          Feed your materials to the Socratic Prompt Builder to create a single-file generation package.
+          Copy the prompt right away (or bundle your lecture notes below), then launch an AI assistant in Task or Thinking mode.
         </p>
+      </div>
+
+      {/* Prominent 1-Click Copy Prompt + AI Bot Launcher */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            aria-label={promptCopied ? "Prompt copied to clipboard" : "Copy prompt to clipboard"}
+            onClick={() => onCopyPrompt(compiledPrompt)}
+            className={cn(
+              "min-h-[44px] sm:min-h-[38px] text-xs font-mono px-5 py-2.5 rounded-sm cursor-pointer font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+              promptCopied
+                ? "ink-btn bg-status-success text-status-success-foreground"
+                : "ink-btn-gold"
+            )}
+          >
+            <span aria-live="polite">
+              {promptCopied ? "✓ Prompt Copied!" : "Copy 1-Click AI Prompt"}
+            </span>
+          </button>
+          <span className="text-xs font-sans text-muted-foreground">
+            Then open a bot below, attach your notes if you have them, and click Continue to paste the reply.
+          </span>
+        </div>
+
+        <AiBotLauncher />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -610,18 +637,9 @@ ${bundledSourceMaterial}
               <div className="flex gap-3">
                 <span className="w-5 h-5 rounded-sm border-2 border-frame bg-primary text-primary-foreground font-mono font-bold tabular-nums flex items-center justify-center shrink-0 text-[11px]">4</span>
                 <div className="min-w-0">
-                  <span className="text-foreground font-bold block">Generate in Gemini / Claude</span>
+                  <span className="text-foreground font-bold block">Generate in Your AI Bot</span>
                   <span className="text-muted-foreground">
-                    Upload the `.txt` file to{" "}
-                    <a
-                      href="https://gemini.google.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-foreground underline decoration-2 decoration-primary underline-offset-2 hover:bg-primary hover:text-primary-foreground font-bold inline-flex items-center gap-0.5 px-0.5 rounded-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-                    >
-                      Gemini →
-                    </a>{" "}
-                    to generate your verified JSON structure!
+                    Upload the study bundle (or paste the copied prompt) into an AI assistant above — prefer Task / Thinking modes over plain chat — to generate your complete study deck.
                   </span>
                 </div>
               </div>
@@ -853,19 +871,19 @@ export function Step5LoadData({
     <div className="space-y-8 animate-slide-up">
       <div className="space-y-2">
         <span className="ink-stamp inline-block bg-status-success text-status-success-foreground px-2 py-0.5 text-[10px] leading-none rounded-sm">
-          {"STEP 05 // LOAD_VALIDATED_SUBJECT_JSON"}
+          Step 5 of 5 · Paste AI Output
         </span>
         <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight flex flex-wrap items-center gap-1">
-          <span>Drop & Validate Generated JSON Dataset</span>
-          <InfoToolbox content="Upload your generated dataset. We run schema validation checks, counting questions and flashcards, and cross-matching terminology groups dynamically." />
+          <span>Paste or Drop Your AI Study Deck</span>
+          <InfoToolbox content="Upload your generated study deck. We run validation checks, counting questions and flashcards, and cross-matching terminology groups dynamically." />
         </h3>
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl font-sans">
-          Paste the single-line JSON output generated by your AI assistant or NotebookLM, or drop your downloaded `.json` file below.
+          Paste the full reply from your AI assistant below, or drop a saved study deck file.
         </p>
       </div>
 
       <DropZoneSection
-        heading="Step 5 — Paste JSON"
+        heading="Step 5 — Paste AI Output"
         json={json}
         state={state}
         isDragging={isDragging}
