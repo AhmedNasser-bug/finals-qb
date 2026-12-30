@@ -21,7 +21,8 @@ import {
 import { RoadmapNodeBubble } from "@/components/mold/roadmap/roadmap-node-bubble"
 import { useNodePopoverPosition } from "@/components/mold/roadmap/use-node-popover-position"
 import { RoadmapIconVaultModal } from "@/components/mold/roadmap/roadmap-icon-vault-modal"
-import { RoadmapModesDockModal } from "@/components/mold/roadmap/roadmap-modes-dock-modal"
+import { RoadmapPlaygroundModal } from "@/components/mold/roadmap/roadmap-playground-modal"
+import { RoadmapToolsModal } from "@/components/mold/roadmap/roadmap-tools-modal"
 import {
   RoadmapTopBar,
   PRESET_ORDER,
@@ -48,9 +49,14 @@ interface RoadmapHomeViewProps {
   onChangeSubject: () => void
   onOpenQuickForge: () => void
   onShowStats: () => void
-  onSwitchCohortA: () => void
   onOpenTheme?: () => void
   onOpenAchievements?: () => void
+  onShowEncyclopedia: () => void
+  onAddQuestions: () => void
+  onShareSubject: () => void
+  onDownloadHtml: () => void
+  onDownloadPdf: () => void
+  onDownloadSolvedPdf: () => void
   unlockedCount?: number
   totalAchievementsCount?: number
 }
@@ -63,9 +69,14 @@ export function RoadmapHomeView({
   onChangeSubject,
   onOpenQuickForge,
   onShowStats,
-  onSwitchCohortA,
   onOpenTheme,
   onOpenAchievements,
+  onShowEncyclopedia,
+  onAddQuestions,
+  onShareSubject,
+  onDownloadHtml,
+  onDownloadPdf,
+  onDownloadSolvedPdf,
   unlockedCount,
   totalAchievementsCount,
 }: RoadmapHomeViewProps) {
@@ -87,7 +98,8 @@ export function RoadmapHomeView({
   )
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [vaultNodeId, setVaultNodeId] = useState<string | null>(null)
-  const [showModesDock, setShowModesDock] = useState(false)
+  const [showPlayground, setShowPlayground] = useState(false)
+  const [showToolsModal, setShowToolsModal] = useState(false)
   const [showSubjectPopover, setShowSubjectPopover] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [tourPhase, setTourPhase] = useState<RoadmapTourPhase>(() =>
@@ -300,10 +312,19 @@ export function RoadmapHomeView({
     showNotice(`Updated icon for ${vaultNode.shortTitle}`)
   }
 
+  const termCount = useMemo(
+    () =>
+      Object.values(subject.terminology ?? {}).reduce(
+        (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+        0
+      ),
+    [subject.terminology]
+  )
+
   const handleQuickSwitch = (courseId: string) => {
     setShowSubjectPopover(false)
     if (courseId === subject.id) return
-    router.push(`/?subject=${encodeURIComponent(courseId)}&ab=B`)
+    router.push(`/?subject=${encodeURIComponent(courseId)}`)
   }
 
   return (
@@ -333,7 +354,6 @@ export function RoadmapHomeView({
         onCloseSubjectPopover={() => setShowSubjectPopover(false)}
         onQuickSwitch={handleQuickSwitch}
         onCyclePreset={handleCyclePreset}
-        onSwitchCohortA={onSwitchCohortA}
       />
 
       <div className="flex-1 px-1 sm:px-2 pt-2 sm:pt-3">
@@ -401,19 +421,14 @@ export function RoadmapHomeView({
 
       <RoadmapBottomDock
         visible={hudVisible && tourPhase === "done"}
-        iconStyle={iconStyle}
         onScrollToActive={scrollToActiveDoor}
-        onOpenVault={() => setVaultNodeId(activeNode?.id ?? null)}
-        onCycleStyle={handleCycleStyle}
-        onReroll={handleReroll}
+        onOpenPlayground={() => setShowPlayground(true)}
         onOpenQuickForge={onOpenQuickForge}
-        onOpenModesDock={() => setShowModesDock(true)}
-        onOpenTheme={onOpenTheme}
         onOpenAchievements={onOpenAchievements}
         unlockedCount={unlockedCount}
         totalAchievementsCount={totalAchievementsCount}
         onShowStats={onShowStats}
-        onReplayTour={() => startTour(true)}
+        onOpenTools={() => setShowToolsModal(true)}
       />
 
       {toast && (
@@ -435,18 +450,34 @@ export function RoadmapHomeView({
         />
       )}
 
-      {showModesDock && (
-        <RoadmapModesDockModal
-          onSelectMode={(mode) => {
-            setShowModesDock(false)
-            onLaunchSession(mode, {
-              timeLimitEnabled: mode === "speedrun" || mode === "blitz" || mode === "survival",
-              hintsEnabled: mode === "practice",
-              questionCount: mode === "blitz" ? 12 : 20,
-              selectedCategory: null,
-            })
+      {showPlayground && (
+        <RoadmapPlaygroundModal
+          subject={subject}
+          onLaunch={(mode, cfg) => {
+            setShowPlayground(false)
+            onLaunchSession(mode, cfg)
           }}
-          onClose={() => setShowModesDock(false)}
+          onClose={() => setShowPlayground(false)}
+        />
+      )}
+
+      {showToolsModal && (
+        <RoadmapToolsModal
+          subjectName={subject.name}
+          termCount={termCount}
+          iconStyle={iconStyle}
+          onDownloadHtml={onDownloadHtml}
+          onDownloadPdf={onDownloadPdf}
+          onDownloadSolvedPdf={onDownloadSolvedPdf}
+          onShowEncyclopedia={onShowEncyclopedia}
+          onAddQuestions={onAddQuestions}
+          onShareSubject={onShareSubject}
+          onOpenTheme={onOpenTheme}
+          onOpenVault={() => setVaultNodeId(activeNode?.id ?? null)}
+          onCycleStyle={handleCycleStyle}
+          onReroll={handleReroll}
+          onReplayTour={() => startTour(true)}
+          onClose={() => setShowToolsModal(false)}
         />
       )}
     </div>

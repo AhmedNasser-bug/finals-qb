@@ -70,19 +70,14 @@ export function getStoredCohortOverride(): StudyCohort | null {
 }
 
 /**
- * Resolves the active A/B cohort:
- * 1. Explicit `?ab=A` / `?ab=B` URL query override (and persists it)
- * 2. Stored user override in localStorage
- * 3. Deterministic 50/50 split from anonymous participantId
+ * Resolves the active study surface:
+ * 1. Explicit `?ab=A` / `?ab=B` URL query override (for internal debugging/reference)
+ * 2. Default to `"B"` (Adaptive Roadmap) for 100% of visitors
  */
 export function resolveStudyCohort(urlSearch?: string): StudyCohort {
   const fromUrl = parseCohortParam(urlSearch)
   if (fromUrl) {
-    setStudyCohortOverride(fromUrl)
     return fromUrl
   }
-  const stored = getStoredCohortOverride()
-  if (stored) return stored
-  const pid = getOrCreateParticipantId()
-  return assignCohortFromParticipantId(pid)
+  return "B"
 }

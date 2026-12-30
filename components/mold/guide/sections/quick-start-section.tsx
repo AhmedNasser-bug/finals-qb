@@ -12,8 +12,8 @@ const QUICK_START_STEPS = [
   },
   {
     num: "02",
-    title: "Pick Your Goal Preset or Mode",
-    body: "Follow bite-sized 5–6 question sub-topic doors along the Adaptive Roadmap using Finals Prep, Concept, or Quick Drill presets — or flip to the Classic 7-Mode Grid to configure custom timers, hints, and categories.",
+    title: "Follow Doors or Open Playground",
+    body: "Work through bite-sized 5–6 question sub-topic doors along the Adaptive Roadmap using Finals Prep, Concept, or Quick Drill presets — or tap Playground for any of the 7 modes on command with live duration estimates (5 min, 15 min, 30 min, or Full Deck). Print/export sheets, Encyclopedia, Share, and Theme controls live inside Tools.",
     badge: "CONFIGURE",
   },
   {

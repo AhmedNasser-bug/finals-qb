@@ -1,6 +1,6 @@
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"
-import { assignCohortFromParticipantId, parseCohortParam } from "./study-cohort.ts"
+import { assignCohortFromParticipantId, parseCohortParam, resolveStudyCohort } from "./study-cohort.ts"
 import { StudyEventSchema } from "./study-types.ts"
 
 describe("study cohort and zero-PII schema", () => {
@@ -9,6 +9,28 @@ describe("study cohort and zero-PII schema", () => {
     assert.equal(parseCohortParam("ab=a"), "A")
     assert.equal(parseCohortParam("?ab=Z"), null)
     assert.equal(parseCohortParam(""), null)
+  })
+
+  it("defaults resolveStudyCohort to Roadmap (B) unless ?ab=A is explicit", () => {
+    const prevWindow = (globalThis as { window?: unknown }).window
+    try {
+      ;(globalThis as { window?: unknown }).window = {
+        localStorage: {
+          getItem: (key: string) => (key === "finalist_study_cohort_v1" ? "A" : null),
+          setItem: () => {},
+        },
+      }
+      assert.equal(resolveStudyCohort(""), "B")
+      assert.equal(resolveStudyCohort("?subject=hci"), "B")
+      assert.equal(resolveStudyCohort("?ab=B"), "B")
+      assert.equal(resolveStudyCohort("?subject=hci&ab=A"), "A")
+    } finally {
+      if (prevWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window
+      } else {
+        ;(globalThis as { window?: unknown }).window = prevWindow
+      }
+    }
   })
 
   it("assigns cohorts deterministically with roughly balanced split", () => {

@@ -6,6 +6,7 @@ import { PerformanceTable } from "@/components/mold/home/performance-table"
 import { GameRunner } from "@/components/mold/game/game-runner"
 import { AchievementGallery } from "@/components/mold/achievement/achievement-gallery"
 import { EncyclopediaOverlay } from "@/components/mold/common/encyclopedia-overlay"
+import { ShareModal } from "@/components/mold/common/share-modal"
 import dynamic from "next/dynamic"
 import { Footer } from "@/components/mold/common/footer"
 import { InkHingeDivider } from "@/components/mold/common/ink-ornaments"
@@ -23,11 +24,7 @@ const SubjectImporter = dynamic(
   { ssr: false }
 )
 
-const AddQuestionsWizard = dynamic(
-  () => import("@/components/mold/home/add-questions-wizard").then((mod) => mod.AddQuestionsWizard),
-  { ssr: false }
-)
-
+import { AddQuestionsWizard } from "@/components/mold/home/add-questions-wizard"
 import { RoadmapHomeView } from "@/components/mold/roadmap/roadmap-home-view"
 import { QuickSubjectForgeModal } from "@/components/mold/roadmap/quick-subject-forge-modal"
 
@@ -80,6 +77,7 @@ export function HomeScreen({
   const [showImporter, setShowImporter]     = useState(false)
   const [showQuickForge, setShowQuickForge] = useState(false)
   const [showAiWizard, setShowAiWizard]     = useState(false)
+  const [showShareModal, setShowShareModal] = useState(false)
   const [showThemeModal, setShowThemeModal] = useState(false)
   const [showLayoutModal, setShowLayoutModal] = useState(false)
   const [cohort, setCohort] = useState<StudyCohort | null>(() =>
@@ -214,17 +212,18 @@ export function HomeScreen({
         else if (showImporter) setShowImporter(false)
         else if (showQuickForge) setShowQuickForge(false)
         else if (showAiWizard) setShowAiWizard(false)
+        else if (showShareModal) setShowShareModal(false)
         else if (showThemeModal) setShowThemeModal(false)
         else if (showLayoutModal) setShowLayoutModal(false)
       }
     }
     window.addEventListener("keydown", handleEscape)
     return () => window.removeEventListener("keydown", handleEscape)
-  }, [showGallery, showEncyclopedia, showImporter, showQuickForge, showAiWizard, showThemeModal, showLayoutModal])
+  }, [showGallery, showEncyclopedia, showImporter, showQuickForge, showAiWizard, showShareModal, showThemeModal, showLayoutModal])
 
   // Home Screen Global Hotkeys (1-7 for Modes, Enter to Initialize) — Control A only
   useEffect(() => {
-    if (view !== "home" || cohort !== "A" || showGallery || showEncyclopedia || showImporter || showQuickForge || showAiWizard) return
+    if (view !== "home" || cohort !== "A" || showGallery || showEncyclopedia || showImporter || showQuickForge || showAiWizard || showShareModal) return
 
     const handleHomeKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -379,9 +378,14 @@ export function HomeScreen({
               onChangeSubject={onChangeSubject}
               onOpenQuickForge={() => setShowQuickForge(true)}
               onShowStats={() => setView("stats")}
-              onSwitchCohortA={() => handleSwitchCohort("A")}
               onOpenTheme={() => setShowThemeModal(true)}
               onOpenAchievements={handleOpenGallery}
+              onShowEncyclopedia={() => setShowEncyclopedia(true)}
+              onAddQuestions={() => setShowAiWizard(true)}
+              onShareSubject={() => setShowShareModal(true)}
+              onDownloadHtml={() => downloadSubjectHtml(activeSubject)}
+              onDownloadPdf={() => downloadSubjectPdf(activeSubject)}
+              onDownloadSolvedPdf={() => downloadSubjectSolvedPdf(activeSubject)}
               unlockedCount={unlockedCount}
               totalAchievementsCount={totalAchievementsCount}
             />
@@ -389,6 +393,13 @@ export function HomeScreen({
         </main>
 
         {showGallery && <AchievementGallery onClose={() => setShowGallery(false)} />}
+
+        {showEncyclopedia && (
+          <EncyclopediaOverlay
+            subject={activeSubject}
+            onClose={() => setShowEncyclopedia(false)}
+          />
+        )}
 
         {showQuickForge && (
           <QuickSubjectForgeModal
@@ -407,6 +418,24 @@ export function HomeScreen({
             onImport={handleImport}
             onCancel={() => setShowImporter(false)}
             existingIds={allSubjectIds}
+          />
+        )}
+
+        {showAiWizard && (
+          <AddQuestionsWizard
+            activeSubject={activeSubject}
+            onMerge={(mergedSubject) => {
+              setShowAiWizard(false)
+              onAddSubject(mergedSubject)
+            }}
+            onCancel={() => setShowAiWizard(false)}
+          />
+        )}
+
+        {showShareModal && (
+          <ShareModal
+            subject={activeSubject}
+            onClose={() => setShowShareModal(false)}
           />
         )}
 

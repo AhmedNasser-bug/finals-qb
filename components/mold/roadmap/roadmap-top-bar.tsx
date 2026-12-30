@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { ArrowLeft, Flame, RefreshCw, Repeat, Sparkles, X } from "lucide-react"
+import { ArrowLeft, Flame, RefreshCw, Sparkles, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { StudyGoalPreset } from "@/lib/mold-types"
 
@@ -40,7 +40,6 @@ interface RoadmapTopBarProps {
   onCloseSubjectPopover: () => void
   onQuickSwitch: (courseId: string) => void
   onCyclePreset: () => void
-  onSwitchCohortA: () => void
 }
 
 export function RoadmapTopBar({
@@ -61,7 +60,6 @@ export function RoadmapTopBar({
   onCloseSubjectPopover,
   onQuickSwitch,
   onCyclePreset,
-  onSwitchCohortA,
 }: RoadmapTopBarProps) {
   return (
     <div
@@ -127,19 +125,6 @@ export function RoadmapTopBar({
               <span className="text-muted-foreground" aria-hidden="true">·</span>
               <span className="text-status-success">{readinessPct}%</span>
             </div>
-
-            <button
-              type="button"
-              onClick={onSwitchCohortA}
-              aria-label="Switch to Classic 7-Mode Grid (Control A)"
-              className={cn(
-                "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-sm font-mono text-[11px] font-bold inline-flex items-center justify-center cursor-pointer",
-                FOCUS_CLASS
-              )}
-              title="Compare against Classic 7-Mode Grid (Control A)"
-            >
-              <Repeat className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>
@@ -153,20 +138,6 @@ export function RoadmapTopBar({
           <span className="text-muted-foreground" aria-hidden="true">·</span>
           <span className="text-status-success">{readinessPct}%</span>
         </div>
-
-        <button
-          type="button"
-          onClick={onSwitchCohortA}
-          aria-label="Switch to Classic 7-Mode Grid (Control A)"
-          className={cn(
-            "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[32px] min-w-[32px] px-2.5 py-1.5 rounded-sm font-mono text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap",
-            FOCUS_CLASS
-          )}
-          title="Compare against Classic 7-Mode Grid (Control A)"
-        >
-          <Repeat className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>Classic (A)</span>
-        </button>
       </div>
 
       {showSubjectPopover && (
