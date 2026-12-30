@@ -19,6 +19,7 @@ import {
   type RoadmapTourPhase,
 } from "@/components/mold/roadmap/roadmap-world-svg"
 import { RoadmapNodeBubble } from "@/components/mold/roadmap/roadmap-node-bubble"
+import { useNodePopoverPosition } from "@/components/mold/roadmap/use-node-popover-position"
 import { RoadmapIconVaultModal } from "@/components/mold/roadmap/roadmap-icon-vault-modal"
 import { RoadmapModesDockModal } from "@/components/mold/roadmap/roadmap-modes-dock-modal"
 import {
@@ -92,6 +93,7 @@ export function RoadmapHomeView({
   const [tourPhase, setTourPhase] = useState<RoadmapTourPhase>(() =>
     typeof window !== "undefined" && !hasSeenRoadmapIntro(subject.id) ? "overview" : "done"
   )
+  const containerRef = useRef<HTMLDivElement | null>(null)
   const toastTimerRef = useRef<number | null>(null)
   const prevSubjectIdRef = useRef(subject.id)
 
@@ -251,6 +253,11 @@ export function RoadmapHomeView({
   const vaultNode: RoadmapNode | null = vaultNodeId
     ? roadmap.nodes.find((n) => n.id === vaultNodeId) ?? activeNode ?? null
     : null
+  const popoverAnchor = useNodePopoverPosition(
+    containerRef,
+    tourPhase === "done" ? selectedNodeId : null,
+    roadmap.zones.length
+  )
 
   const hudVisible = tourPhase === "ready" || tourPhase === "done"
 
@@ -301,6 +308,7 @@ export function RoadmapHomeView({
 
   return (
     <div
+      ref={containerRef}
       className="relative w-full flex flex-col min-h-[calc(100vh-1.5rem)] pb-28 sm:pb-24"
       onClick={() => {
         setSelectedNodeId(null)
@@ -345,10 +353,16 @@ export function RoadmapHomeView({
       </div>
 
       {selectedNode && tourPhase === "done" && (
-        <div className="fixed bottom-24 sm:bottom-20 left-3 right-3 sm:left-auto sm:right-5 z-40 flex justify-center sm:justify-end pointer-events-none">
-          <div className="pointer-events-auto w-full max-w-sm">
+        popoverAnchor ? (
+          <div
+            className="absolute z-40 w-[min(24rem,calc(100%-1.5rem))]"
+            style={{ left: popoverAnchor.left, top: popoverAnchor.top }}
+          >
             <RoadmapNodeBubble
+              key={selectedNode.id}
               node={selectedNode}
+              anchorSide={popoverAnchor.side}
+              beakOffsetY={popoverAnchor.beakOffsetY}
               onStart={(mode, cfg, nodeId) => onLaunchSession(mode, cfg, nodeId)}
               onOpenVault={(nodeId) => {
                 setSelectedNodeId(null)
@@ -357,7 +371,22 @@ export function RoadmapHomeView({
               onClose={() => setSelectedNodeId(null)}
             />
           </div>
-        </div>
+        ) : (
+          <div className="fixed bottom-24 left-3 right-3 z-40 flex justify-center pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-sm">
+              <RoadmapNodeBubble
+                key={selectedNode.id}
+                node={selectedNode}
+                onStart={(mode, cfg, nodeId) => onLaunchSession(mode, cfg, nodeId)}
+                onOpenVault={(nodeId) => {
+                  setSelectedNodeId(null)
+                  setVaultNodeId(nodeId)
+                }}
+                onClose={() => setSelectedNodeId(null)}
+              />
+            </div>
+          </div>
+        )
       )}
 
       {tourPhase !== "done" && activeNode && (

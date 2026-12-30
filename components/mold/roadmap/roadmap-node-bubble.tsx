@@ -14,6 +14,8 @@ const FOCUS_CLASS =
 interface RoadmapNodeBubbleProps {
   node: RoadmapNode
   isIntroCallout?: boolean
+  anchorSide?: "left" | "right" | null
+  beakOffsetY?: number
   onStart: (mode: GameModeId, config: SetupConfig, nodeId: string) => void
   onOpenVault: (nodeId: string) => void
   onClose: () => void
@@ -22,6 +24,8 @@ interface RoadmapNodeBubbleProps {
 export function RoadmapNodeBubble({
   node,
   isIntroCallout = false,
+  anchorSide = null,
+  beakOffsetY,
   onStart,
   onOpenVault,
   onClose,
@@ -29,14 +33,62 @@ export function RoadmapNodeBubble({
   const meta = MOOD_BADGE_META[node.mood]
   const sourceBadge = node.icon.source === "mode" ? "MODE" : "DOODLE"
   const qUnit = node.questionCount === 1 ? "Q" : "QS"
+  const popoutAnimation =
+    anchorSide === "right"
+      ? "animate-ink-popout-right"
+      : anchorSide === "left"
+        ? "animate-ink-popout-left"
+        : "animate-ink-snap"
 
   return (
     <div
       role="region"
       aria-label={`Next step: ${node.title}`}
-      className="ink-frame bg-card/95 backdrop-blur-sm rounded-sm p-4 w-full max-w-sm space-y-3 animate-ink-snap"
+      className={cn(
+        "relative ink-frame bg-card/95 backdrop-blur-sm rounded-sm p-4 w-full max-w-sm space-y-3",
+        popoutAnimation
+      )}
       onClick={(e) => e.stopPropagation()}
     >
+      {(anchorSide === "right" || anchorSide === "left") && (
+        <svg
+          aria-hidden="true"
+          width="14"
+          height="20"
+          viewBox="0 0 14 20"
+          className={cn(
+            "pointer-events-none absolute z-10",
+            anchorSide === "right" ? "-left-[13px]" : "-right-[13px]"
+          )}
+          style={{ top: (beakOffsetY ?? 64) - 10 }}
+        >
+          {anchorSide === "right" ? (
+            <>
+              <path d="M 14 1.5 L 12.5 1.5 L 2 10 L 12.5 18.5 L 14 18.5 Z" fill="hsl(var(--card))" />
+              <path
+                d="M 12.5 1.5 L 2 10 L 12.5 18.5"
+                fill="none"
+                stroke="hsl(var(--frame-border))"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </>
+          ) : (
+            <>
+              <path d="M 0 1.5 L 1.5 1.5 L 12 10 L 1.5 18.5 L 0 18.5 Z" fill="hsl(var(--card))" />
+              <path
+                d="M 1.5 1.5 L 12 10 L 1.5 18.5"
+                fill="none"
+                stroke="hsl(var(--frame-border))"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </>
+          )}
+        </svg>
+      )}
       <div className="flex items-start gap-3">
         <div className="w-14 h-14 rounded-sm bg-surface-deep border-2 border-frame flex items-center justify-center shrink-0 p-1">
           <RoadmapIcon id={node.icon.id} className="w-12 h-12" />

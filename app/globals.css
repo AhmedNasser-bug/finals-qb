@@ -680,6 +680,8 @@ html[data-press="off"] .ink-btn-swoosh::after {
 }
 
 html[data-press="off"] .animate-ink-snap,
+html[data-press="off"] .animate-ink-popout-right,
+html[data-press="off"] .animate-ink-popout-left,
 html[data-press="off"] .animate-stamp-slam,
 html[data-press="off"] .animate-ink-correct,
 html[data-press="off"] .animate-ink-wrong,
@@ -826,6 +828,16 @@ html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted
     animation: ink-snap 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  .animate-ink-popout-right {
+    transform-origin: left center;
+    animation: ink-popout-right 200ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animate-ink-popout-left {
+    transform-origin: right center;
+    animation: ink-popout-left 200ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
   .ink-stagger-1 { animation-delay: 40ms; }
   .ink-stagger-2 { animation-delay: 80ms; }
   .ink-stagger-3 { animation-delay: 120ms; }
@@ -886,6 +898,30 @@ html[data-boil-tier="static"] :is(.ink-frame, .ink-frame-sm, .ink-frame-inverted
     to {
       opacity: 1;
       transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes ink-popout-right {
+    from {
+      opacity: 0;
+      transform: translateX(-10px) scale(0.88);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+  }
+
+  @keyframes ink-popout-left {
+    from {
+      opacity: 0;
+      transform: translateX(10px) scale(0.88);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0) scale(1);
     }
   }
 
