@@ -120,13 +120,11 @@ If the CE Score is below 70, label the PR header with "[RUGGED PERFORMANCE LANDS
 
 To guarantee codebase stability, the nightly pipeline enforces a **Human-in-the-Loop** model:
 
-1. **Trigger:** Pipeline executes automatically at **01:00 UTC**.
-2. **Scan:** Validation Scanner flags files violating the 300-line limit or layer-coupling restrictions.
-3. **Refactor:** Architect generates refactors.
-4. **Test Run:** The pipeline executes `pnpm test`. Any failure in the test suite triggers an **immediate rollback** and halts the pipeline.
-5. **Quality Gate:** If a SAST gate fails or "Build-Breaking" violations remain, changes are discarded and an alert is dispatched.
-6. **PR Creation:** If all checks pass, the Orchestrator opens a PR with the CE Score. 
-7. **Human Approval:** PRs with a CE Score `< 70` are flagged as high risk. No code changes are merged without manual sign-off.
+1. **Authoritative Contract:** Follow [`.agents/skills/finalist-daily-audit-rubric/SKILL.md`](../.agents/skills/finalist-daily-audit-rubric/SKILL.md), [`AGENTS.md`](../AGENTS.md), and the 10-category Error Ledger in `AhmedNasser-bug/finals-qb-knowledge/ledger/error-ledger.md`.
+2. **Daily Audit Trigger:** Executes at **03:00 Africa/Cairo** (`0 3 * * *`) — opens a non-breaking review PR on `automation/daily-audit-YYYYMMDD` (NEVER pushes directly to `main`).
+3. **Bidaily PR Triage & Safe Auto-Merge:** Executes every 2 days at **05:00 Africa/Cairo** (`0 5 */2 * *`) — deduplicates overlapping PRs, rebases & resolves conflicts safely, runs the full gate (`triage_styles.py --strict`, `pnpm lint`, `pnpm test`, `rm -rf .next ; pnpm build`), squash-merges ONLY 100% green PRs, updates the 10-category Error Ledger, and escalates repeat issues (`repeat_count >= 2`) into the Daily Audit prompt.
+4. **Pure Refactor Separation (Rule #34 & #35):** Files `>300 LOC` are decomposed into sibling folders of `<200 LOC` sub-modules behind a thin `<35 LOC` barrel preserving `node --experimental-strip-types` compatibility. Never mix refactors with UI/feature changes.
+5. **Failure Guard:** Any failing check triggers immediate rollback and skips PR creation / merge.
 
 ---
 

@@ -11,6 +11,7 @@ const SubjectImporter = dynamic(
   () => import("@/components/mold/subject/subject-importer").then((mod) => mod.SubjectImporter),
   { ssr: false }
 )
+import { QuickSubjectForgeModal } from "@/components/mold/roadmap/quick-subject-forge-modal"
 import type { FullSubjectData } from "@/lib/mold-types"
 import { PlusIcon } from "@/components/mold/subject/subject-selector-components"
 import { WelcomeBanner, YourSubjectsSection, ExampleModulesSection } from "@/components/mold/subject/subject-selector-blocks"
@@ -38,6 +39,7 @@ export function SubjectSelector({
   onRemoveSubject,
 }: SubjectSelectorProps) {
   const [showImporter, setShowImporter] = useState(false)
+  const [showQuickForge, setShowQuickForge] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [sharingSubject, setSharingSubject] = useState<FullSubjectData | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
@@ -245,17 +247,24 @@ export function SubjectSelector({
               onExampleShare={handleExampleShare}
             />
 
-            {/* Import button — shown even without user subjects */}
+            {/* Import actions — shown even without user subjects */}
             {!hasUserSubjects && (
-              <div className="flex justify-center pt-2">
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowQuickForge(true)}
+                  className="ink-btn-gold flex items-center justify-center gap-2 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
+                >
+                  <PlusIcon aria-hidden="true" />
+                  <span>Quick 3-Step Forge</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setShowImporter(true)}
-                  title="Import a subject via JSON"
-                  className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  title="Import a subject via full importer wizard"
+                  className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
                 >
-                  <PlusIcon aria-hidden="true" />
-                  <span>Import Your Own Subject</span>
+                  <span>Full Importer Wizard</span>
                 </button>
               </div>
             )}
@@ -268,6 +277,21 @@ export function SubjectSelector({
 
         <Footer />
       </div>
+
+      {showQuickForge && (
+        <QuickSubjectForgeModal
+          existingIds={existingIds}
+          onCreated={(subject) => {
+            setShowQuickForge(false)
+            onAddSubject(subject)
+          }}
+          onOpenFullImporter={() => {
+            setShowQuickForge(false)
+            setShowImporter(true)
+          }}
+          onClose={() => setShowQuickForge(false)}
+        />
+      )}
 
       {showImporter && (
         <SubjectImporter

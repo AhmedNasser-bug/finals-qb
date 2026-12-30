@@ -9,6 +9,7 @@ import { PageLayoutProvider } from "@/lib/layouts/layout-context"
 import { StatsProvider } from "@/lib/game/stats-context"
 import { PurchasesProvider } from "@/lib/revenuecat/purchases-context"
 import { AchievementProvider } from "@/lib/achievement-engine"
+import { GlobalAchievementToasts } from "@/components/mold/achievement/achievement-toast"
 import { PaywallModal } from "@/components/mold/payment/paywall-modal"
 
 interface ProvidersProps {
@@ -26,6 +27,7 @@ export function Providers({ children }: ProvidersProps) {
                 <AchievementProvider>
                   {children}
                   <PaywallModal />
+                  <GlobalAchievementToasts />
                 </AchievementProvider>
               </PurchasesProvider>
             </StatsProvider>

@@ -13,6 +13,7 @@ export interface Question {
   type: QuestionType
   difficulty: QuestionDifficulty
   category: string      // matches CategoryData.id
+  subcategory?: string  // optional bite-sized sub-topic slug for roadmap levels
   question: string
   options: MCQOption[]  // for TrueFalse: [{label:"A",text:"True"},{label:"B",text:"False"}]
   answer: string        // correct option label e.g. "B"
@@ -37,6 +38,7 @@ export interface Flashcard {
   term: string
   definition: string
   category: string
+  subcategory?: string
   front?: string
   back?: string
 }
@@ -50,6 +52,16 @@ export interface Terminology {
   [category: string]: TerminologyEntry[]
 }
 
+export type StudyGoalPreset =
+  | "finals_prep"
+  | "concept_journey"
+  | "quick_drill"
+  | "full_revision"
+
+export type StudyCohort = "A" | "B"
+
+export type RoadmapViewStyle = "map" | "zen"
+
 // Full subject payload — matches the provided SubjectData contract
 export interface FullSubjectData {
   id: string
@@ -60,6 +72,7 @@ export interface FullSubjectData {
     themeColor?: string
     version?: string
     storageKey?: string
+    studyGoal?: StudyGoalPreset
   }
   questions: Question[]
   flashcards: Flashcard[]
@@ -74,10 +87,24 @@ export interface RawAchievementDef {
   description: string
   icon: string
   condition: AchievementCondition
+  secret?: boolean
+  teaser?: string
+  category?: "milestone" | "skill" | "streak" | "secret"
 }
 
 export interface AchievementCondition {
-  type: "accuracy_gte" | "streak_gte" | "mode_complete" | "speedrun_under" | "no_hints" | "all_categories" | "runs_gte" | "all_unlocked"
+  type:
+    | "accuracy_gte"
+    | "streak_gte"
+    | "mode_complete"
+    | "speedrun_under"
+    | "no_hints"
+    | "all_categories"
+    | "runs_gte"
+    | "all_unlocked"
+    | "night_owl"
+    | "flawless_timed"
+    | "flashcards_complete"
   value?: number          // numeric threshold
   mode?: GameModeId       // required for mode_complete / speedrun_under / no_hints
   seconds?: number        // for speedrun_under
@@ -122,9 +149,12 @@ export interface GameConfig {
   timeLimitEnabled: boolean
   hintsEnabled: boolean
   questionCount: number           // 0 = all
-  selectedCategory: string | null // practice mode only
+  selectedCategory: string | null // practice mode or roadmap scoping
+  selectedSubcategory?: string | null
+  questionIds?: string[]
   subjectId: string
   difficulty?: string
+  roadmapNodeId?: string
 }
 
 // ─── Core Types for MOLD V2 ─────────────────────────────────────────────────
@@ -164,6 +194,7 @@ export interface RunRecord {
   streak: number
   grade: LetterGrade
   selectedCategory?: string | null // optional category targeted in practice mode
+  roadmapNodeId?: string
 }
 
 export interface AggregateStats {
@@ -181,6 +212,9 @@ export interface Achievement {
   description: string
   icon: string           // emoji or lucide icon name
   unlockedAt: string | null  // ISO string when unlocked, null if locked
+  secret?: boolean
+  teaser?: string
+  category?: "milestone" | "skill" | "streak" | "secret"
 }
 
 export interface SubjectData {
@@ -201,7 +235,9 @@ export interface SetupConfig {
   timeLimitEnabled: boolean
   hintsEnabled: boolean
   questionCount: number   // 0 = all
-  selectedCategory: string | null  // only used in practice mode
+  selectedCategory: string | null  // only used in practice mode or roadmap scoping
+  selectedSubcategory?: string | null
+  questionIds?: string[]
 }
 
 // ─── Grade Calculator ────────────────────────────────────────────────────────

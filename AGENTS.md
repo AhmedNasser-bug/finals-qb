@@ -30,7 +30,7 @@ lib/
   subject/              — Subject store, persistence, sharing/HTML export, prompt builder
   themes/               — Multi-theme registry & ColorThemeProvider (migrating to 12 Archival Print Editions)
   layouts/              — 4 switchable workspace layouts & PageLayoutProvider
-  graphics/ *(planned)* — GraphicsProvider, presets, InkAtmosphereLayer (SVG filter bank + scratch canvas)
+  graphics/             — GraphicsProvider, presets, InkAtmosphereLayer (SVG filter bank + scratch canvas)
   telemetry/ analytics/ audio/ navigation/ revenuecat/ utils/
 
 components/
@@ -77,10 +77,10 @@ All shared contracts live in `lib/types/mold-types.ts`:
 
 ## 5. State, Game & Achievement Architecture
 
-- **Root Providers (`app/providers.tsx`):** `SafeAuthProvider` → `ColorThemeProvider` → `PageLayoutProvider` → *(planned `GraphicsProvider` + `<InkAtmosphereLayer />`)* → `StatsProvider` → `PurchasesProvider` → `AchievementProvider`.
+- **Root Providers (`app/providers.tsx`):** `SafeAuthProvider` → `ColorThemeProvider` → `PageLayoutProvider` → `GraphicsProvider` (+ `<InkAtmosphereLayer />`) → `StatsProvider` → `PurchasesProvider` → `AchievementProvider`.
 - **Game Engine (`lib/game/game-engine.tsx`):** Ephemeral per-session `GameEngineProvider` mounted inside `<GameRunner>`. `config` and `questions` are frozen on mount via `useRef`. Modes: `speedrun` (300s), `blitz` (120s), `hardcore` (Hard filter, fallback <5), `survival` (15s/q ramping down to 5s), `practice` (category filter), `full-revision` (ordered), `flashcards` (standalone `FlashcardScreen`). Actions: `SELECT_OPTION`, `REVEAL_ANSWER`, `NEXT_QUESTION`, `TICK`, `USE_HINT`, `FORFEIT`. Accuracy denominator is ALWAYS `score + wrongAnswers` (never `currentIndex`).
 - **Achievement Engine (`lib/achievement/achievement-engine.tsx`):** Evaluates `accuracy_gte`, `streak_gte`, `mode_complete`, `speedrun_under`, `no_hints`, `runs_gte`, `all_categories`, `all_unlocked`. Guarded in `GameRunnerInner` by `achievementsFiredRef` so evaluation fires once per completed run against real `runs` state.
-- **Persistence:** Subject- and user-scoped `localStorage` keys (`mold_v2_runs` capped at 50 runs, `mold_v2_achievements`, `mold_v2_color_theme`, planned `finalist_graphics_settings_v1`) behind async-friendly helpers ready for IndexedDB/server swap.
+- **Persistence:** Subject- and user-scoped `localStorage` keys (`mold_v2_runs` capped at 50 runs, `mold_v2_achievements`, `mold_v2_color_theme`, `finalist_graphics_settings_v1`) behind async-friendly helpers ready for IndexedDB/server swap.
 
 ---
 
@@ -119,6 +119,17 @@ All shared contracts live in `lib/types/mold-types.ts`:
 25. **Terminal Command Chaining (Semicolon Rule):** Never chain commands with `&&` (cross-platform PowerShell/bash safety). Always use `;` or separate invocations.
 26. **Automated Documentation Self-Annealing:** Re-sync rules and docs periodically (`.agent/workflows/self_annealing.md`) to prune stale or duplicated guidance and stay under the 24 KB rule cap.
 27. **Exclusive Use of `/browser` Subagent:** Never write or execute ad-hoc Playwright scripts via `run_command` or spawn raw detached browsers. Delegate visual QA, UX audits, and screenshots to the `/browser` subagent.
+28. **Scroll-Safe `.ink-frame` Shells:** Never put `overflow-x-auto` or `overflow-y-auto` directly on `.ink-frame` / `.ink-frame-sm`. Always separate a non-scrolling outer frame shell from an inner scrollable container so the `inset: -1.5px` hand-drawn `::after` border never slices across scrolled content.
+29. **Zero-Flash Hydration & SPA Navigation:** Synchronously initialize client-only view/tour/prefs state inside components mounted post-hydration, guard unresolved routing states (e.g., `cohort === null`) with neutral `tex-surface` shells (never fallback to legacy views), keep the pre-paint dark-mode `<script>` in `app/layout.tsx` synced with baseline `[data-theme-mode="dark"]` tokens in `app/globals.css`, and use `router.push` instead of `window.location.href` for internal route transitions.
+30. **Mobile Touch Ergonomics & Zero-Overflow:** Every interactive control (`button`, `a`, `[role="button"]`) on `< sm:` mobile viewports MUST meet `≥44×44px` (`min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px]`), and all screens MUST satisfy `scrollWidth <= innerWidth` at `375×812` and `1280×800`.
+31. **Human Archival Copy & Visual Calm:** Never ship legacy underscore terminal jargon (`CHALLENGE_ID`, `MASTERY_TELEMETRY`, `OPTION_01`, `SUBMIT_SEQUENCE`, `CONTINUE_SESSION`, `VIEW_RESULTS`, `SYSTEM_EXPLANATION`, `[DECK]`) in learner-facing UI. Keep quiz chrome single-glance with compact horizontal option rows so all 4 options remain visible above the fold on mobile whenever no visual specimen is stacked.
+32. **Static-First Primary Flows & Zero Inline `<style>`:** Statically import primary user-flow screens and modals (`RoadmapHomeView`, `QuickSubjectForgeModal`) rather than `next/dynamic` so offline/restricted environments never hit chunk `403` crashes. Define `@keyframes` exclusively in `app/globals.css`, never inside JSX `<style>` tags.
+33. **Progression Anti-Cheese & Telemetry Precision:** Require `≥80%` `answeredQuestions` before unlocking a roadmap door via `roadmapNodeId`, and emit `milestone_unlocked` strictly when real Category Milestones or the Final Exam gate complete (`after.completedMilestones > before.completedMilestones`).
+34. **Pure Refactor Separation & Compound Preservation:** Never mix behavior-preserving refactors with UI/feature changes in the same commit. Keep presentation files `<300 LOC`, preserve public compound APIs (`QuestionCard.*`, `QuestionCardContext`, `hasVisual()` dual-column support, mode variants), keep imports strictly at module top, and remove dead orphaned component files.
+35. **Modular Folder Architecture for Large Files (`>300 LOC`):** Decompose any file exceeding `300 LOC` into a sibling folder of focused `<200 LOC` sub-modules behind a single thin barrel/interface file (`<35 LOC`) at the original path so `node --experimental-strip-types` and app imports remain 100% backward-compatible.
+36. **Checkpointed Multi-Step Execution on Critical Features:** Never execute high-impact core-loop changes (Question UI, Game Engine, Roadmap, Achievements) in a single rushed pass; break them into discrete verification-gated steps (Round 1 prototype/test → Round 2 synthesis/validation → incremental component checkpoints → live `/browser` QA → rubric update).
+37. **Dedicated Knowledge Hub Sync (`AhmedNasser-bug/finals-qb-knowledge`):** Mirror `AGENTS.md`, `.agents/skills/*`, daily audit rubrics, architecture notes, and the 10-category Error Ledger to the private `AhmedNasser-bug/finals-qb-knowledge` repo after every critical architectural or product change.
+38. **Stitch-Assisted Design Exploration (When Connected):** When the Google Stitch MCP plugin is connected in a session, leverage Stitch canvas/variants/`DESIGN.md` to save tokens during visual exploration without relaxing Archival Scratchy Ink or WCAG 2.2 AA rubrics.
 
 ---
 
@@ -127,6 +138,9 @@ All shared contracts live in `lib/types/mold-types.ts`:
 - **Design System:** [`.agents/skills/archival-ink-design-system/SKILL.md`](.agents/skills/archival-ink-design-system/SKILL.md)
 - **Wave Migration:** [`.agents/skills/design-system-migration-wave/SKILL.md`](.agents/skills/design-system-migration-wave/SKILL.md)
 - **Hardcoded Style Triage:** [`.agents/skills/hardcoded-styles-triage/SKILL.md`](.agents/skills/hardcoded-styles-triage/SKILL.md) (`triage_styles.py --strict`)
+- **Safe Refactoring:** `.agents/skills/refactor/SKILL.md` (`github/awesome-copilot`) & `.agents/skills/refactor-plan/SKILL.md`
+- **Game Feel & Engagement:** `.agents/skills/game-feel-and-juice/SKILL.md`, `.agents/skills/ui-ux-and-feedback/SKILL.md` (`gamestack`), `.agents/skills/delight/SKILL.md`, `.agents/skills/critique-rubric/SKILL.md`
+- **Daily Audit Rubric:** [`.agents/skills/finalist-daily-audit-rubric/SKILL.md`](.agents/skills/finalist-daily-audit-rubric/SKILL.md)
 - **PR Triage & Cleanup:** `.agent/workflows/pr_triage_release_cleanup.md`
 - **Self-Annealing:** `.agent/workflows/self_annealing.md`
 

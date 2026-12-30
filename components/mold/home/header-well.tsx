@@ -11,6 +11,7 @@ interface HeaderWellProps {
   description: string
   runCount: number
   visualAccuracyPct: number
+  onSwitchToRoadmap?: () => void
 }
 
 export function HeaderWell({
@@ -18,6 +19,7 @@ export function HeaderWell({
   description,
   runCount,
   visualAccuracyPct,
+  onSwitchToRoadmap,
 }: HeaderWellProps) {
   const accuracyValue = runCount > 0 ? visualAccuracyPct : 0
   const statusTone =
@@ -58,9 +60,20 @@ export function HeaderWell({
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2 min-w-0 flex-1">
-          <span className="ink-stamp inline-block bg-foreground text-background px-2.5 py-0.5 text-[10px] tracking-[0.16em]">
-            ACTIVE SUBJECT
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="ink-stamp inline-block bg-foreground text-background px-2.5 py-0.5 text-[10px] tracking-[0.16em]">
+              ACTIVE SUBJECT
+            </span>
+            {onSwitchToRoadmap && (
+              <button
+                type="button"
+                onClick={onSwitchToRoadmap}
+                className="ink-btn-gold px-2.5 py-0.5 rounded-sm font-mono text-[10px] font-bold uppercase tracking-[0.12em] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              >
+                Try Roadmap (B) →
+              </button>
+            )}
+          </div>
           <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-black tracking-tight text-foreground leading-[1.08] break-words">
             <span className="relative inline-block pb-1.5">
               {subjectName}

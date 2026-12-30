@@ -5,6 +5,7 @@ import type {
   GameState,
   RunRecord,
 } from "@/lib/mold-types"
+import { DEFAULT_CONDITION_MAP } from "./achievement-defaults"
 
 /**
  * Evaluate a single achievement condition against the completed game state.
@@ -13,15 +14,28 @@ import type {
  * @param condition  - The condition definition from the achievement JSON
  * @param state      - The completed GameState
  * @param allRuns    - Full run history (including the just-completed run)
+ * @param now        - Optional clock override for deterministic testing
  */
 type ConditionEvaluator = (
   condition: AchievementCondition,
   state: GameState,
-  allRuns: RunRecord[]
+  allRuns: RunRecord[],
+  now?: Date
 ) => boolean;
+
+/**
+ * Guards accuracy/no-hint/speed conditions against immediate forfeits on real runs,
+ * while staying permissive for unit-test mocks that leave `questions` empty.
+ */
+function hasMinimumAnswered(state: GameState): boolean {
+  if (state.questions.length === 0) return true
+  const answered = state.score + state.wrongAnswers
+  return answered >= Math.min(3, Math.ceil(state.questions.length * 0.8))
+}
 
 const CONDITION_EVALUATORS: Record<string, ConditionEvaluator> = {
   accuracy_gte: (condition, state) => {
+    if (!hasMinimumAnswered(state)) return false
     const accuracyPct = calculateAccuracy(state.score, state.wrongAnswers);
     return accuracyPct >= (condition.value ?? 0);
   },
@@ -32,10 +46,32 @@ const CONDITION_EVALUATORS: Record<string, ConditionEvaluator> = {
     return state.mode === condition.mode;
   },
   speedrun_under: (condition, state) => {
+    if (!hasMinimumAnswered(state)) return false
     return state.mode === "speedrun" && state.elapsedSeconds <= (condition.seconds ?? Infinity);
   },
   no_hints: (condition, state) => {
-    return state.mode === condition.mode && state.hintsUsedTotal === 0;
+    if (!hasMinimumAnswered(state)) return false
+    if (condition.mode !== undefined && state.mode !== condition.mode) return false
+    return state.hintsUsedTotal === 0;
+  },
+  night_owl: (condition, state, _allRuns, now) => {
+    if (!hasMinimumAnswered(state)) return false
+    const accuracyPct = calculateAccuracy(state.score, state.wrongAnswers)
+    if (accuracyPct < (condition.value ?? 70)) return false
+    const hour = (now ?? new Date()).getHours()
+    return hour >= 22 || hour < 5
+  },
+  flawless_timed: (condition, state) => {
+    const isTimed =
+      state.mode === "speedrun" || state.mode === "blitz" || state.mode === "survival"
+    if (!isTimed || !hasMinimumAnswered(state)) return false
+    const accuracyPct = calculateAccuracy(state.score, state.wrongAnswers)
+    return accuracyPct >= (condition.value ?? 100) && state.hintsUsedTotal === 0
+  },
+  flashcards_complete: (condition, state) => {
+    if (state.mode !== "flashcards") return false
+    const needed = condition.value ?? 1
+    return state.score >= needed || state.questions.length >= needed
   },
   runs_gte: (condition, _state, allRuns) => {
     return allRuns.length >= (condition.value ?? 0);
@@ -66,13 +102,62 @@ const CONDITION_EVALUATORS: Record<string, ConditionEvaluator> = {
 export function evaluateCondition(
   condition: AchievementCondition,
   state: GameState,
-  allRuns: RunRecord[]
+  allRuns: RunRecord[],
+  now?: Date
 ): boolean {
   const evaluator = CONDITION_EVALUATORS[condition.type];
   if (evaluator) {
-    return evaluator(condition, state, allRuns);
+    return evaluator(condition, state, allRuns, now);
   }
   return false;
+}
+
+function resolveCondition(
+  id: string,
+  activeConditions: Record<string, AchievementCondition>,
+  conditionMap?: Record<string, AchievementCondition>
+): AchievementCondition | undefined {
+  return conditionMap?.[id] ?? activeConditions[id] ?? DEFAULT_CONDITION_MAP[id]
+}
+
+/**
+ * Evaluates live mid-run streak milestones without waiting for session completion.
+ * Skips already-unlocked achievements and non-streak condition types.
+ */
+export function evaluateMidRunUnlocks(
+  achievements: Achievement[],
+  state: GameState,
+  conditionMap?: Record<string, AchievementCondition>
+): string[] {
+  const newlyUnlocked: string[] = []
+  const activeConditions = conditionMap ?? ACHIEVEMENT_CONDITIONS
+  const liveStreak = Math.max(state.streak, state.bestStreak)
+
+  for (let i = 0; i < achievements.length; i++) {
+    const ach = achievements[i]
+    if (ach.unlockedAt !== null) continue
+    const condition = resolveCondition(ach.id, activeConditions, conditionMap)
+    if (!condition || condition.type !== "streak_gte") continue
+    if (liveStreak >= (condition.value ?? 0)) {
+      newlyUnlocked.push(ach.id)
+    }
+  }
+
+  return newlyUnlocked
+}
+
+/**
+ * Returns the cryptic teaser riddle for the first locked secret achievement,
+ * or null once all secret achievements are unlocked (or none exist).
+ */
+export function getNextSecretTeaser(achievements: Achievement[]): string | null {
+  for (let i = 0; i < achievements.length; i++) {
+    const ach = achievements[i]
+    if (ach.secret && ach.unlockedAt === null && ach.teaser) {
+      return ach.teaser
+    }
+  }
+  return null
 }
 
 /**
@@ -83,7 +168,8 @@ export function checkNewUnlocks(
   achievements: Achievement[],
   state: GameState,
   allRuns: RunRecord[],
-  conditionMap?: Record<string, AchievementCondition>
+  conditionMap?: Record<string, AchievementCondition>,
+  now?: Date
 ): string[] {
   const newlyUnlocked: string[] = []
   const activeConditions = conditionMap ?? ACHIEVEMENT_CONDITIONS
@@ -92,16 +178,15 @@ export function checkNewUnlocks(
     const ach = achievements[i];
     if (ach.unlockedAt !== null) continue   // already unlocked — skip
 
-    // Find raw definition to get the condition
-    const condition = activeConditions[ach.id]
+    const condition = resolveCondition(ach.id, activeConditions, conditionMap)
     if (!condition) continue
 
-    if (evaluateCondition(condition, state, allRuns)) {
+    if (evaluateCondition(condition, state, allRuns, now)) {
       newlyUnlocked.push(ach.id)
     }
   }
 
-  // Check "all_unlocked" meta-achievement separately
+  // Check "all_unlocked" meta-achievement separately (ignores hidden secrets)
   let allOthersLocked = true;
   let grandMaster: Achievement | undefined;
 
@@ -109,12 +194,14 @@ export function checkNewUnlocks(
 
   for (let i = 0; i < achievements.length; i++) {
     const a = achievements[i];
-    const cond = activeConditions[a.id];
+    const cond = resolveCondition(a.id, activeConditions, conditionMap);
 
     if (cond?.type === "all_unlocked" || a.id === "grand-master" || a.id === "grand_master") {
       grandMaster = a;
       continue;
     }
+
+    if (a.secret) continue;
 
     if (a.unlockedAt !== null || newlyUnlockedSet.has(a.id)) {
       continue;

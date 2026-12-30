@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils"
 import { StatChip } from "@/components/mold/subject/subject-importer-components"
 import type { FullSubjectData } from "@/lib/mold-types"
 import type { ValidationResult } from "@/lib/subject-persistence"
+import { extractParseErrorPosition, humanizeImporterMessage } from "@/lib/subject/importer-messages"
 import type { ImporterState } from "./subject-importer"
 import {
   SubjectPromptBuilder,
@@ -195,7 +196,7 @@ export function AIPromptSection({ promptCopied, onCopyPrompt }: AIPromptSectionP
             Align with Attached Question Bank / Syllabus
           </span>
           <span className="text-[10px] font-mono text-muted-foreground leading-normal mt-0.5">
-            AI strictly mirrors your attached documents, mapping their unique concepts, structures, and formatting details to our JSON schema.
+            AI strictly mirrors your attached documents, mapping their unique concepts, structures, and formatting details to our study deck format.
           </span>
         </label>
       </div>
@@ -486,7 +487,7 @@ export interface DropZoneSectionProps {
 }
 
 export function DropZoneSection({
-  heading = "Step 2 — Paste JSON",
+  heading = "Paste AI Output",
   json,
   state,
   isDragging,
@@ -539,7 +540,7 @@ export function DropZoneSection({
                 ? "Currently pasting data..."
                 : clipboardBlocked
                 ? "Clipboard permission is blocked in your browser. Click here to focus and press Ctrl+V"
-                : "Paste JSON from clipboard"
+                : "Paste study deck from clipboard"
             }
             className={cn(
               "text-xs font-mono px-5 py-2.5 rounded-sm font-bold tracking-[0.14em] uppercase min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
@@ -576,13 +577,13 @@ export function DropZoneSection({
         <textarea
           ref={effectiveRef}
           value={json}
-          aria-label="Paste JSON subject data here"
+          aria-label="Paste AI-generated study deck here"
           {...(state === "error" ? { "aria-invalid": "true" as const } : {})}
           onChange={(e) => onChange(e.target.value)}
           onPaste={handleNativePaste}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          placeholder="Paste raw JSON here (Ctrl+V / Cmd+V)..."
+          placeholder="Paste the full reply from your AI assistant here (Ctrl+V / Cmd+V)..."
           spellCheck={false}
           className={cn(
             "w-full bg-transparent font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none resize-none h-56 leading-relaxed",
@@ -603,14 +604,10 @@ export function DropZoneSection({
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
             </svg>
             <p className="text-xs font-mono text-foreground font-bold tracking-[0.12em] uppercase mb-1">
-              DRAG & DROP OR CLICK TO PASTE JSON
+              DRAG & DROP OR CLICK TO PASTE OUTPUT
             </p>
             <p className="text-xs font-sans text-muted-foreground max-w-sm leading-relaxed">
-              Drop a subject{" "}
-              <code className="text-foreground bg-surface-deep px-1 py-0.5 border border-border rounded-sm font-mono font-bold">
-                .json
-              </code>{" "}
-              file here, click anywhere to type, or press{" "}
+              Drop a saved study deck file here, click anywhere to paste, or press{" "}
               <kbd className="px-1.5 py-0.5 border-2 border-frame bg-surface-deep text-foreground font-mono text-[10px] font-bold rounded-sm">
                 Ctrl+V
               </kbd>{" "}
@@ -682,15 +679,15 @@ export function ValidationFeedbackSection({
   const parseErrorInfo = useMemo(() => {
     if (!result || result.valid || result.errors.length === 0) return null
     const firstErr = result.errors[0]
-    if (!firstErr.includes("JSON parse error")) return null
-
-    // Extract position
-    const posMatch = firstErr.match(/at position (\d+)/)
-    if (!posMatch) return { message: firstErr, position: -1, snippet: "", arrow: "" }
-
-    const pos = parseInt(posMatch[1])
-    if (isNaN(pos) || pos < 0 || pos > json.length) {
-      return { message: firstErr, position: -1, snippet: "", arrow: "" }
+    const pos = extractParseErrorPosition(firstErr)
+    const message = humanizeImporterMessage(firstErr)
+    if (pos === null) {
+      return /parse error/i.test(firstErr)
+        ? { message, position: -1, snippet: "", arrow: "" }
+        : null
+    }
+    if (pos < 0 || pos > json.length) {
+      return { message, position: -1, snippet: "", arrow: "" }
     }
 
     const start = Math.max(0, pos - 40)
@@ -698,7 +695,7 @@ export function ValidationFeedbackSection({
     const snippet = json.slice(start, end)
     const arrow = " ".repeat(pos - start) + "▲ ERROR LOCATION"
 
-    return { message: firstErr, position: pos, snippet, arrow }
+    return { message, position: pos, snippet, arrow }
   }, [result, json])
 
   return (
@@ -716,7 +713,7 @@ export function ValidationFeedbackSection({
               </span>
             </p>
             <p className="text-xs text-muted-foreground leading-normal font-sans">
-              Review schema errors below. Use the automated parser diagnostics to resolve issues.
+              Review the issues below. If the AI cut off early, retry using Task or Thinking mode and paste the complete reply.
             </p>
           </div>
 
@@ -725,7 +722,7 @@ export function ValidationFeedbackSection({
             {result.errors.map((err: string, i: number) => (
               <li key={i} className="text-xs text-foreground leading-relaxed flex gap-2 break-words">
                 <span className="font-mono shrink-0 text-status-danger font-bold tabular-nums">{i + 1}.</span>
-                <span className="min-w-0 flex-1">{err}</span>
+                <span className="min-w-0 flex-1">{humanizeImporterMessage(err)}</span>
               </li>
             ))}
           </ul>
@@ -763,7 +760,7 @@ export function ValidationFeedbackSection({
             {result.warnings.map((w: string, i: number) => (
               <p key={i} className="text-xs text-foreground leading-relaxed flex gap-2 items-start break-words">
                 <span aria-hidden="true" className="text-status-warning font-mono font-bold shrink-0 select-none">!</span>
-                <span className="min-w-0 flex-1">{w}</span>
+                <span className="min-w-0 flex-1">{humanizeImporterMessage(w)}</span>
               </p>
             ))}
           </div>

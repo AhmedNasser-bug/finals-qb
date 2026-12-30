@@ -80,7 +80,7 @@ export function YourSubjectsSection({
         <button
           type="button"
           onClick={onShowImporter}
-          title="Import a subject via JSON"
+          title="Import a custom subject"
           className={cn(
             "ink-btn flex flex-col items-center justify-center gap-3 p-6 border-dashed bg-surface-deep text-foreground hover:bg-primary hover:text-primary-foreground rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground min-h-[140px]",
             subjects.length % 2 === 0 && "sm:col-span-2"

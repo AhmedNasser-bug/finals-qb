@@ -3,8 +3,8 @@ import { Suspense } from "react"
 import { GuidePageContent } from "@/components/mold/guide/guide-page-content"
 
 export const metadata: Metadata = {
-  title: "USER USAGE GUIDE // FINALIST MOLD V2",
-  description: "Operational usage manual, cognitive science foundations, game mode rules, SuperMemo SM-2 algorithms, and AI import wizard guide for the Finalist MOLD V2 cognitive engine.",
+  title: "User Guide · FINALIST",
+  description: "Learner guide covering the adaptive roadmap, game modes, achievements, secrets, SuperMemo SM-2 flashcards, Quick Subject Forge, and archival display settings.",
 }
 
 export default function GuidePage() {
@@ -20,8 +20,8 @@ export default function GuidePage() {
             className="w-7 h-7 border-2 border-frame border-t-primary animate-spin rounded-full"
             aria-hidden="true"
           />
-          <span className="text-foreground tracking-[0.18em] uppercase font-bold">
-            LOADING PROTOCOL GUIDE...
+          <span className="text-foreground tracking-[0.14em] uppercase font-bold">
+            Loading guide...
           </span>
         </div>
       </div>

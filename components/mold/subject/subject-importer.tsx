@@ -44,6 +44,20 @@ export function SubjectImporter({ onImport, onCancel, existingIds = [] }: Subjec
   const [clipboardBlocked, setClipboardBlocked] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const backdropMouseDownRef = useRef(false)
+  const contentPaneRef = useRef<HTMLDivElement | null>(null)
+  const stepHeadingRef = useRef<HTMLParagraphElement | null>(null)
+  const didMountRef = useRef(false)
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
+    if (contentPaneRef.current) {
+      contentPaneRef.current.scrollTop = 0
+    }
+    stepHeadingRef.current?.focus()
+  }, [step])
 
   // Listen to clipboard permission status proactively
   useEffect(() => {
@@ -121,7 +135,7 @@ export function SubjectImporter({ onImport, onCancel, existingIds = [] }: Subjec
         setState("idle")
         setResult({
           valid: false,
-          errors: ["Clipboard is empty. Copy your generated JSON first, or click into the box below and press Ctrl+V to paste directly."],
+          errors: ["Clipboard is empty. Copy your AI's reply first, or click into the box below and press Ctrl+V to paste directly."],
           warnings: []
         })
         focusManualInput()
@@ -205,8 +219,8 @@ export function SubjectImporter({ onImport, onCancel, existingIds = [] }: Subjec
     setIsDragging(false)
     const file = e.dataTransfer.files[0]
     if (!file) return
-    if (!file.name.endsWith(".json")) {
-      setResult({ valid: false, errors: ["Only .json files are accepted."], warnings: [] })
+    if (!file.name.endsWith(".json") && !file.name.endsWith(".txt")) {
+      setResult({ valid: false, errors: ["Unsupported file type. Drop a saved study deck file or paste the AI's reply directly."], warnings: [] })
       setState("error")
       return
     }
@@ -464,7 +478,11 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
             <h2 id="importer-modal-title" className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight">
               Import Subject Wizard
             </h2>
-            <p className="text-[11px] font-mono text-muted-foreground mt-1 tracking-[0.14em] uppercase tabular-nums">
+            <p
+              ref={stepHeadingRef}
+              tabIndex={-1}
+              className="text-[11px] font-mono text-muted-foreground mt-1 tracking-[0.14em] uppercase tabular-nums outline-none"
+            >
               Step {step} of 5 — {steps[step - 1].label}
             </p>
           </div>
@@ -542,7 +560,7 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
         </div>
 
         {/* Wizard Main Content Pane */}
-        <div className="flex-1 px-4 py-5 sm:px-8 sm:py-6 md:px-10 md:py-7 overflow-y-auto min-h-0 bg-background">
+        <div ref={contentPaneRef} className="flex-1 px-4 py-5 sm:px-8 sm:py-6 md:px-10 md:py-7 overflow-y-auto min-h-0 bg-background">
 
           {/* STEP 1: Select Preset & Topic */}
           {step === 1 && (
@@ -592,7 +610,7 @@ The JSON output will be encoded into shareable URLs. To maximize shareability, g
             />
           )}
 
-          {/* STEP 5: Drop & Load JSON subject data */}
+          {/* STEP 5: Drop & Load study deck */}
           {step === 5 && (
             <Step5LoadData
               json={json}

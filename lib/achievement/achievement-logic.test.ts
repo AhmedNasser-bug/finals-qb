@@ -1,7 +1,24 @@
 import test from "node:test";
 import assert from "node:assert";
-import { evaluateCondition, checkNewUnlocks } from "./achievement-logic.ts";
-import type { GameState, RunRecord, AchievementCondition } from "../types/mold-types.ts";
+import {
+  evaluateCondition,
+  evaluateMidRunUnlocks,
+  checkNewUnlocks,
+  getNextSecretTeaser,
+} from "./achievement-logic.ts";
+import {
+  DEFAULT_BASE_ACHIEVEMENTS,
+  DEFAULT_SECRET_ACHIEVEMENTS,
+  mergeSubjectWithDefaults,
+} from "./achievement-defaults.ts";
+import type {
+  Achievement,
+  AchievementCondition,
+  FullSubjectData,
+  GameState,
+  Question,
+  RunRecord,
+} from "../types/mold-types.ts";
 
 function createMockState(overrides: Partial<GameState> = {}): GameState {
   return {
@@ -259,5 +276,268 @@ test("checkNewUnlocks: unlocks meta-achievement when all others are unlocked dyn
 
   // Both ach-2 and custom-meta-id should be unlocked
   assert.deepStrictEqual(unlocked, ["ach-2", "custom-meta-id"]);
+});
+
+function createMockQuestion(idx: number): Question {
+  return {
+    id: `q-${idx}`,
+    type: "MCQ",
+    difficulty: "Easy",
+    category: "basics",
+    question: `Question ${idx}`,
+    options: [
+      { label: "A", text: "One" },
+      { label: "B", text: "Two" },
+    ],
+    answer: "A",
+  };
+}
+
+function createMockSubject(achievements: FullSubjectData["achievements"]): FullSubjectData {
+  return {
+    id: "test-subj",
+    name: "Test Subject",
+    config: { title: "Test", description: "Test deck" },
+    questions: [],
+    flashcards: [],
+    terminology: {},
+    achievements,
+  };
+}
+
+test("mergeSubjectWithDefaults: seeds base and secret achievements when empty", () => {
+  const merged = mergeSubjectWithDefaults(createMockSubject([]));
+  assert.strictEqual(
+    merged.length,
+    DEFAULT_BASE_ACHIEVEMENTS.length + DEFAULT_SECRET_ACHIEVEMENTS.length
+  );
+  assert.ok(merged.some((a) => a.id === "first-run"));
+  assert.ok(merged.some((a) => a.id === "secret-night-owl" && a.secret === true));
+});
+
+test("mergeSubjectWithDefaults: appends missing secrets to non-empty subjects", () => {
+  const custom = [
+    {
+      id: "custom-one",
+      title: "Custom One",
+      description: "Custom desc",
+      icon: "Award",
+      condition: { type: "runs_gte" as const, value: 1 },
+    },
+  ];
+  const merged = mergeSubjectWithDefaults(createMockSubject(custom));
+  assert.strictEqual(merged.length, 1 + DEFAULT_SECRET_ACHIEVEMENTS.length);
+  assert.strictEqual(merged[0].id, "custom-one");
+  assert.ok(merged.some((a) => a.id === "secret-flawless-speed" && a.secret === true));
+
+  // Does not duplicate if subject already defines its own secret
+  const withSecret = [
+    ...custom,
+    {
+      id: "my-secret",
+      title: "My Secret",
+      description: "Hidden",
+      icon: "Sparkles",
+      secret: true,
+      condition: { type: "runs_gte" as const, value: 2 },
+    },
+  ];
+  assert.strictEqual(mergeSubjectWithDefaults(createMockSubject(withSecret)).length, 2);
+});
+
+test("evaluateCondition: no_hints works without mode restriction", () => {
+  const condition: AchievementCondition = { type: "no_hints" };
+  assert.strictEqual(
+    evaluateCondition(condition, createMockState({ mode: "practice", hintsUsedTotal: 0 }), []),
+    true
+  );
+  assert.strictEqual(
+    evaluateCondition(condition, createMockState({ mode: "blitz", hintsUsedTotal: 1 }), []),
+    false
+  );
+});
+
+test("anti-cheese guard blocks early forfeit unlocks when questions are present", () => {
+  const questions = Array.from({ length: 10 }, (_, i) => createMockQuestion(i));
+  const earlyForfeit = createMockState({
+    questions,
+    score: 1,
+    wrongAnswers: 0,
+    hintsUsedTotal: 0,
+    mode: "speedrun",
+    elapsedSeconds: 5,
+  });
+
+  assert.strictEqual(
+    evaluateCondition({ type: "accuracy_gte", value: 80 }, earlyForfeit, []),
+    false
+  );
+  assert.strictEqual(
+    evaluateCondition({ type: "no_hints" }, earlyForfeit, []),
+    false
+  );
+  assert.strictEqual(
+    evaluateCondition({ type: "speedrun_under", seconds: 60 }, earlyForfeit, []),
+    false
+  );
+  assert.strictEqual(
+    evaluateCondition({ type: "flawless_timed", value: 100 }, earlyForfeit, []),
+    false
+  );
+
+  const validRun = createMockState({
+    ...earlyForfeit,
+    score: 3,
+    wrongAnswers: 0,
+  });
+  assert.strictEqual(
+    evaluateCondition({ type: "accuracy_gte", value: 80 }, validRun, []),
+    true
+  );
+  assert.strictEqual(
+    evaluateCondition({ type: "flawless_timed", value: 100 }, validRun, []),
+    true
+  );
+});
+
+test("evaluateCondition: night_owl checks late local hours and accuracy", () => {
+  const cond: AchievementCondition = { type: "night_owl", value: 70 };
+  const late = new Date(2026, 11, 29, 23, 15, 0);
+  const early = new Date(2026, 11, 29, 3, 30, 0);
+  const midday = new Date(2026, 11, 29, 13, 0, 0);
+
+  assert.strictEqual(
+    evaluateCondition(cond, createMockState({ score: 8, wrongAnswers: 2 }), [], late),
+    true
+  );
+  assert.strictEqual(
+    evaluateCondition(cond, createMockState({ score: 7, wrongAnswers: 3 }), [], early),
+    true
+  );
+  assert.strictEqual(
+    evaluateCondition(cond, createMockState({ score: 6, wrongAnswers: 4 }), [], late),
+    false
+  );
+  assert.strictEqual(
+    evaluateCondition(cond, createMockState({ score: 10, wrongAnswers: 0 }), [], midday),
+    false
+  );
+});
+
+test("evaluateCondition: flawless_timed and flashcards_complete", () => {
+  const flawless: AchievementCondition = { type: "flawless_timed", value: 100 };
+  assert.strictEqual(
+    evaluateCondition(
+      flawless,
+      createMockState({ mode: "blitz", score: 5, wrongAnswers: 0, hintsUsedTotal: 0 }),
+      []
+    ),
+    true
+  );
+  assert.strictEqual(
+    evaluateCondition(
+      flawless,
+      createMockState({ mode: "blitz", score: 5, wrongAnswers: 0, hintsUsedTotal: 1 }),
+      []
+    ),
+    false
+  );
+  assert.strictEqual(
+    evaluateCondition(
+      flawless,
+      createMockState({ mode: "practice", score: 5, wrongAnswers: 0, hintsUsedTotal: 0 }),
+      []
+    ),
+    false
+  );
+
+  const fc: AchievementCondition = { type: "flashcards_complete", value: 1 };
+  assert.strictEqual(
+    evaluateCondition(fc, createMockState({ mode: "flashcards", score: 4 }), []),
+    true
+  );
+  assert.strictEqual(
+    evaluateCondition(fc, createMockState({ mode: "practice", score: 4 }), []),
+    false
+  );
+});
+
+test("evaluateMidRunUnlocks and DEFAULT_CONDITION_MAP fallback", () => {
+  const list: Achievement[] = [
+    { id: "streak-5", title: "Five", description: "5 streak", icon: "Flame", unlockedAt: null },
+    {
+      id: "secret-comeback-shield",
+      title: "Unbroken Eight",
+      description: "8 streak",
+      icon: "Shield",
+      secret: true,
+      teaser: "Hold an unbroken chain...",
+      unlockedAt: null,
+    },
+    { id: "first-run", title: "First", description: "1 run", icon: "Award", unlockedAt: null },
+  ];
+
+  // Even with empty conditionMap, fallback resolves streak-5 & secret-comeback-shield
+  assert.deepStrictEqual(
+    evaluateMidRunUnlocks(list, createMockState({ phase: "playing", streak: 5 }), {}),
+    ["streak-5"]
+  );
+  assert.deepStrictEqual(
+    evaluateMidRunUnlocks(list, createMockState({ phase: "playing", streak: 8 }), {}),
+    ["streak-5", "secret-comeback-shield"]
+  );
+});
+
+test("getNextSecretTeaser returns first locked secret teaser or null", () => {
+  const withSecret: Achievement[] = [
+    { id: "a", title: "A", description: "A", icon: "Award", unlockedAt: null },
+    {
+      id: "s1",
+      title: "S1",
+      description: "D1",
+      icon: "Moon",
+      secret: true,
+      teaser: "Night teaser",
+      unlockedAt: "2026-12-29T00:00:00.000Z",
+    },
+    {
+      id: "s2",
+      title: "S2",
+      description: "D2",
+      icon: "Zap",
+      secret: true,
+      teaser: "Speed teaser",
+      unlockedAt: null,
+    },
+  ];
+  assert.strictEqual(getNextSecretTeaser(withSecret), "Speed teaser");
+  assert.strictEqual(
+    getNextSecretTeaser(withSecret.map((a) => ({ ...a, unlockedAt: "2026-12-29T00:00:00.000Z" }))),
+    null
+  );
+});
+
+test("checkNewUnlocks ignores locked secrets for all_unlocked meta achievement", () => {
+  const achievements: Achievement[] = [
+    { id: "ach-1", title: "Ach 1", description: "Ach 1 desc", icon: "Zap", unlockedAt: null },
+    {
+      id: "secret-night-owl",
+      title: "Midnight Scholar",
+      description: "Late night",
+      icon: "Moon",
+      secret: true,
+      teaser: "Late...",
+      unlockedAt: null,
+    },
+    { id: "grand-master", title: "Master", description: "All", icon: "Star", unlockedAt: null },
+  ];
+  const conditionMap: Record<string, AchievementCondition> = {
+    "ach-1": { type: "runs_gte", value: 1 },
+    "secret-night-owl": { type: "night_owl", value: 70 },
+    "grand-master": { type: "all_unlocked" },
+  };
+  const daytime = new Date(2026, 11, 29, 12, 0, 0);
+  const unlocked = checkNewUnlocks(achievements, createMockState(), [createMockRun()], conditionMap, daytime);
+  assert.deepStrictEqual(unlocked, ["ach-1", "grand-master"]);
 });
 
