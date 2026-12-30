@@ -116,10 +116,16 @@ export function RoadmapHomeView({
   }, [])
 
   const scrollToActiveDoor = useCallback(() => {
-    if (typeof document === "undefined") return
+    if (typeof document === "undefined" || typeof window === "undefined") return
     const el = document.querySelector('[data-roadmap-active="true"]')
-    if (el && "scrollIntoView" in el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" })
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const targetTop = Math.max(
+      0,
+      window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2
+    )
+    if (Math.abs(window.scrollY - targetTop) > 20) {
+      window.scrollTo({ top: targetTop, behavior: "smooth" })
     }
   }, [])
 
@@ -273,6 +279,19 @@ export function RoadmapHomeView({
 
   const hudVisible = tourPhase === "ready" || tourPhase === "done"
 
+  const handleFocusCurrentDoor = useCallback(() => {
+    scrollToActiveDoor()
+    setShowSubjectPopover(false)
+    if (!activeNode) return
+    setSelectedNodeId((prev) => {
+      if (prev === activeNode.id) {
+        showNotice(`Current level: ${activeNode.shortTitle}`)
+        return prev
+      }
+      return activeNode.id
+    })
+  }, [activeNode, scrollToActiveDoor, showNotice])
+
   const handleCyclePreset = () => {
     const next = PRESET_ORDER[(PRESET_ORDER.indexOf(preset) + 1) % PRESET_ORDER.length] ?? "finals_prep"
     setPreset(next)
@@ -421,7 +440,7 @@ export function RoadmapHomeView({
 
       <RoadmapBottomDock
         visible={hudVisible && tourPhase === "done"}
-        onScrollToActive={scrollToActiveDoor}
+        onScrollToActive={handleFocusCurrentDoor}
         onOpenPlayground={() => setShowPlayground(true)}
         onOpenQuickForge={onOpenQuickForge}
         onOpenAchievements={onOpenAchievements}
