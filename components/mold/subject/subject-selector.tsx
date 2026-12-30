@@ -16,7 +16,6 @@ import type { FullSubjectData } from "@/lib/mold-types"
 import { PlusIcon } from "@/components/mold/subject/subject-selector-components"
 import { WelcomeBanner, YourSubjectsSection, ExampleModulesSection } from "@/components/mold/subject/subject-selector-blocks"
 import { TopNavBar } from "@/components/mold/home/top-nav-bar"
-import { NeuralCorePanel } from "@/components/mold/subject/neural-core-panel"
 
 // ─── Example subject manifest (only metadata, no questions yet) ───────────────
 
@@ -170,109 +169,101 @@ export function SubjectSelector({
           onImportNew={() => setShowImporter(true)}
         />
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* Left Column: Subject Selection Content (8 cols) */}
-          <div className="lg:col-span-8 flex flex-col gap-8 min-w-0">
-            {/* Search filter input with hotkey pill */}
-            <div className="relative w-full">
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape" && searchQuery) {
+        <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-8 min-w-0">
+          {/* Search filter input with hotkey pill */}
+          <div className="relative w-full">
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && searchQuery) {
+                  e.preventDefault()
+                  setSearchQuery("")
+                } else if (e.key === "Enter") {
+                  if (filteredSubjects.length === 1) {
                     e.preventDefault()
-                    setSearchQuery("")
-                  } else if (e.key === "Enter") {
-                    if (filteredSubjects.length === 1) {
-                      e.preventDefault()
-                      onSelect(filteredSubjects[0])
-                    } else if (filteredSubjects.length === 0 && filteredExamples.length === 1) {
-                      e.preventDefault()
-                      handleExampleLoad(filteredExamples[0])
-                    }
+                    onSelect(filteredSubjects[0])
+                  } else if (filteredSubjects.length === 0 && filteredExamples.length === 1) {
+                    e.preventDefault()
+                    handleExampleLoad(filteredExamples[0])
                   }
-                }}
-                placeholder="Search your subjects & example modules (Press Enter to open)..."
-                aria-label="Search subjects and examples (press slash to focus)"
-                className="w-full ink-input px-4 py-3 text-xs sm:text-sm font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground pr-24 rounded-sm transition-shadow"
-              />
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
-                {searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="pointer-events-auto ink-stamp bg-card text-foreground hover:bg-secondary px-1.5 py-0.5 text-[10px] leading-none rounded-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-                    title="Clear search"
-                  >
-                    ESC
-                  </button>
-                ) : null}
-                <span
-                  aria-hidden="true"
-                  className="ink-stamp bg-surface-deep text-foreground px-1.5 py-0.5 text-[10px] leading-none rounded-sm select-none"
-                >
-                  [/]
-                </span>
-              </div>
-            </div>
-
-            {/* ── Welcome banner — only when no user subjects ── */}
-            {!hasUserSubjects && <WelcomeBanner />}
-
-            {/* ── Your subjects ── */}
-            {hasUserSubjects && (
-              <YourSubjectsSection
-                subjects={filteredSubjects}
-                confirmDeleteId={confirmDeleteId}
-                onSelect={onSelect}
-                onShare={(f) => setSharingSubject(f)}
-                onDeleteConfirm={handleDeleteConfirm}
-                onDeleteCancel={() => setConfirmDeleteId(null)}
-                onRemoveClick={(id) => setConfirmDeleteId(id)}
-                onShowImporter={() => setShowImporter(true)}
-              />
-            )}
-
-            {/* ── Example modules ── */}
-            <ExampleModulesSection
-              examples={filteredExamples}
-              examplesLoading={examplesLoading}
-              exampleError={exampleError}
-              loadingExampleId={loadingExampleId}
-              onExampleLoad={handleExampleLoad}
-              onExampleShare={handleExampleShare}
+                }
+              }}
+              placeholder="Search your subjects & example modules (Press Enter to open)..."
+              aria-label="Search subjects and examples (press slash to focus)"
+              className="w-full ink-input px-4 py-3 text-xs sm:text-sm font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground pr-24 rounded-sm transition-shadow"
             />
-
-            {/* Import actions — shown even without user subjects */}
-            {!hasUserSubjects && (
-              <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
+              {searchQuery ? (
                 <button
                   type="button"
-                  onClick={() => setShowQuickForge(true)}
-                  className="ink-btn-gold flex items-center justify-center gap-2 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="pointer-events-auto ink-stamp bg-card text-foreground hover:bg-secondary px-1.5 py-0.5 text-[10px] leading-none rounded-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  title="Clear search"
                 >
-                  <PlusIcon aria-hidden="true" />
-                  <span>Quick 3-Step Forge</span>
+                  ESC
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setShowImporter(true)}
-                  title="Import a subject via full importer wizard"
-                  className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
-                >
-                  <span>Full Importer Wizard</span>
-                </button>
-              </div>
-            )}
+              ) : null}
+              <span
+                aria-hidden="true"
+                className="ink-stamp bg-surface-deep text-foreground px-1.5 py-0.5 text-[10px] leading-none rounded-sm select-none"
+              >
+                [/]
+              </span>
+            </div>
           </div>
 
-          {/* Right Column: Decorative System Neural Core / Telemetry (4 cols) */}
-          <NeuralCorePanel />
+          {/* ── Welcome banner — only when no user subjects ── */}
+          {!hasUserSubjects && <WelcomeBanner />}
 
+          {/* ── Your subjects ── */}
+          {hasUserSubjects && (
+            <YourSubjectsSection
+              subjects={filteredSubjects}
+              confirmDeleteId={confirmDeleteId}
+              onSelect={onSelect}
+              onShare={(f) => setSharingSubject(f)}
+              onDeleteConfirm={handleDeleteConfirm}
+              onDeleteCancel={() => setConfirmDeleteId(null)}
+              onRemoveClick={(id) => setConfirmDeleteId(id)}
+              onShowImporter={() => setShowImporter(true)}
+            />
+          )}
+
+          {/* ── Example modules ── */}
+          <ExampleModulesSection
+            examples={filteredExamples}
+            examplesLoading={examplesLoading}
+            exampleError={exampleError}
+            loadingExampleId={loadingExampleId}
+            onExampleLoad={handleExampleLoad}
+            onExampleShare={handleExampleShare}
+          />
+
+          {/* Import actions — shown even without user subjects */}
+          {!hasUserSubjects && (
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowQuickForge(true)}
+                className="ink-btn-gold flex items-center justify-center gap-2 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
+              >
+                <PlusIcon aria-hidden="true" />
+                <span>Quick 3-Step Forge</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowImporter(true)}
+                title="Import a subject via full importer wizard"
+                className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
+              >
+                <span>Full Importer Wizard</span>
+              </button>
+            </div>
+          )}
         </main>
 
         <Footer />

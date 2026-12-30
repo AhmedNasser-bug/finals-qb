@@ -257,31 +257,35 @@ export function InkShareTilesIllustration({ className, boil = "twitch" }: InkIll
 }
 
 /**
- * Classical Loomis wireframe bust on inverted/obsidian surface (NeuralCorePanel & Results).
+ * Classical Loomis wireframe bust colophon emblem (Footer).
  */
-export function InkLoomisBustIllustration({ className, boil = "twitch" }: InkIllustrationProps) {
+export function InkLoomisBustIllustration({
+  className,
+  boil = "twitch",
+  inverted = false,
+}: InkIllustrationProps & { inverted?: boolean }) {
   return (
     <svg
       className={cn(boilClass(boil), className)}
-      viewBox="0 0 160 160"
+      viewBox="26 8 108 144"
       fill="none"
-      stroke="hsl(var(--background))"
-      strokeWidth="2.2"
+      stroke={inverted ? "hsl(var(--background))" : "hsl(var(--foreground))"}
+      strokeWidth="3.2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
       <ellipse cx="80" cy="48" rx="26" ry="34" />
-      <line x1="80" y1="14" x2="80" y2="82" strokeDasharray="4 4" opacity="0.68" />
-      <path d="M55 44 Q80 35 105 44" strokeDasharray="4 4" opacity="0.68" />
-      <line x1="60" y1="58" x2="100" y2="58" strokeDasharray="2.5 3.5" opacity="0.45" />
+      <line x1="80" y1="14" x2="80" y2="82" strokeDasharray="5 5" opacity="0.68" />
+      <path d="M55 44 Q80 35 105 44" strokeDasharray="5 5" opacity="0.68" />
+      <line x1="60" y1="58" x2="100" y2="58" strokeDasharray="3 4" opacity="0.45" />
       <path d="M68 80 L62 106 L34 120 L34 146 L126 146 L126 120 L98 106 L92 80" />
       <path
         d="M74 114 L46 130 M86 114 L114 130"
         stroke="hsl(var(--primary))"
-        strokeWidth="2.8"
+        strokeWidth="3.8"
       />
-      <circle cx="80" cy="112" r="2.6" fill="hsl(var(--primary))" stroke="none" />
+      <circle cx="80" cy="112" r="3.4" fill="hsl(var(--primary))" stroke="none" />
     </svg>
   )
 }
