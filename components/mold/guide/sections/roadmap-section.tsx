@@ -26,8 +26,8 @@ const ROADMAP_PILLARS = [
   {
     Icon: Shuffle,
     accent: "text-status-danger",
-    label: "TWITCHY ICONS & VAULT",
-    body: "Customize node art with 16 archival hand-drawn icons inside Icons (16), shuffle moods with the dice button, or cycle between Mix, Mode SVGs, and Weird Doodles.",
+    label: "TWITCHY ICONS & TOOLS",
+    body: "Open Tools in the bottom dock to print HTML or PDF study sheets, browse the Encyclopedia, add questions, share decks, switch themes or sound, and customize door art with 16 archival icons, mood shuffles, and style modes.",
   },
 ] as const
 
@@ -112,7 +112,7 @@ export function RoadmapSection({ register }: SectionProps) {
           <strong className="font-mono text-foreground uppercase tracking-wider mr-1.5">
             Fast Navigation:
           </strong>
-          Use <code className="bg-surface-deep border border-frame px-1.5 py-0.5 rounded-sm font-mono text-[11px] text-foreground">← All Subjects</code> to open the full catalog, tap the active deck title for the in-place <strong className="text-foreground">Quick Switcher</strong>, jump directly to your active door with <strong className="text-foreground">Current</strong>, or switch to the Classic 7-Mode Grid anytime.
+          Use <code className="bg-surface-deep border border-frame px-1.5 py-0.5 rounded-sm font-mono text-[11px] text-foreground">← All Subjects</code> to open the full catalog, tap the active deck title for the in-place <strong className="text-foreground">Quick Switcher</strong>, jump directly to your active door with <strong className="text-foreground">Current</strong>, open <strong className="text-foreground">Free Play (Modes)</strong> to launch any of the 7 modes with time estimates, or open <strong className="text-foreground">Tools</strong> for exports, Encyclopedia, sharing, Study Check-In, and appearance settings.
         </p>
       </div>
     </section>

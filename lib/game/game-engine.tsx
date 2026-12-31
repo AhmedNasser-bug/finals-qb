@@ -76,6 +76,16 @@ const POOL_BUILDERS: Record<string, (config: GameConfig, allQuestions: Question[
     return weightedQuestionPool(basePool, recallMap, config.questionCount);
   },
   "practice": (config, allQuestions) => {
+    if (config.roadmapNodeId) {
+      let pool = config.selectedCategory && !config.questionIds?.length
+        ? allQuestions.filter((q) => q.category === config.selectedCategory)
+        : allQuestions;
+      pool = sortFullRevisionQuestions(pool);
+      if (config.questionCount > 0) {
+        pool = pool.slice(0, config.questionCount);
+      }
+      return pool;
+    }
     if (config.selectedCategory) {
       let pool = allQuestions.filter((q) => q.category === config.selectedCategory);
       pool = shuffle(pool);

@@ -28,8 +28,11 @@ describe("SubjectPromptBuilder", () => {
     // Reference bank
     assert.ok(prompt.includes("REFERENCE DOCUMENT CONSTRAINTS"), "Should include reference bank constraints");
 
-    // Automatic bite-sized subcategorization
+    // Automatic bite-sized subcategorization & Bloom's Taxonomy ordering
     assert.ok(prompt.includes('"subcategory": "bite-sized-subtopic-slug"'), "Should include subcategory in JSON schema");
+    assert.ok(prompt.includes('"bloomsTaxonomy":'), "Should include bloomsTaxonomy in JSON schema");
+    assert.ok(prompt.includes("Bloom's Taxonomy Ordering (Per Concept"), "Should include per-concept Bloom ordering instructions");
+    assert.ok(prompt.includes("Remember -> Understand -> Apply -> Analyze -> Evaluate -> Create"), "Should specify ascending Bloom sequence");
     assert.ok(prompt.includes("Automatic Bite-Sized Subcategorization"), "Should include automatic subcategorization instructions");
     assert.ok(prompt.includes("Do NOT ask the user to supply subcategories"), "Should tell AI not to ask user for subcategories");
   });

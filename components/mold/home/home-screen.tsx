@@ -6,6 +6,7 @@ import { PerformanceTable } from "@/components/mold/home/performance-table"
 import { GameRunner } from "@/components/mold/game/game-runner"
 import { AchievementGallery } from "@/components/mold/achievement/achievement-gallery"
 import { EncyclopediaOverlay } from "@/components/mold/common/encyclopedia-overlay"
+import { ShareModal } from "@/components/mold/common/share-modal"
 import dynamic from "next/dynamic"
 import { Footer } from "@/components/mold/common/footer"
 import { InkHingeDivider } from "@/components/mold/common/ink-ornaments"
@@ -17,17 +18,19 @@ import { getOrRecordSubjectFirstSeenMs, trackStudyEvent } from "@/lib/study/stud
 import { computeHakeGain } from "@/lib/study/pedagogical-metrics"
 import { buildSubjectRoadmap } from "@/lib/roadmap/roadmap-engine"
 import { computeCategoryRecallabilities } from "@/lib/game/recallability"
+import { telemetryCollector } from "@/lib/telemetry/telemetry-collector"
+import {
+  StudyFeedbackModal,
+  FEEDBACK_STORAGE_PREFIX,
+} from "@/components/mold/roadmap/study-feedback-modal"
+import type { FeedbackTriggerReason } from "@/lib/study/study-types"
 
 const SubjectImporter = dynamic(
   () => import("@/components/mold/subject/subject-importer").then((mod) => mod.SubjectImporter),
   { ssr: false }
 )
 
-const AddQuestionsWizard = dynamic(
-  () => import("@/components/mold/home/add-questions-wizard").then((mod) => mod.AddQuestionsWizard),
-  { ssr: false }
-)
-
+import { AddQuestionsWizard } from "@/components/mold/home/add-questions-wizard"
 import { RoadmapHomeView } from "@/components/mold/roadmap/roadmap-home-view"
 import { QuickSubjectForgeModal } from "@/components/mold/roadmap/quick-subject-forge-modal"
 
@@ -80,18 +83,26 @@ export function HomeScreen({
   const [showImporter, setShowImporter]     = useState(false)
   const [showQuickForge, setShowQuickForge] = useState(false)
   const [showAiWizard, setShowAiWizard]     = useState(false)
+  const [showShareModal, setShowShareModal] = useState(false)
   const [showThemeModal, setShowThemeModal] = useState(false)
   const [showLayoutModal, setShowLayoutModal] = useState(false)
+  const [feedbackTrigger, setFeedbackTrigger] = useState<FeedbackTriggerReason | null>(null)
   const [cohort, setCohort] = useState<StudyCohort | null>(() =>
     typeof window !== "undefined" ? resolveStudyCohort(window.location.search) : null
   )
   const landedAtRef = useRef<number>(Date.now())
   const firstDrillTrackedRef = useRef<string | null>(null)
   const landedTrackedRef = useRef<string | null>(null)
+  const pendingFeedbackCheckRef = useRef(false)
+  const lastFrictionCountRef = useRef(0)
 
   const { activeLayout } = usePageLayout()
   const { runs, dayStreak, stats, recordSession, setSubjectId } = useStats()
   const { achievements, syncSubjectAchievements } = useAchievements()
+  const latestRunsRef = useRef<RunRecord[]>(runs)
+  useEffect(() => {
+    latestRunsRef.current = runs
+  }, [runs])
 
   // Seed achievement definitions and synchronize subject-scoped stats on mount / subject change.
   useEffect(() => {
@@ -136,6 +147,24 @@ export function HomeScreen({
   const unlockedCount = useMemo(() => {
     return achievements.filter((a) => a.unlockedAt !== null).length
   }, [achievements])
+
+  const firstConceptInfo = useMemo(() => {
+    if (!feedbackTrigger) return { title: "Unit 01", done: false }
+    try {
+      const recallMap = computeCategoryRecallabilities(
+        activeSubject.questions,
+        activeSubject.id,
+        subjectData.categories
+      )
+      const rm = buildSubjectRoadmap(activeSubject, runs, recallMap)
+      return {
+        title: rm.zones[0]?.title ?? "Unit 01",
+        done: Boolean(rm.zones[0]?.milestoneDone),
+      }
+    } catch {
+      return { title: "Unit 01", done: false }
+    }
+  }, [feedbackTrigger, activeSubject, subjectData.categories, runs])
 
   const totalAchievementsCount = achievements.length
 
@@ -214,17 +243,18 @@ export function HomeScreen({
         else if (showImporter) setShowImporter(false)
         else if (showQuickForge) setShowQuickForge(false)
         else if (showAiWizard) setShowAiWizard(false)
+        else if (showShareModal) setShowShareModal(false)
         else if (showThemeModal) setShowThemeModal(false)
         else if (showLayoutModal) setShowLayoutModal(false)
       }
     }
     window.addEventListener("keydown", handleEscape)
     return () => window.removeEventListener("keydown", handleEscape)
-  }, [showGallery, showEncyclopedia, showImporter, showQuickForge, showAiWizard, showThemeModal, showLayoutModal])
+  }, [showGallery, showEncyclopedia, showImporter, showQuickForge, showAiWizard, showShareModal, showThemeModal, showLayoutModal])
 
   // Home Screen Global Hotkeys (1-7 for Modes, Enter to Initialize) — Control A only
   useEffect(() => {
-    if (view !== "home" || cohort !== "A" || showGallery || showEncyclopedia || showImporter || showQuickForge || showAiWizard) return
+    if (view !== "home" || cohort !== "A" || showGallery || showEncyclopedia || showImporter || showQuickForge || showAiWizard || showShareModal) return
 
     const handleHomeKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -268,6 +298,9 @@ export function HomeScreen({
 
   function handleRunSaved(run: RunRecord) {
     const prevRuns = runs
+    const updatedRuns = [run, ...prevRuns]
+    latestRunsRef.current = updatedRuns
+    pendingFeedbackCheckRef.current = true
     recordSession(run)
 
     const baselineRun = prevRuns.length > 0 ? prevRuns[prevRuns.length - 1] : null
@@ -276,6 +309,18 @@ export function HomeScreen({
     const timeToMasterySec =
       run.score >= 80 ? Math.max(1, Math.round((Date.now() - firstSeenMs) / 1000)) : undefined
 
+    const allFriction = telemetryCollector
+      .getEvents({ subjectId: activeSubject.id })
+      .filter(
+        (e) =>
+          e.type === "rage_click" ||
+          e.type === "dead_click" ||
+          e.type === "excessive_scroll"
+      ).length
+    const frictionDelta = Math.max(0, allFriction - lastFrictionCountRef.current)
+    lastFrictionCountRef.current = allFriction
+
+    const cm = run.cognitiveMetrics
     const activeCohort: StudyCohort = cohort ?? "B"
     trackStudyEvent({
       subjectId: activeSubject.id,
@@ -288,6 +333,22 @@ export function HomeScreen({
       mode: run.mode,
       durationMs: run.timeTaken > 0 ? run.timeTaken * 1000 : undefined,
       studyGoal: activeSubject.config.studyGoal,
+      frictionCount: frictionDelta > 0 ? frictionDelta : undefined,
+      ...(cm
+        ? {
+            meanLatencyMs: cm.meanLatencyMs,
+            latencyStdMs: cm.latencyStdMs,
+            firstTouchLatencyMs: cm.firstTouchLatencyMs,
+            hesitationIndex: cm.hesitationIndex,
+            latencySlopeMs: cm.latencySlopeMs,
+            errorRatePct: cm.errorRatePct,
+            optionSwitchRate: cm.optionSwitchRate,
+            scaffoldingRate: cm.scaffoldingRate,
+            hintsUsed: cm.hintsUsed,
+            bestStreak: cm.bestStreak,
+            answeredCount: cm.answeredCount,
+          }
+        : {}),
     })
 
     // Detect milestone unlock delta for roadmap analytics
@@ -298,7 +359,7 @@ export function HomeScreen({
         subjectData.categories
       )
       const before = buildSubjectRoadmap(activeSubject, prevRuns, recallMap)
-      const after = buildSubjectRoadmap(activeSubject, [run, ...prevRuns], recallMap)
+      const after = buildSubjectRoadmap(activeSubject, updatedRuns, recallMap)
       if (after.completedMilestones > before.completedMilestones) {
         trackStudyEvent({
           subjectId: activeSubject.id,
@@ -316,6 +377,35 @@ export function HomeScreen({
   function handleReturnHome() {
     setView("home")
     setActiveConfig(null)
+    if (pendingFeedbackCheckRef.current && typeof window !== "undefined") {
+      pendingFeedbackCheckRef.current = false
+      let alreadyHandled = false
+      try {
+        alreadyHandled = Boolean(
+          window.localStorage.getItem(`${FEEDBACK_STORAGE_PREFIX}${activeSubject.id}`)
+        )
+      } catch {
+        alreadyHandled = false
+      }
+      if (!alreadyHandled) {
+        try {
+          const snapshotRuns = latestRunsRef.current
+          const recallMap = computeCategoryRecallabilities(
+            activeSubject.questions,
+            activeSubject.id,
+            subjectData.categories
+          )
+          const rm = buildSubjectRoadmap(activeSubject, snapshotRuns, recallMap)
+          if (rm.zones[0]?.milestoneDone) {
+            setFeedbackTrigger("first_concept_done")
+          } else if (snapshotRuns.length >= 3) {
+            setFeedbackTrigger("three_plays")
+          }
+        } catch {
+          // non-fatal feedback check guard
+        }
+      }
+    }
   }
 
   function handleImport(subject: FullSubjectData) {
@@ -379,9 +469,15 @@ export function HomeScreen({
               onChangeSubject={onChangeSubject}
               onOpenQuickForge={() => setShowQuickForge(true)}
               onShowStats={() => setView("stats")}
-              onSwitchCohortA={() => handleSwitchCohort("A")}
               onOpenTheme={() => setShowThemeModal(true)}
               onOpenAchievements={handleOpenGallery}
+              onShowEncyclopedia={() => setShowEncyclopedia(true)}
+              onAddQuestions={() => setShowAiWizard(true)}
+              onShareSubject={() => setShowShareModal(true)}
+              onDownloadHtml={() => downloadSubjectHtml(activeSubject)}
+              onDownloadPdf={() => downloadSubjectPdf(activeSubject)}
+              onDownloadSolvedPdf={() => downloadSubjectSolvedPdf(activeSubject)}
+              onOpenFeedback={() => setFeedbackTrigger("manual")}
               unlockedCount={unlockedCount}
               totalAchievementsCount={totalAchievementsCount}
             />
@@ -389,6 +485,13 @@ export function HomeScreen({
         </main>
 
         {showGallery && <AchievementGallery onClose={() => setShowGallery(false)} />}
+
+        {showEncyclopedia && (
+          <EncyclopediaOverlay
+            subject={activeSubject}
+            onClose={() => setShowEncyclopedia(false)}
+          />
+        )}
 
         {showQuickForge && (
           <QuickSubjectForgeModal
@@ -410,12 +513,41 @@ export function HomeScreen({
           />
         )}
 
+        {showAiWizard && (
+          <AddQuestionsWizard
+            activeSubject={activeSubject}
+            onMerge={(mergedSubject) => {
+              setShowAiWizard(false)
+              onAddSubject(mergedSubject)
+            }}
+            onCancel={() => setShowAiWizard(false)}
+          />
+        )}
+
+        {showShareModal && (
+          <ShareModal
+            subject={activeSubject}
+            onClose={() => setShowShareModal(false)}
+          />
+        )}
+
         {showThemeModal && (
           <ThemeSwitcherModal onClose={() => setShowThemeModal(false)} />
         )}
 
         {showLayoutModal && (
           <LayoutSwitcherModal onClose={() => setShowLayoutModal(false)} />
+        )}
+
+        {feedbackTrigger && (
+          <StudyFeedbackModal
+            subject={activeSubject}
+            runs={runs}
+            firstConceptTitle={firstConceptInfo.title}
+            firstConceptDone={firstConceptInfo.done}
+            triggerReason={feedbackTrigger}
+            onClose={() => setFeedbackTrigger(null)}
+          />
         )}
       </>
     )

@@ -64,11 +64,12 @@ export function RoadmapTourDialog({
             {tourPhase === "overview" && (
               <>
                 <h3 className="font-serif font-bold text-lg text-foreground leading-snug">
-                  Bite-sized doors, full chapter mastery.
+                  Unit 01: Flashcards, Practice, Survival.
                 </h3>
                 <p className="text-xs sm:text-sm font-sans text-muted-foreground leading-relaxed">
-                  Every archway is a quick 5–6 question sub-topic. Clear all doors in a unit
-                  to unlock its <strong>Category Milestone</strong> boss door, and earn{" "}
+                  Every subject opens with a fast 3-step mastery arc: warm up with{" "}
+                  <strong>Flashcards</strong>, build accuracy in <strong>Practice</strong>, then
+                  prove it in the <strong>Survival Test</strong> boss door. Earn{" "}
                   <strong>Achievements &amp; Secret Unlocks</strong> along the way.
                 </p>
               </>
@@ -77,10 +78,12 @@ export function RoadmapTourDialog({
             {tourPhase === "locate" && (
               <>
                 <h3 className="font-serif font-bold text-lg text-foreground leading-snug">
-                  Read the twitchy icons at a glance.
+                  Read icons &amp; jump into Free Play anytime.
                 </h3>
                 <p className="text-xs sm:text-sm font-sans text-muted-foreground leading-relaxed">
-                  Each boiling icon tells you the intensity before you click:
+                  Each boiling icon shows intensity before you click. Short on time or want Full
+                  Revision? Tap <strong>Modes / Free Play</strong> below anytime for all 7 modes
+                  with live time estimates.
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px] font-bold">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-deep border border-frame rounded-sm">
@@ -105,8 +108,18 @@ export function RoadmapTourDialog({
                   Start here: {activeNode.title}
                 </h3>
                 <p className="text-xs sm:text-sm font-sans text-muted-foreground leading-relaxed">
-                  Just <strong>{activeNode.questionCount} questions</strong> in{" "}
-                  <strong>{activeNode.estLabel}</strong>. Need another deck later? Use the
+                  Just{" "}
+                  <strong>
+                    {activeNode.questionCount}{" "}
+                    {activeNode.recommendedMode === "flashcards"
+                      ? activeNode.questionCount === 1
+                        ? "flashcard"
+                        : "flashcards"
+                      : activeNode.questionCount === 1
+                        ? "question"
+                        : "questions"}
+                  </strong>{" "}
+                  in <strong>{activeNode.estLabel}</strong>. Need another deck later? Use the
                   explicit <strong>← All Subjects</strong> button up top.
                 </p>
               </>

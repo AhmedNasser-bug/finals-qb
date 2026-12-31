@@ -11,9 +11,24 @@ export const STUDY_EVENT_TYPES = [
   "achievement_unlocked",
   "achievement_gallery_opened",
   "ux_friction",
+  "study_feedback",
 ] as const
 
 export type StudyEventType = (typeof STUDY_EVENT_TYPES)[number]
+
+export const FEEDBACK_DOWNFALL_TAGS = [
+  "none_smooth",
+  "timer_stress",
+  "navigation_unclear",
+  "too_hard",
+  "wording_unclear",
+  "too_many_steps",
+] as const
+
+export type FeedbackDownfallTag = (typeof FEEDBACK_DOWNFALL_TAGS)[number]
+
+export const FEEDBACK_TRIGGERS = ["first_concept_done", "three_plays", "manual"] as const
+export type FeedbackTriggerReason = (typeof FEEDBACK_TRIGGERS)[number]
 
 export const STUDY_COHORTS = ["A", "B"] as const
 export type StudyCohort = (typeof STUDY_COHORTS)[number]
@@ -39,7 +54,7 @@ export const CREATE_METHODS = ["quick_forge", "full_importer", "share_link", "by
 
 /**
  * Strictly zero-PII anonymous study event contract.
- * Unknown keys (emails, names, stems, answers, free-text) are stripped by Zod.
+ * Unknown keys (emails, names, stems, answers, extra free-text) are stripped by Zod.
  */
 export const StudyEventSchema = z
   .object({
@@ -62,6 +77,24 @@ export const StudyEventSchema = z
     createMethod: z.enum(CREATE_METHODS).optional(),
     achievementId: z.string().min(1).max(64).regex(/^[a-zA-Z0-9_-]+$/).optional(),
     isSecret: z.boolean().optional(),
+    // Mathematical cognitive telemetry vector fields
+    meanLatencyMs: z.number().finite().min(0).max(300_000).optional(),
+    latencyStdMs: z.number().finite().min(0).max(300_000).optional(),
+    firstTouchLatencyMs: z.number().finite().min(0).max(300_000).optional(),
+    hesitationIndex: z.number().finite().min(0).max(100).optional(),
+    latencySlopeMs: z.number().finite().min(-300_000).max(300_000).optional(),
+    errorRatePct: z.number().finite().min(0).max(100).optional(),
+    optionSwitchRate: z.number().finite().min(0).max(50).optional(),
+    scaffoldingRate: z.number().finite().min(0).max(20).optional(),
+    bestStreak: z.number().int().min(0).max(1000).optional(),
+    answeredCount: z.number().int().min(0).max(1000).optional(),
+    // Pilot study feedback fields (strictly anonymized)
+    learningRating: z.number().int().min(1).max(5).optional(),
+    usabilityRating: z.number().int().min(1).max(5).optional(),
+    motivationRating: z.number().int().min(1).max(5).optional(),
+    downfallTags: z.array(z.enum(FEEDBACK_DOWNFALL_TAGS)).max(6).optional(),
+    feedbackNote: z.string().max(280).optional(),
+    triggerReason: z.enum(FEEDBACK_TRIGGERS).optional(),
   })
   .strip()
 

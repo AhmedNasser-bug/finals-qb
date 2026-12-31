@@ -116,10 +116,43 @@ const AUTO_PART_LABELS = [
   "Mastery",
 ]
 
+const BLOOMS_ORDER: Record<string, number> = {
+  remember: 1,
+  recall: 1,
+  knowledge: 1,
+  understand: 2,
+  comprehend: 2,
+  comprehension: 2,
+  apply: 3,
+  application: 3,
+  analyze: 4,
+  analysis: 4,
+  evaluate: 5,
+  evaluation: 5,
+  create: 6,
+  synthesis: 6,
+  easy: 1,
+  medium: 3,
+  hard: 5,
+}
+
 function difficultyWeight(diff?: string): number {
   if (diff === "Easy") return 1
   if (diff === "Hard") return 3
   return 2
+}
+
+function bloomsWeight(q?: Question): number {
+  if (!q) return 3
+  if (q.bloomsTaxonomy) {
+    const key = q.bloomsTaxonomy.trim().toLowerCase()
+    if (BLOOMS_ORDER[key] !== undefined) return BLOOMS_ORDER[key]
+  }
+  if (q.difficulty) {
+    const key = q.difficulty.trim().toLowerCase()
+    if (BLOOMS_ORDER[key] !== undefined) return BLOOMS_ORDER[key]
+  }
+  return 3
 }
 
 function getMilestoneSpec(preset: StudyGoalPreset): PresetStepSpec {
@@ -330,6 +363,9 @@ function buildAvatarCallout(
   if (kind === "milestone") {
     return `Category Milestone for ${zoneTitle}! Pass ${modeText} (${qCount} Qs) to prove you own this chapter.`
   }
+  if (mode === "flashcards") {
+    return `Warm up on ${qCount} concept ${qCount === 1 ? "flashcard" : "flashcards"} before practicing.`
+  }
   if (recallPct !== null && recallPct > 0 && recallPct < 70) {
     return `${title} slipped to ${recallPct}%. One bite-sized ${qCount}-Q ${modeText} run locks it in.`
   }
@@ -340,6 +376,7 @@ function buildAvatarCallout(
 }
 
 function buildActionReason(
+  mode: GameModeId,
   mood: RoadmapNodeMood,
   recallPct: number | null,
   preset: StudyGoalPreset,
@@ -348,6 +385,9 @@ function buildActionReason(
 ): string {
   if (kind === "final") return "Full syllabus dress rehearsal for exam day."
   if (kind === "milestone") return `Clears the full category milestone (${qCount} mixed questions).`
+  if (mode === "flashcards") {
+    return `Warm up on ${qCount} concept ${qCount === 1 ? "flashcard" : "flashcards"} before practicing.`
+  }
   if (recallPct !== null && recallPct > 0 && recallPct < 70) {
     return `Recall dipped to ${recallPct}% — bite-sized ${qCount}-Q recovery.`
   }
@@ -385,6 +425,8 @@ export function buildSubjectRoadmap(
   const profile = PRESET_PROFILES[preset] ?? PRESET_PROFILES.finals_prep
   const usedIds = new Set<RoadmapIconId>()
 
+  const questionById = new Map((subject.questions ?? []).map((q) => [q.id, q]))
+
   interface DraftNode {
     id: string
     zoneIdx: number
@@ -393,6 +435,7 @@ export function buildSubjectRoadmap(
     categoryId: string | null
     kind: RoadmapNodeKind
     title: string
+    shortTitle?: string
     subcategory: string | null
     questionIds: string[]
     questionCount: number
@@ -407,6 +450,76 @@ export function buildSubjectRoadmap(
     const recallRaw = recallabilityMap[z.categoryId]
     const recallPct =
       typeof recallRaw === "number" && Number.isFinite(recallRaw) ? Math.round(recallRaw) : null
+
+    if (zoneIdx === 0) {
+      const sortedCatIds = [...z.allQuestionIds].sort(
+        (a, b) => bloomsWeight(questionById.get(a)) - bloomsWeight(questionById.get(b))
+      )
+      const matchingCards = (subject.flashcards ?? []).filter((c) => c.category === z.categoryId)
+      const fcPool =
+        matchingCards.length > 0 ? matchingCards : (subject.flashcards ?? []).slice(0, 6)
+      const hasFc = fcPool.length > 0
+
+      const fcId = `lvl-${z.categoryId}-flashcards`
+      const fallbackQIds = sortedCatIds.slice(0, Math.min(5, sortedCatIds.length))
+      drafts.push({
+        id: fcId,
+        zoneIdx,
+        zoneId: z.id,
+        zoneTitle: z.title,
+        categoryId: z.categoryId,
+        kind: "level",
+        title: hasFc ? `${z.title} Flashcards` : `${z.title} Warm-Up`,
+        shortTitle: hasFc ? "Concept Flashcards" : "Concept Warm-Up",
+        subcategory: null,
+        questionIds: hasFc ? [] : fallbackQIds,
+        questionCount: hasFc ? fcPool.length : Math.max(fallbackQIds.length, 1),
+        recallPct,
+        spec: hasFc
+          ? { mode: "flashcards", mood: "chill", estLabel: "~2 MIN" }
+          : { mode: "practice", mood: "chill", estLabel: "~2 MIN" },
+        completed: hasCompletedRun(fcId, "level", z.categoryId, runs),
+      })
+
+      const pracId = `lvl-${z.categoryId}-practice`
+      drafts.push({
+        id: pracId,
+        zoneIdx,
+        zoneId: z.id,
+        zoneTitle: z.title,
+        categoryId: z.categoryId,
+        kind: "level",
+        title: `${z.title} Practice`,
+        shortTitle: "Concept Practice",
+        subcategory: null,
+        questionIds: sortedCatIds,
+        questionCount: Math.max(z.totalQuestions, 1),
+        recallPct,
+        spec: { mode: "practice", mood: "chill", estLabel: "~3 MIN" },
+        completed: hasCompletedRun(pracId, "level", z.categoryId, runs),
+      })
+
+      const milestoneId = `milestone-${z.categoryId}`
+      drafts.push({
+        id: milestoneId,
+        zoneIdx,
+        zoneId: z.id,
+        zoneTitle: z.title,
+        categoryId: z.categoryId,
+        kind: "milestone",
+        title: `${z.title} Survival Test`,
+        shortTitle: "Survival Test",
+        subcategory: null,
+        questionIds: sortedCatIds,
+        questionCount: Math.max(z.totalQuestions, 1),
+        recallPct,
+        spec: { mode: "survival", mood: "aggressive", estLabel: "3 LIVES" },
+        completed:
+          hasCompletedRun(milestoneId, "milestone", z.categoryId, runs) ||
+          (recallPct !== null && recallPct >= 85),
+      })
+      return
+    }
 
     z.levels.forEach((lvl, lvlIdx) => {
       const rawSpec = profile[(zoneIdx + lvlIdx) % profile.length]
@@ -517,14 +630,16 @@ export function buildSubjectRoadmap(
       ? `${countTarget} Qs · Full deck`
       : isBoss
         ? `${countTarget} Qs · Category Milestone`
-        : `${countTarget} Qs · ${formatLabel(d.spec.mode)}`
+        : d.spec.mode === "flashcards"
+          ? `${countTarget} ${countTarget === 1 ? "card" : "cards"} · Flashcards`
+          : `${countTarget} Qs · ${formatLabel(d.spec.mode)}`
 
     return {
       id: d.id,
       index,
       zoneId: d.zoneId,
       kind: d.kind,
-      shortTitle: shortLabel(d.title, isBoss ? 30 : 28),
+      shortTitle: d.shortTitle ?? shortLabel(d.title, isBoss ? 30 : 28),
       title: d.title,
       subtitle,
       categories: d.categoryId ? [d.categoryId] : [],
@@ -550,6 +665,7 @@ export function buildSubjectRoadmap(
         d.zoneTitle
       ),
       actionReason: buildActionReason(
+        d.spec.mode,
         d.spec.mood,
         d.recallPct,
         preset,

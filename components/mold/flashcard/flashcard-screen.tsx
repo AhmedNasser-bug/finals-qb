@@ -23,12 +23,26 @@ import {
 import { buildIntelligentFlashcardQueue, RoutingStrategy } from "@/lib/telemetry/intelligent-routing"
 import { telemetryCollector } from "@/lib/telemetry/telemetry-collector"
 import { RetentionMap } from "@/lib/telemetry/telemetry-types"
-import { Brain, Sparkles, LayoutGrid } from "lucide-react"
+import {
+  computeRunCognitiveMetrics,
+  type QuestionTimingSample,
+} from "@/lib/study/cognitive-metrics"
+import type { RunCognitiveMetrics } from "@/lib/mold-types"
+import { Brain } from "lucide-react"
+
+export interface FlashcardCompletionStats {
+  reviewedCount: number
+  confident: number
+  stillLearning: number
+  elapsedSeconds: number
+  cognitiveMetrics: RunCognitiveMetrics
+}
 
 interface FlashcardScreenProps {
   flashcards: Flashcard[]
   subjectId?: string
-  onComplete: () => void
+  isRoadmapLevel?: boolean
+  onComplete: (stats: FlashcardCompletionStats) => void
   onReturnHome: () => void
 }
 
@@ -37,6 +51,7 @@ type Phase = "studying" | "round-end" | "session-end"
 export function FlashcardScreen({
   flashcards,
   subjectId = "active-subject",
+  isRoadmapLevel = false,
   onComplete,
   onReturnHome,
 }: FlashcardScreenProps) {
@@ -66,8 +81,14 @@ export function FlashcardScreen({
   const [animClass, setAnimClass] = useState<string>("animate-fade-in")
 
   const respondingRef = useRef(false)
+  const sessionStartRef = useRef<number>(Date.now())
   const cardStartTimeRef = useRef<number>(Date.now())
   const flipTimeRef = useRef<number | null>(null)
+  const samplesRef = useRef<QuestionTimingSample[]>([])
+  const curStreakRef = useRef(0)
+  const bestStreakRef = useRef(0)
+  const gotItTotalRef = useRef(0)
+  const stillLearningTotalRef = useRef(0)
 
   const card = deck[index] || flashcards[0]
   const progress = deck.length > 0 ? ((index + 1) / deck.length) * 100 : 0
@@ -105,8 +126,27 @@ export function FlashcardScreen({
       respondingRef.current = true
 
       const now = Date.now()
-      const totalDecisionMs = now - cardStartTimeRef.current
+      const totalDecisionMs = Math.max(0, now - cardStartTimeRef.current)
+      const firstTouchMs =
+        flipTimeRef.current !== null
+          ? Math.max(0, flipTimeRef.current - cardStartTimeRef.current)
+          : totalDecisionMs
       const ratingQuality = knew ? "good" : "again"
+
+      samplesRef.current.push({
+        firstTouchMs,
+        decisionMs: totalDecisionMs,
+        switches: 0,
+        isCorrect: knew,
+      })
+      if (knew) {
+        gotItTotalRef.current += 1
+        curStreakRef.current += 1
+        bestStreakRef.current = Math.max(bestStreakRef.current, curStreakRef.current)
+      } else {
+        stillLearningTotalRef.current += 1
+        curStreakRef.current = 0
+      }
 
       // Record Telemetry
       telemetryCollector.record({
@@ -199,6 +239,24 @@ export function FlashcardScreen({
   )
 
 
+  const handleComplete = useCallback(() => {
+    const elapsedSeconds = Math.max(1, Math.round((Date.now() - sessionStartRef.current) / 1000))
+    const cognitiveMetrics = computeRunCognitiveMetrics({
+      samples: samplesRef.current,
+      score: gotItTotalRef.current,
+      wrongAnswers: stillLearningTotalRef.current,
+      hintsUsed: 0,
+      bestStreak: bestStreakRef.current,
+    })
+    onComplete({
+      reviewedCount: samplesRef.current.length,
+      confident: gotItTotalRef.current,
+      stillLearning: stillLearningTotalRef.current,
+      elapsedSeconds,
+      cognitiveMetrics,
+    })
+  }, [onComplete])
+
   // Keyboard Navigation Engine
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -219,33 +277,28 @@ export function FlashcardScreen({
             } else if (e.key === "2") {
               e.preventDefault();
               handleRespond(true);
-            } else if (e.code === "Space" || e.code === "Enter") {
-              // Could map to got it, or do nothing. We'll do nothing so they explicitly press 1 or 2
             }
           }
         }
       } else if (phase === "round-end") {
         if (e.code === "Enter") {
           e.preventDefault();
-          handleContinue();
+          handleComplete();
         } else if (e.key === "Escape") {
           e.preventDefault();
-          setPhase("session-end");
+          handleComplete();
         }
       } else if (phase === "session-end") {
-        if (e.code === "Enter") {
+        if (e.code === "Enter" || e.key === "Escape") {
           e.preventDefault();
-          onComplete();
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          onReturnHome();
+          handleComplete();
         }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [phase, flipped, handleFlip, handleRespond, showHeatmap, onComplete, onReturnHome, handleContinue]);
+  }, [phase, flipped, handleFlip, handleRespond, showHeatmap, handleComplete]);
 
   // Derived stats
   const { confident, neutral, learning, hardestCards, worstScore, hardest } = useMemo(() => {
@@ -295,8 +348,9 @@ export function FlashcardScreen({
         learning={learning}
         hardest={hardest}
         scores={scores}
-        onReturnHome={onReturnHome}
-        onComplete={onComplete}
+        onReturnHome={handleComplete}
+        onComplete={handleComplete}
+        isRoadmapLevel={isRoadmapLevel}
       />
     )
   }
@@ -314,9 +368,10 @@ export function FlashcardScreen({
         roundStillLearning={roundStillLearning}
         hardestCards={hardestCards}
         scores={scores}
-        onReturnHome={onReturnHome}
+        onReturnHome={handleComplete}
         onContinue={handleContinue}
-        onEndSession={() => setPhase("session-end")}
+        onComplete={handleComplete}
+        isRoadmapLevel={isRoadmapLevel}
       />
     )
   }

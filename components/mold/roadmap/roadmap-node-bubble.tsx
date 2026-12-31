@@ -32,7 +32,14 @@ export function RoadmapNodeBubble({
 }: RoadmapNodeBubbleProps) {
   const meta = MOOD_BADGE_META[node.mood]
   const sourceBadge = node.icon.source === "mode" ? "MODE" : "DOODLE"
-  const qUnit = node.questionCount === 1 ? "Q" : "QS"
+  const isFlashcards = node.recommendedMode === "flashcards"
+  const qUnit = isFlashcards
+    ? node.questionCount === 1
+      ? "CARD"
+      : "CARDS"
+    : node.questionCount === 1
+      ? "Q"
+      : "QS"
   const popoutAnimation =
     anchorSide === "right"
       ? "animate-ink-popout-right"
@@ -105,7 +112,9 @@ export function RoadmapNodeBubble({
                   ? "FINAL EXAM"
                   : node.isBoss
                     ? "CATEGORY MILESTONE"
-                    : `${node.questionCount} ${qUnit} · SUB-TOPIC`}
+                    : isFlashcards
+                      ? `${node.questionCount} ${qUnit} · WARM-UP`
+                      : `${node.questionCount} ${qUnit} · SUB-TOPIC`}
               </span>
             </div>
             <button
@@ -150,22 +159,46 @@ export function RoadmapNodeBubble({
       </button>
 
       <div className="grid grid-cols-3 gap-1.5 font-mono text-[11px] font-bold">
-        <button
-          type="button"
-          onClick={() =>
-            onStart(
-              "flashcards",
-              { ...node.recommendedConfig, timeLimitEnabled: false, hintsEnabled: true },
-              node.id
-            )
-          }
-          className={cn(
-            "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[44px] sm:min-h-[34px] py-1.5 px-2 rounded-sm cursor-pointer",
-            FOCUS_CLASS
-          )}
-        >
-          Cards
-        </button>
+        {isFlashcards ? (
+          <button
+            type="button"
+            onClick={() =>
+              onStart(
+                "practice",
+                {
+                  ...node.recommendedConfig,
+                  questionIds: undefined,
+                  timeLimitEnabled: false,
+                  hintsEnabled: true,
+                },
+                node.id
+              )
+            }
+            className={cn(
+              "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[44px] sm:min-h-[34px] py-1.5 px-2 rounded-sm cursor-pointer",
+              FOCUS_CLASS
+            )}
+          >
+            Practice
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() =>
+              onStart(
+                "flashcards",
+                { ...node.recommendedConfig, timeLimitEnabled: false, hintsEnabled: true },
+                node.id
+              )
+            }
+            className={cn(
+              "ink-btn bg-surface-deep text-foreground hover:bg-secondary min-h-[44px] sm:min-h-[34px] py-1.5 px-2 rounded-sm cursor-pointer",
+              FOCUS_CLASS
+            )}
+          >
+            Cards
+          </button>
+        )}
         <button
           type="button"
           onClick={() =>

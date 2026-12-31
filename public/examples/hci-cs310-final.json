@@ -9,35 +9,56 @@
   },
   "questions": [
     {
-      "id": "q-hci310-1",
+      "id": "q-hci310-4",
       "type": "MCQ",
-      "difficulty": "Hard",
+      "difficulty": "Easy",
       "category": "gestalt-principles",
-      "question": "Inspect the visual grouping conflict diagram. When the Law of Connectedness and the Law of Similarity both apply to the same interface elements, which outcome wins?",
+      "question": "In digital loading animations where fragmented arcs gradually complete a ring—and in the three inward-facing Pac-Man shapes—which Gestalt law is at work?",
       "options": [
         {
           "label": "A",
-          "text": "Connectedness overrides Similarity, grouping connected items first"
+          "text": "Law of Common Region"
         },
         {
           "label": "B",
-          "text": "Similarity overrides Connectedness because color dominates layout "
+          "text": "Law of Proximity    "
         },
         {
           "label": "C",
-          "text": "Neither principle dominates, creating permanent visual ambiguity  "
+          "text": "Law of Figure/Ground"
         },
         {
           "label": "D",
-          "text": "Common Region automatically cancels both Connectedness and color  "
+          "text": "Law of Closure      "
+        }
+      ],
+      "answer": "D",
+      "explanation": "The Law of Closure allows the human brain to mentally fill missing visual gaps and perceive incomplete shapes as whole objects.",
+      "hint": "Which law explains why the brain fills in missing edges?",
+      "subcategory": "proximity-and-grouping",
+      "bloomsTaxonomy": "Remember"
+    },
+    {
+      "id": "q-hci310-9",
+      "type": "TrueFalse",
+      "difficulty": "Easy",
+      "category": "gestalt-principles",
+      "question": "True or False: The Law of Common Region groups elements together when they lie inside an enclosed visual boundary such as a card container.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
         }
       ],
       "answer": "A",
-      "explanation": "The Law of Connectedness is explicitly the strongest Gestalt visual grouping principle and overrides Similarity when explicit lines link items.",
-      "hint": "Recall which Gestalt law is ranked strongest over color and shape.",
-      "diagram": "flowchart LR\n  A[\"Dot 1 (Blue)\"] --- B[\"Dot 2 (Red)\"]\n  C[\"Dot 3 (Blue)\"]\n  D[\"Dot 4 (Red)\"]\n  E[\"Connectedness Link\"] -.-> A",
-      "diagramPosition": "right",
-      "subcategory": "proximity-and-grouping"
+      "explanation": "Shared physical borders or enclosed regions signal a unified functional group under the Law of Common Region.",
+      "hint": "Think about UI cards and bordered panels.",
+      "subcategory": "continuity-and-pragnanz",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-2",
@@ -66,152 +87,8 @@
       "answer": "B",
       "explanation": "Elements placed physically close together are grouped together regardless of color or shape differences, which is why text nav links still cluster cleanly.",
       "hint": "Think about how spacing groups identical-looking website navigation links.",
-      "subcategory": "proximity-and-grouping"
-    },
-    {
-      "id": "q-hci310-3",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "gestalt-principles",
-      "question": "What UI risk happens when a responsive layout resizes across tablets and phones without preserving proximity constraints?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Screen contrast drops automatically below readable thresholds "
-        },
-        {
-          "label": "B",
-          "text": "Top-down processing restores missing hyperlinks automatically "
-        },
-        {
-          "label": "C",
-          "text": "Altered spacing breaks intended element groupings unexpectedly"
-        },
-        {
-          "label": "D",
-          "text": "Figure and ground luminance always invert on smaller screens  "
-        }
-      ],
-      "answer": "C",
-      "explanation": "Responsive shifts can widen or tighten gaps between elements, accidentally breaking original Proximity relationships between labels and controls.",
-      "hint": "Consider what happens to gap spacing when a grid reflows responsively.",
-      "subcategory": "proximity-and-grouping"
-    },
-    {
-      "id": "q-hci310-4",
-      "type": "MCQ",
-      "difficulty": "Easy",
-      "category": "gestalt-principles",
-      "question": "In digital loading animations where fragmented arcs gradually complete a ring—and in the three inward-facing Pac-Man shapes—which Gestalt law is at work?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Law of Common Region"
-        },
-        {
-          "label": "B",
-          "text": "Law of Proximity    "
-        },
-        {
-          "label": "C",
-          "text": "Law of Figure/Ground"
-        },
-        {
-          "label": "D",
-          "text": "Law of Closure      "
-        }
-      ],
-      "answer": "D",
-      "explanation": "The Law of Closure allows the human brain to mentally fill missing visual gaps and perceive incomplete shapes as whole objects.",
-      "hint": "Which law explains why the brain fills in missing edges?",
-      "subcategory": "proximity-and-grouping"
-    },
-    {
-      "id": "q-hci310-5",
-      "type": "MCQ",
-      "difficulty": "Easy",
-      "category": "gestalt-principles",
-      "question": "Which real-world UI interaction best demonstrates the Gestalt Law of Common Fate?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Dropdown sub-menus expanding in synced motion on hover  "
-        },
-        {
-          "label": "B",
-          "text": "Header links spaced ten pixels apart with zero borders  "
-        },
-        {
-          "label": "C",
-          "text": "Form buttons sharing the exact same shade of bright blue"
-        },
-        {
-          "label": "D",
-          "text": "A warning alert box enclosed inside a crisp dark border "
-        }
-      ],
-      "answer": "A",
-      "explanation": "Common Fate governs elements moving together in a coordinated direction or pattern, like animated dropdown items or flocking birds.",
-      "hint": "Look for coordinated motion rather than static borders or colors.",
-      "subcategory": "proximity-and-grouping"
-    },
-    {
-      "id": "q-hci310-6",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "gestalt-principles",
-      "question": "In Apple's messaging interface, how does the Law of Figure/Ground keep users focused while reading a chat?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Background cards flash rapidly during active keyboard typing       "
-        },
-        {
-          "label": "B",
-          "text": "Active conversation stands forward while background context recedes"
-        },
-        {
-          "label": "C",
-          "text": "All message bubbles sit inside identical square border boxes       "
-        },
-        {
-          "label": "D",
-          "text": "Every chat thread glides continuously across the screen edge       "
-        }
-      ],
-      "answer": "B",
-      "explanation": "Figure/Ground separates the primary focal element (figure) from the supporting background (ground) using strong visual contrast.",
-      "hint": "Focus on which element pops forward versus which visually recedes.",
-      "subcategory": "continuity-and-pragnanz"
-    },
-    {
-      "id": "q-hci310-7",
-      "type": "MCQ",
-      "difficulty": "Hard",
-      "category": "gestalt-principles",
-      "question": "In Gestalt visual design terminology, how is Contrast specifically distinguished from Hierarchy?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Contrast orders importance; Hierarchy measures pixel gap distance   "
-        },
-        {
-          "label": "B",
-          "text": "Contrast applies only to motion; Hierarchy applies only to borders  "
-        },
-        {
-          "label": "C",
-          "text": "Contrast is difference between elements; Hierarchy orders importance"
-        },
-        {
-          "label": "D",
-          "text": "Contrast replaces Composition; Hierarchy eliminates visual balance  "
-        }
-      ],
-      "answer": "C",
-      "explanation": "Contrast is the degree of difference between visual elements, whereas Hierarchy uses size, color, or placement to convey relative importance and order.",
-      "hint": "Do not confuse visual difference with ranked order of importance.",
-      "subcategory": "continuity-and-pragnanz"
+      "subcategory": "proximity-and-grouping",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-8",
@@ -240,28 +117,160 @@
       "answer": "D",
       "explanation": "Prägnanz states the brain naturally simplifies complex visual scenes into the simplest, most stable holistic shape possible.",
       "hint": "Remember its alternate name: the law of simplicity.",
-      "subcategory": "continuity-and-pragnanz"
+      "subcategory": "continuity-and-pragnanz",
+      "bloomsTaxonomy": "Understand"
     },
     {
-      "id": "q-hci310-9",
-      "type": "TrueFalse",
+      "id": "q-hci310-5",
+      "type": "MCQ",
       "difficulty": "Easy",
       "category": "gestalt-principles",
-      "question": "True or False: The Law of Common Region groups elements together when they lie inside an enclosed visual boundary such as a card container.",
+      "question": "Which real-world UI interaction best demonstrates the Gestalt Law of Common Fate?",
       "options": [
         {
           "label": "A",
-          "text": "True"
+          "text": "Dropdown sub-menus expanding in synced motion on hover  "
         },
         {
           "label": "B",
-          "text": "False"
+          "text": "Header links spaced ten pixels apart with zero borders  "
+        },
+        {
+          "label": "C",
+          "text": "Form buttons sharing the exact same shade of bright blue"
+        },
+        {
+          "label": "D",
+          "text": "A warning alert box enclosed inside a crisp dark border "
         }
       ],
       "answer": "A",
-      "explanation": "Shared physical borders or enclosed regions signal a unified functional group under the Law of Common Region.",
-      "hint": "Think about UI cards and bordered panels.",
-      "subcategory": "continuity-and-pragnanz"
+      "explanation": "Common Fate governs elements moving together in a coordinated direction or pattern, like animated dropdown items or flocking birds.",
+      "hint": "Look for coordinated motion rather than static borders or colors.",
+      "subcategory": "proximity-and-grouping",
+      "bloomsTaxonomy": "Apply"
+    },
+    {
+      "id": "q-hci310-6",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "gestalt-principles",
+      "question": "In Apple's messaging interface, how does the Law of Figure/Ground keep users focused while reading a chat?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Background cards flash rapidly during active keyboard typing       "
+        },
+        {
+          "label": "B",
+          "text": "Active conversation stands forward while background context recedes"
+        },
+        {
+          "label": "C",
+          "text": "All message bubbles sit inside identical square border boxes       "
+        },
+        {
+          "label": "D",
+          "text": "Every chat thread glides continuously across the screen edge       "
+        }
+      ],
+      "answer": "B",
+      "explanation": "Figure/Ground separates the primary focal element (figure) from the supporting background (ground) using strong visual contrast.",
+      "hint": "Focus on which element pops forward versus which visually recedes.",
+      "subcategory": "continuity-and-pragnanz",
+      "bloomsTaxonomy": "Apply"
+    },
+    {
+      "id": "q-hci310-3",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "gestalt-principles",
+      "question": "What UI risk happens when a responsive layout resizes across tablets and phones without preserving proximity constraints?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Screen contrast drops automatically below readable thresholds "
+        },
+        {
+          "label": "B",
+          "text": "Top-down processing restores missing hyperlinks automatically "
+        },
+        {
+          "label": "C",
+          "text": "Altered spacing breaks intended element groupings unexpectedly"
+        },
+        {
+          "label": "D",
+          "text": "Figure and ground luminance always invert on smaller screens  "
+        }
+      ],
+      "answer": "C",
+      "explanation": "Responsive shifts can widen or tighten gaps between elements, accidentally breaking original Proximity relationships between labels and controls.",
+      "hint": "Consider what happens to gap spacing when a grid reflows responsively.",
+      "subcategory": "proximity-and-grouping",
+      "bloomsTaxonomy": "Analyze"
+    },
+    {
+      "id": "q-hci310-7",
+      "type": "MCQ",
+      "difficulty": "Hard",
+      "category": "gestalt-principles",
+      "question": "In Gestalt visual design terminology, how is Contrast specifically distinguished from Hierarchy?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Contrast orders importance; Hierarchy measures pixel gap distance   "
+        },
+        {
+          "label": "B",
+          "text": "Contrast applies only to motion; Hierarchy applies only to borders  "
+        },
+        {
+          "label": "C",
+          "text": "Contrast is difference between elements; Hierarchy orders importance"
+        },
+        {
+          "label": "D",
+          "text": "Contrast replaces Composition; Hierarchy eliminates visual balance  "
+        }
+      ],
+      "answer": "C",
+      "explanation": "Contrast is the degree of difference between visual elements, whereas Hierarchy uses size, color, or placement to convey relative importance and order.",
+      "hint": "Do not confuse visual difference with ranked order of importance.",
+      "subcategory": "continuity-and-pragnanz",
+      "bloomsTaxonomy": "Analyze"
+    },
+    {
+      "id": "q-hci310-1",
+      "type": "MCQ",
+      "difficulty": "Hard",
+      "category": "gestalt-principles",
+      "question": "Inspect the visual grouping conflict diagram. When the Law of Connectedness and the Law of Similarity both apply to the same interface elements, which outcome wins?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Connectedness overrides Similarity, grouping connected items first"
+        },
+        {
+          "label": "B",
+          "text": "Similarity overrides Connectedness because color dominates layout "
+        },
+        {
+          "label": "C",
+          "text": "Neither principle dominates, creating permanent visual ambiguity  "
+        },
+        {
+          "label": "D",
+          "text": "Common Region automatically cancels both Connectedness and color  "
+        }
+      ],
+      "answer": "A",
+      "explanation": "The Law of Connectedness is explicitly the strongest Gestalt visual grouping principle and overrides Similarity when explicit lines link items.",
+      "hint": "Recall which Gestalt law is ranked strongest over color and shape.",
+      "diagram": "flowchart LR\n  A[\"Dot 1 (Blue)\"] --- B[\"Dot 2 (Red)\"]\n  C[\"Dot 3 (Blue)\"]\n  D[\"Dot 4 (Red)\"]\n  E[\"Connectedness Link\"] -.-> A",
+      "diagramPosition": "right",
+      "subcategory": "proximity-and-grouping",
+      "bloomsTaxonomy": "Evaluate"
     },
     {
       "id": "q-hci310-10",
@@ -282,7 +291,8 @@
       "answer": "B",
       "explanation": "Combining coordinated motion (Common Fate) with matching colors or shapes (Similarity) reinforces and strengthens perceived grouping.",
       "hint": "Do matching colors and synced movement fight or reinforce each other?",
-      "subcategory": "continuity-and-pragnanz"
+      "subcategory": "continuity-and-pragnanz",
+      "bloomsTaxonomy": "Evaluate"
     },
     {
       "id": "q-hci310-11",
@@ -311,36 +321,8 @@
       "answer": "A",
       "explanation": "ACM defines HCI as a discipline concerned with the design, evaluation, and implementation of interactive computing systems for human use.",
       "hint": "Recall the three core lifecycle verbs inside the ACM definition.",
-      "subcategory": "acm-and-interfaces"
-    },
-    {
-      "id": "q-hci310-12",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "hci-fundamentals",
-      "question": "Which of the following disciplines belongs strictly to the MACHINE side of HCI rather than the human side?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Cognitive psychology and decision making"
-        },
-        {
-          "label": "B",
-          "text": "Operating systems and computer graphics "
-        },
-        {
-          "label": "C",
-          "text": "Linguistics and semantic meaning        "
-        },
-        {
-          "label": "D",
-          "text": "Human factors and ergonomics safety     "
-        }
-      ],
-      "answer": "B",
-      "explanation": "Machine-side disciplines cover computer graphics, operating systems, programming languages, and development environments.",
-      "hint": "Separate technical computing stack topics from human-behavior sciences.",
-      "subcategory": "acm-and-interfaces"
+      "subcategory": "acm-and-interfaces",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-13",
@@ -369,7 +351,68 @@
       "answer": "C",
       "explanation": "Keyboards, mice, monitors, and touchscreens are hardware interfaces; menus, buttons, icons, and windows are software interfaces.",
       "hint": "Pick the physical component users touch or manipulate directly.",
-      "subcategory": "acm-and-interfaces"
+      "subcategory": "acm-and-interfaces",
+      "bloomsTaxonomy": "Remember"
+    },
+    {
+      "id": "q-hci310-12",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "hci-fundamentals",
+      "question": "Which of the following disciplines belongs strictly to the MACHINE side of HCI rather than the human side?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Cognitive psychology and decision making"
+        },
+        {
+          "label": "B",
+          "text": "Operating systems and computer graphics "
+        },
+        {
+          "label": "C",
+          "text": "Linguistics and semantic meaning        "
+        },
+        {
+          "label": "D",
+          "text": "Human factors and ergonomics safety     "
+        }
+      ],
+      "answer": "B",
+      "explanation": "Machine-side disciplines cover computer graphics, operating systems, programming languages, and development environments.",
+      "hint": "Separate technical computing stack topics from human-behavior sciences.",
+      "subcategory": "acm-and-interfaces",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-15",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "hci-fundamentals",
+      "question": "How many users are recommended for early usability testing versus quantitative studies according to Lecture 2?",
+      "options": [
+        {
+          "label": "A",
+          "text": "5 to 8 early; 20 to 50+ quantitative"
+        },
+        {
+          "label": "B",
+          "text": "1 to 2 early; 5 to 8 quantitative   "
+        },
+        {
+          "label": "C",
+          "text": "15 to 20 early; 100+ quantitative   "
+        },
+        {
+          "label": "D",
+          "text": "40 to 60 early; 2 to 4 quantitative "
+        }
+      ],
+      "answer": "A",
+      "explanation": "Lecture 2 specifies 5 to 8 users for early usability tests and 20 to 50 or more users for statistically reliable quantitative studies.",
+      "hint": "Small sample finds early flaws; larger sample powers statistics.",
+      "subcategory": "acm-and-interfaces",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-14",
@@ -400,36 +443,8 @@
       "hint": "Think about bloat versus user-focused engineering principles.",
       "diagram": "flowchart LR\n  D[\"Design UI\"] --> T[\"Test Users\"]\n  T --> A[\"Analyze Results\"]\n  A --> R[\"Repeat Cycle\"]\n  R --> D",
       "diagramPosition": "right",
-      "subcategory": "acm-and-interfaces"
-    },
-    {
-      "id": "q-hci310-15",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "hci-fundamentals",
-      "question": "How many users are recommended for early usability testing versus quantitative studies according to Lecture 2?",
-      "options": [
-        {
-          "label": "A",
-          "text": "5 to 8 early; 20 to 50+ quantitative"
-        },
-        {
-          "label": "B",
-          "text": "1 to 2 early; 5 to 8 quantitative   "
-        },
-        {
-          "label": "C",
-          "text": "15 to 20 early; 100+ quantitative   "
-        },
-        {
-          "label": "D",
-          "text": "40 to 60 early; 2 to 4 quantitative "
-        }
-      ],
-      "answer": "A",
-      "explanation": "Lecture 2 specifies 5 to 8 users for early usability tests and 20 to 50 or more users for statistically reliable quantitative studies.",
-      "hint": "Small sample finds early flaws; larger sample powers statistics.",
-      "subcategory": "acm-and-interfaces"
+      "subcategory": "acm-and-interfaces",
+      "bloomsTaxonomy": "Analyze"
     },
     {
       "id": "q-hci310-16",
@@ -458,7 +473,8 @@
       "answer": "B",
       "explanation": "Tolerance focuses on error prevention and recovery, allowing users to make mistakes safely and undo or restore deleted items.",
       "hint": "Which principle helps users recover safely from accidental mistakes?",
-      "subcategory": "design-principles-and-feedback"
+      "subcategory": "design-principles-and-feedback",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-17",
@@ -487,7 +503,8 @@
       "answer": "C",
       "explanation": "Affordance makes usage obvious through visual form and cues so users immediately know how to interact with an element.",
       "hint": "Remember the push-door flat plate versus pull-door handle example.",
-      "subcategory": "design-principles-and-feedback"
+      "subcategory": "design-principles-and-feedback",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-18",
@@ -508,28 +525,8 @@
       "answer": "B",
       "explanation": "A cluttered UI (such as Arngren.net) overwhelms users with competing elements, unclear structure, and higher cognitive load.",
       "hint": "Remember the cluttered website example shown in Lecture 1.",
-      "subcategory": "design-principles-and-feedback"
-    },
-    {
-      "id": "q-hci310-19",
-      "type": "TrueFalse",
-      "difficulty": "Medium",
-      "category": "hci-fundamentals",
-      "question": "True or False: Supporting screen readers across permanent, temporary, and situational disabilities applies the Accessibility principle of User-Centered Design.",
-      "options": [
-        {
-          "label": "A",
-          "text": "True"
-        },
-        {
-          "label": "B",
-          "text": "False"
-        }
-      ],
-      "answer": "A",
-      "explanation": "UCD Accessibility ensures systems work across cognitive, visual, auditory, motor, and speech needs—including permanent, temporary, and situational limits.",
-      "hint": "Check the 3-part Spectrum of Accessibility from Lecture 2.",
-      "subcategory": "design-principles-and-feedback"
+      "subcategory": "design-principles-and-feedback",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-20",
@@ -550,7 +547,30 @@
       "answer": "B",
       "explanation": "Showing results or progress after user actions is Feedback; grouping account settings under logical headings is Structure.",
       "hint": "Ask whether the element organizes info or reports action status.",
-      "subcategory": "design-principles-and-feedback"
+      "subcategory": "design-principles-and-feedback",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-19",
+      "type": "TrueFalse",
+      "difficulty": "Medium",
+      "category": "hci-fundamentals",
+      "question": "True or False: Supporting screen readers across permanent, temporary, and situational disabilities applies the Accessibility principle of User-Centered Design.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
+        }
+      ],
+      "answer": "A",
+      "explanation": "UCD Accessibility ensures systems work across cognitive, visual, auditory, motor, and speech needs—including permanent, temporary, and situational limits.",
+      "hint": "Check the 3-part Spectrum of Accessibility from Lecture 2.",
+      "subcategory": "design-principles-and-feedback",
+      "bloomsTaxonomy": "Apply"
     },
     {
       "id": "q-hci310-21",
@@ -581,65 +601,8 @@
       "hint": "Count them: 5 + 2 + 3 + 3 equals 13 total principles.",
       "diagram": "flowchart TD\n  R[\"13 Display Principles\"] --> P[\"Perceptual (5)\"]\n  R --> MM[\"Mental Model (2)\"]\n  R --> A[\"Attention (3)\"]\n  R --> M[\"Memory (3)\"]",
       "diagramPosition": "right",
-      "subcategory": "perceptual-principles"
-    },
-    {
-      "id": "q-hci310-22",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "display-design",
-      "question": "What is the correct formula for Visual Angle (in minutes of arc) given character height H and distance D from the operator's eye?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Visual Angle = (3438 times H) / D  "
-        },
-        {
-          "label": "B",
-          "text": "Visual Angle = (H times D) / 3438  "
-        },
-        {
-          "label": "C",
-          "text": "Visual Angle = 3438 times H times D"
-        },
-        {
-          "label": "D",
-          "text": "Visual Angle = D / (3438 times H)  "
-        }
-      ],
-      "answer": "A",
-      "explanation": "Legibility is calculated as Visual Angle = (3438 times H) / D, targeting 16 to 22 minutes of arc (12 min absolute minimum).",
-      "hint": "Larger height raises the angle; greater viewing distance shrinks it.",
-      "subcategory": "perceptual-principles"
-    },
-    {
-      "id": "q-hci310-23",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "display-design",
-      "question": "Why does asking drivers to estimate cabin temperature from 20 unlabeled shades of blue-to-red fail the Perceptual design rules?",
-      "options": [
-        {
-          "label": "A",
-          "text": "It triggers excessive top-down icon recognition bias   "
-        },
-        {
-          "label": "B",
-          "text": "It violates Avoid Absolute Judgment Limits (5-7 levels)"
-        },
-        {
-          "label": "C",
-          "text": "It increases the calculated visual angle beyond limits "
-        },
-        {
-          "label": "D",
-          "text": "It applies excessive pictorial realism to digital knobs"
-        }
-      ],
-      "answer": "B",
-      "explanation": "Humans struggle to distinguish more than 5 to 7 absolute levels of a single sensory variable like color shade, size, or loudness.",
-      "hint": "Count the maximum sensory levels humans can judge accurately.",
-      "subcategory": "perceptual-principles"
+      "subcategory": "perceptual-principles",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-24",
@@ -668,7 +631,68 @@
       "answer": "C",
       "explanation": "Redundancy gain presents the same message through multiple distinct cues (color, shape, text, audio) so comprehension stays fast even if one cue is missed.",
       "hint": "Think about backup signals expressing the exact same warning.",
-      "subcategory": "perceptual-principles"
+      "subcategory": "perceptual-principles",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-22",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "display-design",
+      "question": "What is the correct formula for Visual Angle (in minutes of arc) given character height H and distance D from the operator's eye?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Visual Angle = (3438 times H) / D  "
+        },
+        {
+          "label": "B",
+          "text": "Visual Angle = (H times D) / 3438  "
+        },
+        {
+          "label": "C",
+          "text": "Visual Angle = 3438 times H times D"
+        },
+        {
+          "label": "D",
+          "text": "Visual Angle = D / (3438 times H)  "
+        }
+      ],
+      "answer": "A",
+      "explanation": "Legibility is calculated as Visual Angle = (3438 times H) / D, targeting 16 to 22 minutes of arc (12 min absolute minimum).",
+      "hint": "Larger height raises the angle; greater viewing distance shrinks it.",
+      "subcategory": "perceptual-principles",
+      "bloomsTaxonomy": "Apply"
+    },
+    {
+      "id": "q-hci310-23",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "display-design",
+      "question": "Why does asking drivers to estimate cabin temperature from 20 unlabeled shades of blue-to-red fail the Perceptual design rules?",
+      "options": [
+        {
+          "label": "A",
+          "text": "It triggers excessive top-down icon recognition bias   "
+        },
+        {
+          "label": "B",
+          "text": "It violates Avoid Absolute Judgment Limits (5-7 levels)"
+        },
+        {
+          "label": "C",
+          "text": "It increases the calculated visual angle beyond limits "
+        },
+        {
+          "label": "D",
+          "text": "It applies excessive pictorial realism to digital knobs"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Humans struggle to distinguish more than 5 to 7 absolute levels of a single sensory variable like color shade, size, or loudness.",
+      "hint": "Count the maximum sensory levels humans can judge accurately.",
+      "subcategory": "perceptual-principles",
+      "bloomsTaxonomy": "Analyze"
     },
     {
       "id": "q-hci310-25",
@@ -697,7 +721,30 @@
       "answer": "D",
       "explanation": "Giving opposing actions identical visual color and shape causes confusion and accidental destructive clicks; differentiate critical controls with distinct colors and icons.",
       "hint": "Look at what makes destructive and safe buttons look interchangeable.",
-      "subcategory": "perceptual-principles"
+      "subcategory": "perceptual-principles",
+      "bloomsTaxonomy": "Evaluate"
+    },
+    {
+      "id": "q-hci310-30",
+      "type": "TrueFalse",
+      "difficulty": "Easy",
+      "category": "display-design",
+      "question": "True or False: Auto-fill fields displaying past form entries apply 'Replace memory with visual information' to reduce reliance on limited short-term memory.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Showing needed details directly on screen relieves limited short-term working memory, cutting errors and cognitive effort.",
+      "hint": "Think about recognition on screen versus memorizing past entries.",
+      "subcategory": "mental-models-and-attention",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-26",
@@ -726,7 +773,30 @@
       "answer": "A",
       "explanation": "Mental Model principles require displays to resemble physical objects (Pictorial Realism) and move consistently with expectations without distracting overuse (Moving Part).",
       "hint": "Only two display principles belong to the Mental Model category.",
-      "subcategory": "mental-models-and-attention"
+      "subcategory": "mental-models-and-attention",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-29",
+      "type": "TrueFalse",
+      "difficulty": "Medium",
+      "category": "display-design",
+      "question": "True or False: Overusing motion animation on an industrial control panel improves operator focus and speeds up detection of critical alarms.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Excessive motion distracts and confuses operators, pulling attention away from genuine alerts and critical status changes.",
+      "hint": "Should motion on control displays be constant or strategic?",
+      "subcategory": "mental-models-and-attention",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-27",
@@ -755,7 +825,8 @@
       "answer": "B",
       "explanation": "The Proximity Compatibility Principle places related information sources physically close together for fast mental integration while keeping unrelated items apart.",
       "hint": "Related flight gauges belong next to each other for rapid reading.",
-      "subcategory": "mental-models-and-attention"
+      "subcategory": "mental-models-and-attention",
+      "bloomsTaxonomy": "Apply"
     },
     {
       "id": "q-hci310-28",
@@ -784,49 +855,8 @@
       "answer": "C",
       "explanation": "Predictive Aiding projects future system states and trends directly on the display so operators act proactively without calculating forecasts in working memory.",
       "hint": "Focus on anticipating future states rather than recalling past entries.",
-      "subcategory": "mental-models-and-attention"
-    },
-    {
-      "id": "q-hci310-29",
-      "type": "TrueFalse",
-      "difficulty": "Medium",
-      "category": "display-design",
-      "question": "True or False: Overusing motion animation on an industrial control panel improves operator focus and speeds up detection of critical alarms.",
-      "options": [
-        {
-          "label": "A",
-          "text": "True"
-        },
-        {
-          "label": "B",
-          "text": "False"
-        }
-      ],
-      "answer": "B",
-      "explanation": "Excessive motion distracts and confuses operators, pulling attention away from genuine alerts and critical status changes.",
-      "hint": "Should motion on control displays be constant or strategic?",
-      "subcategory": "mental-models-and-attention"
-    },
-    {
-      "id": "q-hci310-30",
-      "type": "TrueFalse",
-      "difficulty": "Easy",
-      "category": "display-design",
-      "question": "True or False: Auto-fill fields displaying past form entries apply 'Replace memory with visual information' to reduce reliance on limited short-term memory.",
-      "options": [
-        {
-          "label": "A",
-          "text": "True"
-        },
-        {
-          "label": "B",
-          "text": "False"
-        }
-      ],
-      "answer": "A",
-      "explanation": "Showing needed details directly on screen relieves limited short-term working memory, cutting errors and cognitive effort.",
-      "hint": "Think about recognition on screen versus memorizing past entries.",
-      "subcategory": "mental-models-and-attention"
+      "subcategory": "mental-models-and-attention",
+      "bloomsTaxonomy": "Evaluate"
     },
     {
       "id": "q-hci310-31",
@@ -857,36 +887,8 @@
       "hint": "Recall the earliest mainframe era before interactive terminals existed.",
       "diagram": "flowchart LR\n  B[\"Batch Jobs\"] --> C[\"CLI Text\"]\n  C --> G[\"GUI / WIMP\"]\n  G --> M[\"Conv. / TUI / AR-VR / BCI\"]",
       "diagramPosition": "right",
-      "subcategory": "classic-to-tangible"
-    },
-    {
-      "id": "q-hci310-32",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "interaction-paradigms",
-      "question": "What is the core usability trade-off of the Command-Line Interface (CLI) paradigm, such as a Unix or Linux shell?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Requires memorizing syntax yet grants expert speed/control"
-        },
-        {
-          "label": "B",
-          "text": "Eliminates syntax learning while running very slowly      "
-        },
-        {
-          "label": "C",
-          "text": "Relies strictly on multi-touch gestures and sliders       "
-        },
-        {
-          "label": "D",
-          "text": "Prevents multitasking across operating system windows     "
-        }
-      ],
-      "answer": "A",
-      "explanation": "CLIs impose higher cognitive load because users must recall exact command syntax, but they deliver immense precision and speed for power users.",
-      "hint": "Compare recall burden against power-user efficiency.",
-      "subcategory": "classic-to-tangible"
+      "subcategory": "classic-to-tangible",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-33",
@@ -915,36 +917,8 @@
       "answer": "B",
       "explanation": "GUI replaces abstract text commands with visual WIMP elements (Windows, Icons, Menus, Pointer) supported by direct manipulation.",
       "hint": "Match Windows, Icons, Menus, and Pointer to desktop computing.",
-      "subcategory": "classic-to-tangible"
-    },
-    {
-      "id": "q-hci310-34",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "interaction-paradigms",
-      "question": "An interactive museum table where visitors move physical wooden blocks to control a projected digital map exemplifies which paradigm?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Brain-Computer Interface (BCI)"
-        },
-        {
-          "label": "B",
-          "text": "Batch Processing Paradigm     "
-        },
-        {
-          "label": "C",
-          "text": "Tangible User Interface (TUI) "
-        },
-        {
-          "label": "D",
-          "text": "Form-Fill Interaction Paradigm"
-        }
-      ],
-      "answer": "C",
-      "explanation": "Tangible User Interfaces (TUIs) blend physical and digital worlds by letting users control digital systems via physical, graspable objects.",
-      "hint": "Focus on manipulating real physical blocks to steer digital state.",
-      "subcategory": "classic-to-tangible"
+      "subcategory": "classic-to-tangible",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-35",
@@ -973,36 +947,112 @@
       "answer": "D",
       "explanation": "AR overlays digital information onto the real physical world view, whereas VR immerses users inside a fully synthetic 3D environment.",
       "hint": "Real camera view plus digital overlay is NOT fully synthetic.",
-      "subcategory": "classic-to-tangible"
+      "subcategory": "classic-to-tangible",
+      "bloomsTaxonomy": "Understand"
     },
     {
-      "id": "q-hci310-36",
+      "id": "q-hci310-34",
       "type": "MCQ",
       "difficulty": "Medium",
       "category": "interaction-paradigms",
-      "question": "What happens psychologically when an ATM button labeled 'Next' unexpectedly moves the user backward one step?",
+      "question": "An interactive museum table where visitors move physical wooden blocks to control a projected digital map exemplifies which paradigm?",
       "options": [
         {
           "label": "A",
-          "text": "Clashes with the user's mental model causing friction"
+          "text": "Brain-Computer Interface (BCI)"
         },
         {
           "label": "B",
-          "text": "Improves transaction speed via predictive aiding     "
+          "text": "Batch Processing Paradigm     "
         },
         {
           "label": "C",
-          "text": "Leverages top-down cues to accelerate ATM menus      "
+          "text": "Tangible User Interface (TUI) "
         },
         {
           "label": "D",
-          "text": "Applies pictorial realism across bank transactions   "
+          "text": "Form-Fill Interaction Paradigm"
+        }
+      ],
+      "answer": "C",
+      "explanation": "Tangible User Interfaces (TUIs) blend physical and digital worlds by letting users control digital systems via physical, graspable objects.",
+      "hint": "Focus on manipulating real physical blocks to steer digital state.",
+      "subcategory": "classic-to-tangible",
+      "bloomsTaxonomy": "Apply"
+    },
+    {
+      "id": "q-hci310-32",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "interaction-paradigms",
+      "question": "What is the core usability trade-off of the Command-Line Interface (CLI) paradigm, such as a Unix or Linux shell?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Requires memorizing syntax yet grants expert speed/control"
+        },
+        {
+          "label": "B",
+          "text": "Eliminates syntax learning while running very slowly      "
+        },
+        {
+          "label": "C",
+          "text": "Relies strictly on multi-touch gestures and sliders       "
+        },
+        {
+          "label": "D",
+          "text": "Prevents multitasking across operating system windows     "
         }
       ],
       "answer": "A",
-      "explanation": "A mental model is the user's internal expectation of how a system works; contradicting it creates severe confusion, cognitive friction, and errors.",
-      "hint": "Recall the ATM 'Next' example from Lecture 4.",
-      "subcategory": "cognitive-models-and-future"
+      "explanation": "CLIs impose higher cognitive load because users must recall exact command syntax, but they deliver immense precision and speed for power users.",
+      "hint": "Compare recall burden against power-user efficiency.",
+      "subcategory": "classic-to-tangible",
+      "bloomsTaxonomy": "Analyze"
+    },
+    {
+      "id": "q-hci310-38",
+      "type": "TrueFalse",
+      "difficulty": "Easy",
+      "category": "interaction-paradigms",
+      "question": "True or False: Menu-Driven interfaces such as ATMs increase short-term memory load by forcing novices to memorize typed command syntax.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Menu-Driven interfaces display predefined options, drastically reducing memory load by replacing command recall with visual recognition.",
+      "hint": "Do predefined menus force memorization or show choices directly?",
+      "subcategory": "cognitive-models-and-future",
+      "bloomsTaxonomy": "Remember"
+    },
+    {
+      "id": "q-hci310-40",
+      "type": "TrueFalse",
+      "difficulty": "Easy",
+      "category": "interaction-paradigms",
+      "question": "True or False: Brain-Computer Interfaces (BCIs) read electrical brain signals directly to control systems without requiring physical muscle movement.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
+        }
+      ],
+      "answer": "A",
+      "explanation": "BCIs bypass muscles and mechanical keyboards by interpreting neural signals directly for accessibility and medical tools like prosthetics.",
+      "hint": "Think neural implants controlling robotic prosthetic limbs.",
+      "subcategory": "cognitive-models-and-future",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-37",
@@ -1031,28 +1081,8 @@
       "answer": "B",
       "explanation": "IA works like a library catalog organizing and labeling content, while IxD plans the end-to-end interaction flow, sequence of steps, and system feedback.",
       "hint": "Remember the library analogy from Lecture 4.",
-      "subcategory": "cognitive-models-and-future"
-    },
-    {
-      "id": "q-hci310-38",
-      "type": "TrueFalse",
-      "difficulty": "Easy",
-      "category": "interaction-paradigms",
-      "question": "True or False: Menu-Driven interfaces such as ATMs increase short-term memory load by forcing novices to memorize typed command syntax.",
-      "options": [
-        {
-          "label": "A",
-          "text": "True"
-        },
-        {
-          "label": "B",
-          "text": "False"
-        }
-      ],
-      "answer": "B",
-      "explanation": "Menu-Driven interfaces display predefined options, drastically reducing memory load by replacing command recall with visual recognition.",
-      "hint": "Do predefined menus force memorization or show choices directly?",
-      "subcategory": "cognitive-models-and-future"
+      "subcategory": "cognitive-models-and-future",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-39",
@@ -1073,28 +1103,38 @@
       "answer": "B",
       "explanation": "Ubiquitous computing embeds invisible, context-aware computing seamlessly into everyday objects such as smart-home lighting.",
       "hint": "Think seamless and invisible rather than giant visible towers.",
-      "subcategory": "cognitive-models-and-future"
+      "subcategory": "cognitive-models-and-future",
+      "bloomsTaxonomy": "Understand"
     },
     {
-      "id": "q-hci310-40",
-      "type": "TrueFalse",
-      "difficulty": "Easy",
+      "id": "q-hci310-36",
+      "type": "MCQ",
+      "difficulty": "Medium",
       "category": "interaction-paradigms",
-      "question": "True or False: Brain-Computer Interfaces (BCIs) read electrical brain signals directly to control systems without requiring physical muscle movement.",
+      "question": "What happens psychologically when an ATM button labeled 'Next' unexpectedly moves the user backward one step?",
       "options": [
         {
           "label": "A",
-          "text": "True"
+          "text": "Clashes with the user's mental model causing friction"
         },
         {
           "label": "B",
-          "text": "False"
+          "text": "Improves transaction speed via predictive aiding     "
+        },
+        {
+          "label": "C",
+          "text": "Leverages top-down cues to accelerate ATM menus      "
+        },
+        {
+          "label": "D",
+          "text": "Applies pictorial realism across bank transactions   "
         }
       ],
       "answer": "A",
-      "explanation": "BCIs bypass muscles and mechanical keyboards by interpreting neural signals directly for accessibility and medical tools like prosthetics.",
-      "hint": "Think neural implants controlling robotic prosthetic limbs.",
-      "subcategory": "cognitive-models-and-future"
+      "explanation": "A mental model is the user's internal expectation of how a system works; contradicting it creates severe confusion, cognitive friction, and errors.",
+      "hint": "Recall the ATM 'Next' example from Lecture 4.",
+      "subcategory": "cognitive-models-and-future",
+      "bloomsTaxonomy": "Analyze"
     },
     {
       "id": "q-hci310-41",
@@ -1125,65 +1165,8 @@
       "hint": "Group Fitts/Hick/Miller separately from Peak-End/Doherty/Aesthetic.",
       "diagram": "flowchart TD\n  U[\"10 UX Laws\"] --> BC[\"Behavior Change (7)\"]\n  U --> EF[\"Emotional Fulfillment (3)\"]",
       "diagramPosition": "right",
-      "subcategory": "speed-and-choice-laws"
-    },
-    {
-      "id": "q-hci310-42",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "ux-laws",
-      "question": "Under Fitts's Law (Time = f(Distance / Size)), why are desktop screen corners and edges called 'infinite targets'?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Corners display infinitely higher pixel resolution    "
-        },
-        {
-          "label": "B",
-          "text": "Corners ignore speed-accuracy trade-offs via shortcuts"
-        },
-        {
-          "label": "C",
-          "text": "Operating systems consume zero CPU near screen edges  "
-        },
-        {
-          "label": "D",
-          "text": "Monitor borders stop the cursor, giving infinite depth"
-        }
-      ],
-      "answer": "D",
-      "explanation": "Because the physical screen edge halts cursor overshoot, users can fling the pointer quickly toward corners or edges without aiming precisely.",
-      "hint": "Picture slamming your mouse pointer into the top corner of a screen.",
-      "subcategory": "speed-and-choice-laws"
-    },
-    {
-      "id": "q-hci310-43",
-      "type": "MCQ",
-      "difficulty": "Easy",
-      "category": "ux-laws",
-      "question": "Which UX law explains why users expect a new e-commerce checkout flow to behave like Amazon, Jumia, or Noon?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Jakob's Law "
-        },
-        {
-          "label": "B",
-          "text": "Miller's Law"
-        },
-        {
-          "label": "C",
-          "text": "Tesler's Law"
-        },
-        {
-          "label": "D",
-          "text": "Postel's Law"
-        }
-      ],
-      "answer": "A",
-      "explanation": "Jakob's Law states users spend most of their time on other sites, so they prefer your interface to follow familiar existing conventions.",
-      "hint": "Think about familiarity carried over from competing websites.",
-      "subcategory": "speed-and-choice-laws"
+      "subcategory": "speed-and-choice-laws",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-44",
@@ -1212,7 +1195,38 @@
       "answer": "B",
       "explanation": "Hick's Law states decision/reaction time rises logarithmically with the number and complexity of choices: RT = a + b log2(n).",
       "hint": "Look for the logarithmic relationship as choices increase.",
-      "subcategory": "speed-and-choice-laws"
+      "subcategory": "speed-and-choice-laws",
+      "bloomsTaxonomy": "Remember"
+    },
+    {
+      "id": "q-hci310-43",
+      "type": "MCQ",
+      "difficulty": "Easy",
+      "category": "ux-laws",
+      "question": "Which UX law explains why users expect a new e-commerce checkout flow to behave like Amazon, Jumia, or Noon?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Jakob's Law "
+        },
+        {
+          "label": "B",
+          "text": "Miller's Law"
+        },
+        {
+          "label": "C",
+          "text": "Tesler's Law"
+        },
+        {
+          "label": "D",
+          "text": "Postel's Law"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Jakob's Law states users spend most of their time on other sites, so they prefer your interface to follow familiar existing conventions.",
+      "hint": "Think about familiarity carried over from competing websites.",
+      "subcategory": "speed-and-choice-laws",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-45",
@@ -1241,65 +1255,38 @@
       "answer": "C",
       "explanation": "Tesler's Law says irreducible complexity can only be moved between the user and the team/system—better for the system (like auto-detecting card type) to absorb it.",
       "hint": "Remember the balance scale diagram: same block, different side.",
-      "subcategory": "speed-and-choice-laws"
+      "subcategory": "speed-and-choice-laws",
+      "bloomsTaxonomy": "Understand"
     },
     {
-      "id": "q-hci310-46",
+      "id": "q-hci310-42",
       "type": "MCQ",
-      "difficulty": "Hard",
+      "difficulty": "Medium",
       "category": "ux-laws",
-      "question": "A sign-up form accepts 'US', 'USA', or 'United States' seamlessly and standardizes it cleanly in the database. Which UX law and metaphor describe this?",
+      "question": "Under Fitts's Law (Time = f(Distance / Size)), why are desktop screen corners and edges called 'infinite targets'?",
       "options": [
         {
           "label": "A",
-          "text": "Fitts's Law — widening mobile submit buttons      "
+          "text": "Corners display infinitely higher pixel resolution    "
         },
         {
           "label": "B",
-          "text": "Hick's Law — trimming extra form fields by half   "
+          "text": "Corners ignore speed-accuracy trade-offs via shortcuts"
         },
         {
           "label": "C",
-          "text": "Peak-End Rule — adding celebratory signup confetti"
+          "text": "Operating systems consume zero CPU near screen edges  "
         },
         {
           "label": "D",
-          "text": "Postel's Law — a gracious host keeping a tidy home"
+          "text": "Monitor borders stop the cursor, giving infinite depth"
         }
       ],
       "answer": "D",
-      "explanation": "Postel's Law (Robustness Principle) says 'be liberal in what you accept and conservative in what you send,' acting like a gracious host welcoming guests while keeping order.",
-      "hint": "Liberal input acceptance plus clean conservative output.",
-      "subcategory": "attention-and-memory-laws"
-    },
-    {
-      "id": "q-hci310-47",
-      "type": "MCQ",
-      "difficulty": "Easy",
-      "category": "ux-laws",
-      "question": "Highlighting only the 'Gold' pricing plan card in bright amber among identical gray plans leverages which effect?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Von Restorff Effect       "
-        },
-        {
-          "label": "B",
-          "text": "Doherty Threshold         "
-        },
-        {
-          "label": "C",
-          "text": "Aesthetic-Usability Effect"
-        },
-        {
-          "label": "D",
-          "text": "Law of Continuity         "
-        }
-      ],
-      "answer": "A",
-      "explanation": "The Von Restorff Effect (Isolation Effect) predicts that among multiple similar items, the one that visually stands out is most likely to be noticed and remembered.",
-      "hint": "Recall the yellow lemon standing out among three green limes.",
-      "subcategory": "attention-and-memory-laws"
+      "explanation": "Because the physical screen edge halts cursor overshoot, users can fling the pointer quickly toward corners or edges without aiming precisely.",
+      "hint": "Picture slamming your mouse pointer into the top corner of a screen.",
+      "subcategory": "speed-and-choice-laws",
+      "bloomsTaxonomy": "Apply"
     },
     {
       "id": "q-hci310-48",
@@ -1328,28 +1315,8 @@
       "answer": "B",
       "explanation": "Productivity soars when interaction pace stays under 400 ms; skeleton screens and progress indicators maintain perceived responsiveness better than spinners.",
       "hint": "Remember the exact millisecond threshold shown beside placeholders.",
-      "subcategory": "attention-and-memory-laws"
-    },
-    {
-      "id": "q-hci310-49",
-      "type": "TrueFalse",
-      "difficulty": "Medium",
-      "category": "ux-laws",
-      "question": "True or False: The Peak-End Rule states users judge an experience by computing the mathematical average of every single second they spent using it.",
-      "options": [
-        {
-          "label": "A",
-          "text": "True"
-        },
-        {
-          "label": "B",
-          "text": "False"
-        }
-      ],
-      "answer": "B",
-      "explanation": "Users judge experiences largely by their peak emotional intensity and how the experience ended—explaining why cheerful 404 pages and confirmation modals matter.",
-      "hint": "Do people remember the whole average, or two specific moments?",
-      "subcategory": "attention-and-memory-laws"
+      "subcategory": "attention-and-memory-laws",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-50",
@@ -1370,7 +1337,150 @@
       "answer": "A",
       "explanation": "A positive emotional response to polished visual design makes users perceive the product as more usable and forgive small flaws.",
       "hint": "Recall the side-by-side Less Aesthetic vs More Aesthetic slide.",
-      "subcategory": "attention-and-memory-laws"
+      "subcategory": "attention-and-memory-laws",
+      "bloomsTaxonomy": "Remember"
+    },
+    {
+      "id": "q-hci310-49",
+      "type": "TrueFalse",
+      "difficulty": "Medium",
+      "category": "ux-laws",
+      "question": "True or False: The Peak-End Rule states users judge an experience by computing the mathematical average of every single second they spent using it.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Users judge experiences largely by their peak emotional intensity and how the experience ended—explaining why cheerful 404 pages and confirmation modals matter.",
+      "hint": "Do people remember the whole average, or two specific moments?",
+      "subcategory": "attention-and-memory-laws",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-47",
+      "type": "MCQ",
+      "difficulty": "Easy",
+      "category": "ux-laws",
+      "question": "Highlighting only the 'Gold' pricing plan card in bright amber among identical gray plans leverages which effect?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Von Restorff Effect       "
+        },
+        {
+          "label": "B",
+          "text": "Doherty Threshold         "
+        },
+        {
+          "label": "C",
+          "text": "Aesthetic-Usability Effect"
+        },
+        {
+          "label": "D",
+          "text": "Law of Continuity         "
+        }
+      ],
+      "answer": "A",
+      "explanation": "The Von Restorff Effect (Isolation Effect) predicts that among multiple similar items, the one that visually stands out is most likely to be noticed and remembered.",
+      "hint": "Recall the yellow lemon standing out among three green limes.",
+      "subcategory": "attention-and-memory-laws",
+      "bloomsTaxonomy": "Apply"
+    },
+    {
+      "id": "q-hci310-46",
+      "type": "MCQ",
+      "difficulty": "Hard",
+      "category": "ux-laws",
+      "question": "A sign-up form accepts 'US', 'USA', or 'United States' seamlessly and standardizes it cleanly in the database. Which UX law and metaphor describe this?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Fitts's Law — widening mobile submit buttons      "
+        },
+        {
+          "label": "B",
+          "text": "Hick's Law — trimming extra form fields by half   "
+        },
+        {
+          "label": "C",
+          "text": "Peak-End Rule — adding celebratory signup confetti"
+        },
+        {
+          "label": "D",
+          "text": "Postel's Law — a gracious host keeping a tidy home"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Postel's Law (Robustness Principle) says 'be liberal in what you accept and conservative in what you send,' acting like a gracious host welcoming guests while keeping order.",
+      "hint": "Liberal input acceptance plus clean conservative output.",
+      "subcategory": "attention-and-memory-laws",
+      "bloomsTaxonomy": "Evaluate"
+    },
+    {
+      "id": "q-hci310-52",
+      "type": "MCQ",
+      "difficulty": "Easy",
+      "category": "user-prototyping",
+      "question": "Walking a user through a system design aloud using spoken scenarios with no visual screens is called what?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Wireframe prototype "
+        },
+        {
+          "label": "B",
+          "text": "Physical prototype  "
+        },
+        {
+          "label": "C",
+          "text": "Functional prototype"
+        },
+        {
+          "label": "D",
+          "text": "Verbal prototype    "
+        }
+      ],
+      "answer": "D",
+      "explanation": "Verbal Lo-Fi prototypes are effortless to create using spoken task scenarios, though they sit far from the final product and lack visual representation.",
+      "hint": "Focus on spoken walkthroughs with zero graphics.",
+      "subcategory": "fidelity-and-lofi",
+      "bloomsTaxonomy": "Remember"
+    },
+    {
+      "id": "q-hci310-54",
+      "type": "MCQ",
+      "difficulty": "Easy",
+      "category": "user-prototyping",
+      "question": "In Wizard of Oz (WOZ) Lo-Fi prototyping, how does the system respond to user commands or futuristic inputs?",
+      "options": [
+        {
+          "label": "A",
+          "text": "An already-trained neural network runs fully offline   "
+        },
+        {
+          "label": "B",
+          "text": "A hidden human simulates the system's intelligence live"
+        },
+        {
+          "label": "C",
+          "text": "Users flip through printed binder flowcharts manually  "
+        },
+        {
+          "label": "D",
+          "text": "Automated compilers synthesize final shipping code     "
+        }
+      ],
+      "answer": "B",
+      "explanation": "In WOZ prototyping ('man behind the curtain'), a trained hidden human mimics system logic, speech, or graphics to test complex or futuristic ideas believably.",
+      "hint": "Remember the curtain quote from Lecture 7.",
+      "subcategory": "fidelity-and-lofi",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-51",
@@ -1401,94 +1511,8 @@
       "hint": "Compare thin breadth-over-depth versus thick depth-over-breadth.",
       "diagram": "flowchart TB\n  S[\"Prototype Scope\"] --> H[\"Horizontal (Broad & Shallow / Thin)\"]\n  S --> V[\"Vertical (Narrow & Deep / Thick)\"]",
       "diagramPosition": "right",
-      "subcategory": "fidelity-and-lofi"
-    },
-    {
-      "id": "q-hci310-52",
-      "type": "MCQ",
-      "difficulty": "Easy",
-      "category": "user-prototyping",
-      "question": "Walking a user through a system design aloud using spoken scenarios with no visual screens is called what?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Wireframe prototype "
-        },
-        {
-          "label": "B",
-          "text": "Physical prototype  "
-        },
-        {
-          "label": "C",
-          "text": "Functional prototype"
-        },
-        {
-          "label": "D",
-          "text": "Verbal prototype    "
-        }
-      ],
-      "answer": "D",
-      "explanation": "Verbal Lo-Fi prototypes are effortless to create using spoken task scenarios, though they sit far from the final product and lack visual representation.",
-      "hint": "Focus on spoken walkthroughs with zero graphics.",
-      "subcategory": "fidelity-and-lofi"
-    },
-    {
-      "id": "q-hci310-53",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "user-prototyping",
-      "question": "What is a known weakness of Lo-Fi Paper Prototyping despite its speed and popularity in industry?",
-      "options": [
-        {
-          "label": "A",
-          "text": "It is weak at illustrating flow and interaction details"
-        },
-        {
-          "label": "B",
-          "text": "It requires writing production backend code first      "
-        },
-        {
-          "label": "C",
-          "text": "It cannot be altered or taped to walls quickly         "
-        },
-        {
-          "label": "D",
-          "text": "It forces full branding colors before sketching starts "
-        }
-      ],
-      "answer": "A",
-      "explanation": "Paper prototypes are cheap and easy to sketch and modify on the fly, yet they poorly depict dynamic flows and fine details and demand imagination.",
-      "hint": "Think about what flat paper drawings fail to convey smoothly.",
-      "subcategory": "fidelity-and-lofi"
-    },
-    {
-      "id": "q-hci310-54",
-      "type": "MCQ",
-      "difficulty": "Easy",
-      "category": "user-prototyping",
-      "question": "In Wizard of Oz (WOZ) Lo-Fi prototyping, how does the system respond to user commands or futuristic inputs?",
-      "options": [
-        {
-          "label": "A",
-          "text": "An already-trained neural network runs fully offline   "
-        },
-        {
-          "label": "B",
-          "text": "A hidden human simulates the system's intelligence live"
-        },
-        {
-          "label": "C",
-          "text": "Users flip through printed binder flowcharts manually  "
-        },
-        {
-          "label": "D",
-          "text": "Automated compilers synthesize final shipping code     "
-        }
-      ],
-      "answer": "B",
-      "explanation": "In WOZ prototyping ('man behind the curtain'), a trained hidden human mimics system logic, speech, or graphics to test complex or futuristic ideas believably.",
-      "hint": "Remember the curtain quote from Lecture 7.",
-      "subcategory": "fidelity-and-lofi"
+      "subcategory": "fidelity-and-lofi",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-55",
@@ -1517,36 +1541,38 @@
       "answer": "C",
       "explanation": "Balsamiq wireframes/digital storyboards represent Med-Fi prototyping—a very thin horizontal prototype great for onscreen layouts, though lacking interaction feel.",
       "hint": "Place Balsamiq between paper sketches and final coded apps.",
-      "subcategory": "fidelity-and-lofi"
+      "subcategory": "fidelity-and-lofi",
+      "bloomsTaxonomy": "Apply"
     },
     {
-      "id": "q-hci310-56",
+      "id": "q-hci310-53",
       "type": "MCQ",
       "difficulty": "Medium",
       "category": "user-prototyping",
-      "question": "In prototype-to-product integration, what distinguishes the Incremental approach from the Evolutionary approach?",
+      "question": "What is a known weakness of Lo-Fi Paper Prototyping despite its speed and popularity in industry?",
       "options": [
         {
           "label": "A",
-          "text": "Incremental targets stakeholders; Evolutionary targets managers only"
+          "text": "It is weak at illustrating flow and interaction details"
         },
         {
           "label": "B",
-          "text": "Incremental skips user testing; Evolutionary relies on paper only   "
+          "text": "It requires writing production backend code first      "
         },
         {
           "label": "C",
-          "text": "Incremental evolves one file; Evolutionary builds modules separately"
+          "text": "It cannot be altered or taped to walls quickly         "
         },
         {
           "label": "D",
-          "text": "Incremental adds tested modules; Evolutionary refines one prototype "
+          "text": "It forces full branding colors before sketching starts "
         }
       ],
-      "answer": "D",
-      "explanation": "Incremental ('Building Block') builds, tests, and attaches separate modules one by one; Evolutionary ('Growing Organism') alters the same prototype until it becomes the final product.",
-      "hint": "Match Building Block vs Growing Organism metaphors.",
-      "subcategory": "integration-and-hifi"
+      "answer": "A",
+      "explanation": "Paper prototypes are cheap and easy to sketch and modify on the fly, yet they poorly depict dynamic flows and fine details and demand imagination.",
+      "hint": "Think about what flat paper drawings fail to convey smoothly.",
+      "subcategory": "fidelity-and-lofi",
+      "bloomsTaxonomy": "Evaluate"
     },
     {
       "id": "q-hci310-57",
@@ -1575,7 +1601,8 @@
       "answer": "A",
       "explanation": "End-users care about usability, task completion, and personal experience; decision-making stakeholders focus on ROI, market success, budget, and brand alignment.",
       "hint": "Separate 'who interacts' from 'who invests and decides'.",
-      "subcategory": "integration-and-hifi"
+      "subcategory": "integration-and-hifi",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-58",
@@ -1596,7 +1623,8 @@
       "answer": "B",
       "explanation": "Physical Med-Fi prototypes offer a concrete representation that captures ergonomics and interaction 'feel', even though they do NOT have to actually work.",
       "hint": "Recall the cardboard dashboard and stereo mockups on Slide 11.",
-      "subcategory": "integration-and-hifi"
+      "subcategory": "integration-and-hifi",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-59",
@@ -1617,7 +1645,38 @@
       "answer": "A",
       "explanation": "Created after solid understanding is reached, Hi-Fi functional or coded prototypes closely mirror final look and behavior for realistic testing and sign-off.",
       "hint": "Check Slide 13: function plus appearance.",
-      "subcategory": "integration-and-hifi"
+      "subcategory": "integration-and-hifi",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-56",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "user-prototyping",
+      "question": "In prototype-to-product integration, what distinguishes the Incremental approach from the Evolutionary approach?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Incremental targets stakeholders; Evolutionary targets managers only"
+        },
+        {
+          "label": "B",
+          "text": "Incremental skips user testing; Evolutionary relies on paper only   "
+        },
+        {
+          "label": "C",
+          "text": "Incremental evolves one file; Evolutionary builds modules separately"
+        },
+        {
+          "label": "D",
+          "text": "Incremental adds tested modules; Evolutionary refines one prototype "
+        }
+      ],
+      "answer": "D",
+      "explanation": "Incremental ('Building Block') builds, tests, and attaches separate modules one by one; Evolutionary ('Growing Organism') alters the same prototype until it becomes the final product.",
+      "hint": "Match Building Block vs Growing Organism metaphors.",
+      "subcategory": "integration-and-hifi",
+      "bloomsTaxonomy": "Analyze"
     },
     {
       "id": "q-hci310-60",
@@ -1638,7 +1697,8 @@
       "answer": "B",
       "explanation": "Horizontal prototypes only show the surface layer and lack underlying functionality; Vertical prototypes support deep, realistic testing of selected features.",
       "hint": "Think shallow breadth versus deep workflow testing.",
-      "subcategory": "integration-and-hifi"
+      "subcategory": "integration-and-hifi",
+      "bloomsTaxonomy": "Evaluate"
     },
     {
       "id": "q-hci310-61",
@@ -1667,7 +1727,8 @@
       "answer": "B",
       "explanation": "Exploratory testing is qualitative (think-aloud, opinions, 'why did you click there?'), while Evaluative testing is quantitative (time, errors, success rates).",
       "hint": "Distinguish detective-work insights from stopwatch numbers.",
-      "subcategory": "planning-and-metrics"
+      "subcategory": "planning-and-metrics",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-62",
@@ -1698,65 +1759,8 @@
       "hint": "Start with scoping and planning before recruiting users.",
       "diagram": "flowchart LR\n  P[\"1. Plan\"] --> U[\"2. Participants\"]\n  U --> T[\"3. Test\"]\n  T --> F[\"4. Findings\"]\n  F --> R[\"5. Redesign\"]\n  R -.-> P",
       "diagramPosition": "right",
-      "subcategory": "planning-and-metrics"
-    },
-    {
-      "id": "q-hci310-63",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "usability-testing",
-      "question": "Which element of a usability test plan answers the four boundary questions: What, Where, Who, and When?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Gratuity budget    "
-        },
-        {
-          "label": "B",
-          "text": "Observer roles     "
-        },
-        {
-          "label": "C",
-          "text": "Attitudinal metrics"
-        },
-        {
-          "label": "D",
-          "text": "Test scope         "
-        }
-      ],
-      "answer": "D",
-      "explanation": "Scope draws the IN-scope vs OUT-of-scope boundary—feature (What), platform (Where), user group (Who), and timeline (When).",
-      "hint": "Which planning box separates IN-scope from OUT-of-scope?",
-      "subcategory": "planning-and-metrics"
-    },
-    {
-      "id": "q-hci310-64",
-      "type": "MCQ",
-      "difficulty": "Medium",
-      "category": "usability-testing",
-      "question": "How do Objectives differ from a Goal in usability test planning?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Objectives are measurable steps; Goal is final destination   "
-        },
-        {
-          "label": "B",
-          "text": "Objectives list recruited user ages; Goal sets reward cash   "
-        },
-        {
-          "label": "C",
-          "text": "Objectives describe company revenue; Goal counts mouse clicks"
-        },
-        {
-          "label": "D",
-          "text": "Objectives replace test tasks; Goal replaces user recruitment"
-        }
-      ],
-      "answer": "A",
-      "explanation": "The Goal is the broad destination ('Easy checkout'), whereas Objectives are measurable steps proving success ('90 percent succeed', 'under 2 min', 'SUS 80+').",
-      "hint": "Think destination flag versus stepped staircase metrics.",
-      "subcategory": "planning-and-metrics"
+      "subcategory": "planning-and-metrics",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-65",
@@ -1785,36 +1789,68 @@
       "answer": "B",
       "explanation": "Behavioral/quantitative metrics track what users actually do (task success rate, time on task, error rate, clicks/steps); SUS, CSAT, NPS, and SEQ are attitudinal.",
       "hint": "Pick the metric observed directly rather than asked on a survey.",
-      "subcategory": "planning-and-metrics"
+      "subcategory": "planning-and-metrics",
+      "bloomsTaxonomy": "Understand"
     },
     {
-      "id": "q-hci310-66",
+      "id": "q-hci310-63",
       "type": "MCQ",
       "difficulty": "Medium",
       "category": "usability-testing",
-      "question": "Which pairing accurately matches an attitudinal UX metric with its question and rating scale?",
+      "question": "Which element of a usability test plan answers the four boundary questions: What, Where, Who, and When?",
       "options": [
         {
           "label": "A",
-          "text": "SEQ: recommend, 0-10; SUS: 5 items, 1-7  "
+          "text": "Gratuity budget    "
         },
         {
           "label": "B",
-          "text": "NPS: ease, 1-5; CSAT: recommend, 0-100   "
+          "text": "Observer roles     "
         },
         {
           "label": "C",
-          "text": "SUS: 10 statements, 0-100; SEQ: ease, 1-7"
+          "text": "Attitudinal metrics"
         },
         {
           "label": "D",
-          "text": "CSAT: 10 items, 0-10; NPS: ease, 1-7     "
+          "text": "Test scope         "
         }
       ],
-      "answer": "C",
-      "explanation": "SUS uses 10 statements scored 0–100; CSAT asks satisfaction 1–5; NPS asks 'Would you recommend?' 0–10; SEQ asks 'How easy was this task?' 1–7.",
-      "hint": "Remember: CSAT 1-5, SEQ 1-7, NPS 0-10, SUS 0-100.",
-      "subcategory": "facilitation-and-tasks"
+      "answer": "D",
+      "explanation": "Scope draws the IN-scope vs OUT-of-scope boundary—feature (What), platform (Where), user group (Who), and timeline (When).",
+      "hint": "Which planning box separates IN-scope from OUT-of-scope?",
+      "subcategory": "planning-and-metrics",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-64",
+      "type": "MCQ",
+      "difficulty": "Medium",
+      "category": "usability-testing",
+      "question": "How do Objectives differ from a Goal in usability test planning?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Objectives are measurable steps; Goal is final destination   "
+        },
+        {
+          "label": "B",
+          "text": "Objectives list recruited user ages; Goal sets reward cash   "
+        },
+        {
+          "label": "C",
+          "text": "Objectives describe company revenue; Goal counts mouse clicks"
+        },
+        {
+          "label": "D",
+          "text": "Objectives replace test tasks; Goal replaces user recruitment"
+        }
+      ],
+      "answer": "A",
+      "explanation": "The Goal is the broad destination ('Easy checkout'), whereas Objectives are measurable steps proving success ('90 percent succeed', 'under 2 min', 'SUS 80+').",
+      "hint": "Think destination flag versus stepped staircase metrics.",
+      "subcategory": "planning-and-metrics",
+      "bloomsTaxonomy": "Analyze"
     },
     {
       "id": "q-hci310-67",
@@ -1843,7 +1879,52 @@
       "answer": "D",
       "explanation": "The usability specialist acts as facilitator alongside a primary note-taker and observers; screening and recruiting representative participants is arguably the hardest part.",
       "hint": "Separate neutral specialist facilitation from recruiting difficulty.",
-      "subcategory": "facilitation-and-tasks"
+      "subcategory": "facilitation-and-tasks",
+      "bloomsTaxonomy": "Remember"
+    },
+    {
+      "id": "q-hci310-69",
+      "type": "TrueFalse",
+      "difficulty": "Easy",
+      "category": "usability-testing",
+      "question": "True or False: In iterative (repeated) usability testing rounds, you should reuse the exact same group of 5 participants across Round 1, Round 2, and Round 3.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Each iterative round requires a NEW group of fresh participants (Group A, Group B, Group C) because returning users already learned the flow.",
+      "hint": "Does repeating with the same users preserve realistic first-time issues?",
+      "subcategory": "facilitation-and-tasks",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-70",
+      "type": "TrueFalse",
+      "difficulty": "Easy",
+      "category": "usability-testing",
+      "question": "True or False: Effective usability test tasks should fall in the 'Goldilocks Zone'—realistic everyday activities that are neither too simple nor too difficult.",
+      "options": [
+        {
+          "label": "A",
+          "text": "True"
+        },
+        {
+          "label": "B",
+          "text": "False"
+        }
+      ],
+      "answer": "A",
+      "explanation": "Realistic balanced tasks (completable within the session, e.g., 1 hour) reveal genuine interaction pain points without overwhelming or trivializing the test.",
+      "hint": "Check Slide 21: realistic everyday activities with balanced difficulty.",
+      "subcategory": "facilitation-and-tasks",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-68",
@@ -1872,49 +1953,38 @@
       "answer": "A",
       "explanation": "Five representative participants (ideally beginners and experts) uncover most qualitative issues for one group; internal employees already know the product and introduce bias.",
       "hint": "Small magic number for qualitative rounds plus avoiding insider bias.",
-      "subcategory": "facilitation-and-tasks"
+      "subcategory": "facilitation-and-tasks",
+      "bloomsTaxonomy": "Apply"
     },
     {
-      "id": "q-hci310-69",
-      "type": "TrueFalse",
-      "difficulty": "Easy",
+      "id": "q-hci310-66",
+      "type": "MCQ",
+      "difficulty": "Medium",
       "category": "usability-testing",
-      "question": "True or False: In iterative (repeated) usability testing rounds, you should reuse the exact same group of 5 participants across Round 1, Round 2, and Round 3.",
+      "question": "Which pairing accurately matches an attitudinal UX metric with its question and rating scale?",
       "options": [
         {
           "label": "A",
-          "text": "True"
+          "text": "SEQ: recommend, 0-10; SUS: 5 items, 1-7  "
         },
         {
           "label": "B",
-          "text": "False"
-        }
-      ],
-      "answer": "B",
-      "explanation": "Each iterative round requires a NEW group of fresh participants (Group A, Group B, Group C) because returning users already learned the flow.",
-      "hint": "Does repeating with the same users preserve realistic first-time issues?",
-      "subcategory": "facilitation-and-tasks"
-    },
-    {
-      "id": "q-hci310-70",
-      "type": "TrueFalse",
-      "difficulty": "Easy",
-      "category": "usability-testing",
-      "question": "True or False: Effective usability test tasks should fall in the 'Goldilocks Zone'—realistic everyday activities that are neither too simple nor too difficult.",
-      "options": [
-        {
-          "label": "A",
-          "text": "True"
+          "text": "NPS: ease, 1-5; CSAT: recommend, 0-100   "
         },
         {
-          "label": "B",
-          "text": "False"
+          "label": "C",
+          "text": "SUS: 10 statements, 0-100; SEQ: ease, 1-7"
+        },
+        {
+          "label": "D",
+          "text": "CSAT: 10 items, 0-10; NPS: ease, 1-7     "
         }
       ],
-      "answer": "A",
-      "explanation": "Realistic balanced tasks (completable within the session, e.g., 1 hour) reveal genuine interaction pain points without overwhelming or trivializing the test.",
-      "hint": "Check Slide 21: realistic everyday activities with balanced difficulty.",
-      "subcategory": "facilitation-and-tasks"
+      "answer": "C",
+      "explanation": "SUS uses 10 statements scored 0–100; CSAT asks satisfaction 1–5; NPS asks 'Would you recommend?' 0–10; SEQ asks 'How easy was this task?' 1–7.",
+      "hint": "Remember: CSAT 1-5, SEQ 1-7, NPS 0-10, SUS 0-100.",
+      "subcategory": "facilitation-and-tasks",
+      "bloomsTaxonomy": "Analyze"
     },
     {
       "id": "q-hci310-71",
@@ -1943,7 +2013,8 @@
       "answer": "B",
       "explanation": "Meeting User Needs alone or Business Goals alone fails the equation—Positive UX requires satisfying both User Needs and Business Goals together.",
       "hint": "Remember the two-part Positive UX equation from Chapter 1.",
-      "subcategory": "elements-and-strategy"
+      "subcategory": "elements-and-strategy",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-72",
@@ -1974,7 +2045,8 @@
       "hint": "Start with Strategy at the foundation and finish with Surface polish.",
       "diagram": "flowchart BT\n  S1[\"1. Strategy (Needs + Goals)\"] --> S2[\"2. Scope (Features + Content)\"]\n  S2 --> S3[\"3. Structure (IxD + IA)\"]\n  S3 --> S4[\"4. Skeleton (Interface + Nav)\"]\n  S4 --> S5[\"5. Surface (Visual Design)\"]",
       "diagramPosition": "right",
-      "subcategory": "elements-and-strategy"
+      "subcategory": "elements-and-strategy",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-73",
@@ -2003,7 +2075,8 @@
       "answer": "D",
       "explanation": "Competitive Research (Competitor Review) studies direct rivals to establish baseline features, identify gaps/edges, and inspect promo or loyalty strategies.",
       "hint": "Think about benchmarking direct competitors before building from scratch.",
-      "subcategory": "elements-and-strategy"
+      "subcategory": "elements-and-strategy",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-74",
@@ -2032,7 +2105,8 @@
       "answer": "A",
       "explanation": "Personas distill segmentation and open-ended interview findings into a concrete archetypal target user that aligns designers, engineers, and PMs.",
       "hint": "Distinguish fictional archetype backed by real interviews from random guesses.",
-      "subcategory": "elements-and-strategy"
+      "subcategory": "elements-and-strategy",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-75",
@@ -2061,36 +2135,8 @@
       "answer": "B",
       "explanation": "Card Sorting organizes and prioritizes items (e.g., scoring elements out of 10—unlike the flawed 2017 Oscars card!) to establish logical IA and user flows.",
       "hint": "Remember the La La Land Oscar card hierarchy failure.",
-      "subcategory": "elements-and-strategy"
-    },
-    {
-      "id": "q-hci310-76",
-      "type": "MCQ",
-      "difficulty": "Hard",
-      "category": "maharatech-ux",
-      "question": "During the Skeleton layer's Navigation Design, what does the 'Trunk Test' check when opening a random internal page without looking at the URL?",
-      "options": [
-        {
-          "label": "A",
-          "text": "Whether CSS animations run at sixty frames per second  "
-        },
-        {
-          "label": "B",
-          "text": "Whether the database schema passes normalization tests "
-        },
-        {
-          "label": "C",
-          "text": "Where you are, how you arrived, actions, and exit paths"
-        },
-        {
-          "label": "D",
-          "text": "How many colors appear in the header brand logo        "
-        }
-      ],
-      "answer": "C",
-      "explanation": "The Trunk Test verifies strong navigation orientation by testing if a user immediately knows where they are, how they got there, what they can do, and how to leave.",
-      "hint": "Picture waking up in a website's trunk without seeing the address bar.",
-      "subcategory": "skeleton-surface-and-tools"
+      "subcategory": "elements-and-strategy",
+      "bloomsTaxonomy": "Apply"
     },
     {
       "id": "q-hci310-77",
@@ -2119,7 +2165,8 @@
       "answer": "D",
       "explanation": "Figma, Adobe XD, and Sketch are industry-standard tools for wireframing, mockups, and interactive prototypes.",
       "hint": "Pick the three dedicated UI/UX vector design apps.",
-      "subcategory": "skeleton-surface-and-tools"
+      "subcategory": "skeleton-surface-and-tools",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-78",
@@ -2140,7 +2187,8 @@
       "answer": "B",
       "explanation": "Misconception 1 explicitly clarifies that UX Design is NOT just Interface Design—UI is simply the final Surface stage after research, strategy, scope, and structure.",
       "hint": "Recall the 5 UX Misconceptions in Chapter 2.",
-      "subcategory": "skeleton-surface-and-tools"
+      "subcategory": "skeleton-surface-and-tools",
+      "bloomsTaxonomy": "Remember"
     },
     {
       "id": "q-hci310-79",
@@ -2161,7 +2209,8 @@
       "answer": "A",
       "explanation": "Peter Morville's UX Honeycomb / 7 Attributes in Chapter 3 list exactly Useful, Usable, Findable, Credible, Accessible, Desirable, and Valuable.",
       "hint": "Check mnemonic U-U-F-C-A-D-V.",
-      "subcategory": "skeleton-surface-and-tools"
+      "subcategory": "skeleton-surface-and-tools",
+      "bloomsTaxonomy": "Understand"
     },
     {
       "id": "q-hci310-80",
@@ -2182,7 +2231,38 @@
       "answer": "B",
       "explanation": "It is reversed: landing pages (like Facebook login) follow a Z-Pattern, while text-heavy news sites follow an F-Pattern.",
       "hint": "Compare visual scanning of sparse landing pages vs text-dense articles.",
-      "subcategory": "skeleton-surface-and-tools"
+      "subcategory": "skeleton-surface-and-tools",
+      "bloomsTaxonomy": "Understand"
+    },
+    {
+      "id": "q-hci310-76",
+      "type": "MCQ",
+      "difficulty": "Hard",
+      "category": "maharatech-ux",
+      "question": "During the Skeleton layer's Navigation Design, what does the 'Trunk Test' check when opening a random internal page without looking at the URL?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Whether CSS animations run at sixty frames per second  "
+        },
+        {
+          "label": "B",
+          "text": "Whether the database schema passes normalization tests "
+        },
+        {
+          "label": "C",
+          "text": "Where you are, how you arrived, actions, and exit paths"
+        },
+        {
+          "label": "D",
+          "text": "How many colors appear in the header brand logo        "
+        }
+      ],
+      "answer": "C",
+      "explanation": "The Trunk Test verifies strong navigation orientation by testing if a user immediately knows where they are, how they got there, what they can do, and how to leave.",
+      "hint": "Picture waking up in a website's trunk without seeing the address bar.",
+      "subcategory": "skeleton-surface-and-tools",
+      "bloomsTaxonomy": "Evaluate"
     }
   ],
   "flashcards": [
