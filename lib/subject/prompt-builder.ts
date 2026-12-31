@@ -183,6 +183,7 @@ export class SubjectPromptBuilder {
       `      "id": "q1",\n` +
       `      "type": "MCQ" or "TrueFalse",\n` +
       `      "difficulty": "Easy" or "Medium" or "Hard",\n` +
+      `      "bloomsTaxonomy": "Remember" | "Understand" | "Apply" | "Analyze" | "Evaluate" | "Create",\n` +
       `      "category": "category-slug",\n` +
       `      "subcategory": "bite-sized-subtopic-slug",\n` +
       `      "question": "The question text (HTML supported — see FORMATTING RULES).",\n` +
@@ -231,11 +232,12 @@ export class SubjectPromptBuilder {
     parts.push(
       `CRITICAL GENERAL REQUIREMENTS:\n` +
       `- Generate EXACTLY ${this.questionCount} unique, high-quality, comprehensive questions.\n` +
-      `- MCQ questions: exactly 4 options (A, B, C, D)\n` +
+      `- MCQ questions: exactly 4 options (A, B, C, D), normalized to uniform character length so no option stands out visually.\n` +
       `- TrueFalse questions: exactly 2 options (A=True, B=False)\n` +
-      `- Include a substantial amount of questions, flashcards, and achievements to provide thorough practice.\n` +
-      `- Ensure varying levels of difficulty (Easy, Medium, Hard).\n` +
+      `- Include a substantial amount of questions, flashcards, and achievements to provide thorough practice (include 4-6 matching flashcards for the first concept so Unit 01 opens with Flashcards -> Practice -> Survival Test).\n` +
+      `- Calibrate difficulty across each subject (~30% Easy, ~50% Medium, ~20% Hard).\n` +
       `- Spread questions across distinct categories.\n` +
+      `- Bloom's Taxonomy Ordering (Per Concept — MANDATORY): Group questions by category, tag every question with its accurate "bloomsTaxonomy" level, and order questions strictly ascending (Remember -> Understand -> Apply -> Analyze -> Evaluate -> Create) within EACH concept/category individually (and within each subcategory).\n` +
       `- Automatic Bite-Sized Subcategorization (MANDATORY): Do NOT ask the user to supply subcategories. Automatically subdivide every category into 2-4 concise, kebab-case "subcategory" slugs (4-8 questions per subcategory), ordered from foundational recall to applied edge cases so each subcategory forms a bite-sized, easy-to-finish roadmap level and completing every subcategory completes the category milestone.\n` +
       `- All ids must be unique and kebab-case.\n` +
       `- No duplicate question text.\n` +

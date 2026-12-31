@@ -35,21 +35,23 @@ export function FlashcardSession({
     <FlashcardScreen
       flashcards={finalCards}
       subjectId={subject.id}
-      onComplete={() => {
+      isRoadmapLevel={Boolean(config.roadmapNodeId)}
+      onComplete={(stats) => {
         const fcRun: RunRecord = {
           id: uuid(),
           subjectId: subject.id,
           date: new Date().toISOString(),
           mode: "flashcards",
-          score: 100,
+          score: 100, // Honest self-rating in Flashcards always unlocks Practice Door 2
           correctAnswers: finalCards.length,
           totalQuestions: finalCards.length,
-          answeredQuestions: finalCards.length,
-          timeTaken: 0,
-          streak: finalCards.length,
+          answeredQuestions: Math.max(finalCards.length, stats.reviewedCount),
+          timeTaken: stats.elapsedSeconds,
+          streak: stats.cognitiveMetrics.bestStreak,
           grade: "S+",
           selectedCategory: config.selectedCategory,
           ...(config.roadmapNodeId ? { roadmapNodeId: config.roadmapNodeId } : {}),
+          cognitiveMetrics: stats.cognitiveMetrics,
         }
         onRunSaved?.(fcRun)
         void onFlashcardComplete(subject.id, finalCards.length, [...runs, fcRun])

@@ -45,12 +45,13 @@ describe("pedagogical metrics aggregation", () => {
     const summary = computePedagogicalSummary(SAMPLE_EVENTS)
     const tex = formatStudyLatexTable(summary)
     assert.match(tex, /\\begin\{table\}/)
+    assert.match(tex, /tab:finalist-cognitive-feedback/)
     assert.match(tex, /Control \(A\)/)
     assert.match(tex, /Roadmap \(B\)/)
 
     const csv = formatStudyCsv(SAMPLE_EVENTS)
     assert.match(csv, /^id,participantId,cohort,subjectId,eventType/)
-    assert.match(csv.split("\n")[0], /achievementId,isSecret$/)
+    assert.match(csv.split("\n")[0], /downfallTags,feedbackNote,triggerReason$/)
     assert.equal(csv.split("\n").length, SAMPLE_EVENTS.length + 1)
   })
 
@@ -110,5 +111,52 @@ describe("pedagogical metrics aggregation", () => {
     assert.equal(summary.achievements.meanRunsWithUnlock, 2)
     assert.equal(summary.achievements.meanRunsWithoutUnlock, 1.33)
     assert.equal(summary.achievements.medianTimeToFirstUnlockSec, 130)
+  })
+
+  it("aggregates mathematical cognitive telemetry and pilot feedback responses", () => {
+    const events: StudyEvent[] = [
+      {
+        id: "ec1",
+        participantId: "user-b-0001",
+        cohort: "B",
+        subjectId: "hci",
+        eventType: "run_completed",
+        ts: "2026-12-28T12:00:00.000Z",
+        scorePct: 80,
+        meanLatencyMs: 3000,
+        latencyStdMs: 800,
+        firstTouchLatencyMs: 1400,
+        hesitationIndex: 1.2,
+        latencySlopeMs: 500,
+        errorRatePct: 20,
+        optionSwitchRate: 0.5,
+        scaffoldingRate: 0.1,
+        bestStreak: 4,
+      },
+      {
+        id: "ef1",
+        participantId: "user-b-0001",
+        cohort: "B",
+        subjectId: "hci",
+        eventType: "study_feedback",
+        ts: "2026-12-28T12:02:00.000Z",
+        learningRating: 5,
+        usabilityRating: 4,
+        motivationRating: 5,
+        downfallTags: ["none_smooth"],
+        feedbackNote: "Loved the 3-step start.",
+        triggerReason: "first_concept_done",
+      },
+    ]
+
+    const summary = computePedagogicalSummary(events)
+    assert.equal(summary.cognitive.samples, 1)
+    assert.equal(summary.cognitive.meanLatencyMs, 3000)
+    assert.equal(summary.cognitive.meanHesitationIndex, 1.2)
+    assert.equal(summary.cognitive.meanErrorRatePct, 20)
+    assert.equal(summary.feedback.responses, 1)
+    assert.equal(summary.feedback.meanLearningRating, 5)
+    assert.equal(summary.feedback.downfallCounts.none_smooth, 1)
+    assert.equal(summary.feedback.recentNotes[0].note, "Loved the 3-step start.")
   })
 })

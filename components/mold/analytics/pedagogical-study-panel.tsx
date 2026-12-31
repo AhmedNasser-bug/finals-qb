@@ -25,6 +25,7 @@ import {
 import type { StudyEvent, StudyStorageBackend } from "@/lib/study/study-types"
 import { formatLabel } from "@/lib/mold-types"
 import { AchievementEffectivenessCard } from "@/components/mold/analytics/achievement-effectiveness-card"
+import { CognitiveFeedbackCard } from "@/components/mold/analytics/cognitive-feedback-card"
 
 const FOCUS_CLASS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
@@ -257,13 +258,13 @@ export function PedagogicalStudyPanel({ selectedSubject }: PedagogicalStudyPanel
                   To make analytics durable across serverless regions, connect any one provider in Vercel Env:
                 </p>
                 <p className="text-muted-foreground">
-                  • <strong>Neon / Supabase Postgres (Recommended):</strong> set <code>DATABASE_URL</code> (auto-creates <code>finalist_study_events</code>)
+                  • <strong>Neon Serverless Postgres (Optimal on Vercel):</strong> link Neon or set <code>DATABASE_URL</code> / <code>POSTGRES_URL</code> (auto-creates &amp; migrates <code>finalist_study_events</code>)
+                </p>
+                <p className="text-muted-foreground">
+                  • <strong>Supabase Postgres (Supported):</strong> set <code>SUPABASE_DB_URL</code> or <code>POSTGRES_URL</code> (pooler URL recommended)
                 </p>
                 <p className="text-muted-foreground">
                   • <strong>Turso HTTP:</strong> set <code>TURSO_DATABASE_URL</code> + <code>TURSO_AUTH_TOKEN</code>
-                </p>
-                <p className="text-muted-foreground">
-                  • <strong>Upstash / Vercel KV:</strong> set <code>KV_REST_API_URL</code> + <code>KV_REST_API_TOKEN</code>
                 </p>
               </div>
             )}
@@ -331,6 +332,11 @@ export function PedagogicalStudyPanel({ selectedSubject }: PedagogicalStudyPanel
           </p>
         </div>
       </section>
+
+      <CognitiveFeedbackCard
+        cognitive={summary.cognitive}
+        feedback={summary.feedback}
+      />
 
       <AchievementEffectivenessCard metrics={summary.achievements} />
 

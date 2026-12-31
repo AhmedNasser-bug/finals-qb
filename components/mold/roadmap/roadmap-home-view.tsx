@@ -57,6 +57,7 @@ interface RoadmapHomeViewProps {
   onDownloadHtml: () => void
   onDownloadPdf: () => void
   onDownloadSolvedPdf: () => void
+  onOpenFeedback?: () => void
   unlockedCount?: number
   totalAchievementsCount?: number
 }
@@ -77,6 +78,7 @@ export function RoadmapHomeView({
   onDownloadHtml,
   onDownloadPdf,
   onDownloadSolvedPdf,
+  onOpenFeedback,
   unlockedCount,
   totalAchievementsCount,
 }: RoadmapHomeViewProps) {
@@ -496,6 +498,7 @@ export function RoadmapHomeView({
           onCycleStyle={handleCycleStyle}
           onReroll={handleReroll}
           onReplayTour={() => startTour(true)}
+          onOpenFeedback={onOpenFeedback}
           onClose={() => setShowToolsModal(false)}
         />
       )}

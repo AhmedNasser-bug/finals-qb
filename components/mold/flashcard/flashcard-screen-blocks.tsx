@@ -206,6 +206,7 @@ export interface SessionEndScreenProps {
   scores: Record<string, number>;
   onReturnHome: () => void;
   onComplete: () => void;
+  isRoadmapLevel?: boolean;
 }
 
 export function SessionEndScreen({
@@ -218,6 +219,7 @@ export function SessionEndScreen({
   scores,
   onReturnHome,
   onComplete,
+  isRoadmapLevel = false,
 }: SessionEndScreenProps) {
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
@@ -287,19 +289,12 @@ export function SessionEndScreen({
           <div className="flex flex-col sm:flex-row gap-3 w-full">
             <button
               type="button"
-              onClick={onReturnHome}
-              aria-label="Return to home screen"
-              title="Return to home screen"
-              className="ink-btn flex-1 py-2.5 px-4 rounded-sm bg-card hover:bg-secondary text-xs font-mono font-bold uppercase tracking-[0.12em] text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-            >
-              HOME <span className="ml-1 text-[10px]">[ESC]</span>
-            </button>
-            <button
-              type="button"
               onClick={onComplete}
-              className="ink-btn-primary flex-1 py-2.5 px-4 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              aria-label="Save progress and return home"
+              title="Save progress and return home"
+              className="ink-btn-gold flex-1 min-h-[44px] py-2.5 px-4 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
             >
-              NEW SESSION <span className="ml-1 text-[10px]">[↵]</span>
+              {isRoadmapLevel ? "Back to Roadmap →" : "HOME [ESC]"}
             </button>
           </div>
         </div>
@@ -321,7 +316,8 @@ export interface RoundEndScreenProps {
   scores: Record<string, number>;
   onReturnHome: () => void;
   onContinue: () => void;
-  onEndSession: () => void;
+  onComplete: () => void;
+  isRoadmapLevel?: boolean;
 }
 
 export function RoundEndScreen({
@@ -337,7 +333,8 @@ export function RoundEndScreen({
   scores,
   onReturnHome,
   onContinue,
-  onEndSession,
+  onComplete,
+  isRoadmapLevel = false,
 }: RoundEndScreenProps) {
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
@@ -406,19 +403,17 @@ export function RoundEndScreen({
           <div className="flex flex-col sm:flex-row gap-3 w-full">
             <button
               type="button"
-              onClick={onEndSession}
-              aria-label="End current flashcard session"
-              title="End current session"
-              className="ink-btn flex-1 py-2.5 px-4 rounded-sm bg-card hover:bg-secondary text-xs font-mono font-bold uppercase tracking-[0.12em] text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              onClick={onContinue}
+              className="ink-btn flex-1 min-h-[44px] py-2.5 px-4 rounded-sm bg-card hover:bg-secondary text-xs font-mono font-bold uppercase tracking-[0.12em] text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
             >
-              END SESSION <span className="ml-1 text-[10px]">[ESC]</span>
+              Another Round
             </button>
             <button
               type="button"
-              onClick={onContinue}
-              className="ink-btn-primary flex-1 py-2.5 px-4 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              onClick={onComplete}
+              className="ink-btn-gold flex-1 min-h-[44px] py-2.5 px-4 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
             >
-              CONTINUE — ROUND {round + 1} <span className="ml-1 text-[10px]">[↵]</span>
+              {isRoadmapLevel ? "Complete & Back to Roadmap →" : "Finish & Save Session →"}
             </button>
           </div>
         </div>

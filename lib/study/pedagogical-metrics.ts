@@ -43,6 +43,33 @@ export interface AchievementEffectivenessMetrics {
   medianTimeToFirstUnlockSec: number | null
 }
 
+export interface CognitiveTelemetrySummary {
+  samples: number
+  meanLatencyMs: number | null
+  meanLatencyStdMs: number | null
+  meanFirstTouchMs: number | null
+  meanHesitationIndex: number | null
+  meanLatencySlopeMs: number | null
+  meanErrorRatePct: number | null
+  meanOptionSwitchRate: number | null
+  meanScaffoldingRate: number | null
+  meanBestStreak: number | null
+}
+
+export interface StudyFeedbackSummary {
+  responses: number
+  meanLearningRating: number | null
+  meanUsabilityRating: number | null
+  meanMotivationRating: number | null
+  downfallCounts: Record<string, number>
+  recentNotes: Array<{
+    ts: string
+    subjectId: string
+    note: string
+    learningRating?: number
+  }>
+}
+
 export interface PedagogicalStudySummary {
   generatedAt: string
   subjectFilter: string | null
@@ -59,6 +86,8 @@ export interface PedagogicalStudySummary {
     cohensD: number | null
   }
   achievements: AchievementEffectivenessMetrics
+  cognitive: CognitiveTelemetrySummary
+  feedback: StudyFeedbackSummary
   subjectRecords: SubjectBenchmarkRow[]
 }
 
@@ -417,6 +446,83 @@ function summarizeAchievementEffectiveness(
   }
 }
 
+function summarizeCognitiveTelemetry(events: StudyEvent[]): CognitiveTelemetrySummary {
+  const meanLat: number[] = []
+  const stdLat: number[] = []
+  const firstTouch: number[] = []
+  const chi: number[] = []
+  const slope: number[] = []
+  const errRate: number[] = []
+  const switches: number[] = []
+  const scaffold: number[] = []
+  const streaks: number[] = []
+
+  for (const ev of events) {
+    if (ev.eventType !== "run_completed") continue
+    if (typeof ev.meanLatencyMs === "number") meanLat.push(ev.meanLatencyMs)
+    if (typeof ev.latencyStdMs === "number") stdLat.push(ev.latencyStdMs)
+    if (typeof ev.firstTouchLatencyMs === "number") firstTouch.push(ev.firstTouchLatencyMs)
+    if (typeof ev.hesitationIndex === "number") chi.push(ev.hesitationIndex)
+    if (typeof ev.latencySlopeMs === "number") slope.push(ev.latencySlopeMs)
+    if (typeof ev.errorRatePct === "number") errRate.push(ev.errorRatePct)
+    if (typeof ev.optionSwitchRate === "number") switches.push(ev.optionSwitchRate)
+    if (typeof ev.scaffoldingRate === "number") scaffold.push(ev.scaffoldingRate)
+    if (typeof ev.bestStreak === "number") streaks.push(ev.bestStreak)
+  }
+
+  return {
+    samples: Math.max(meanLat.length, chi.length, errRate.length),
+    meanLatencyMs: round(mean(meanLat), 0),
+    meanLatencyStdMs: round(mean(stdLat), 0),
+    meanFirstTouchMs: round(mean(firstTouch), 0),
+    meanHesitationIndex: round(mean(chi), 2),
+    meanLatencySlopeMs: round(mean(slope), 0),
+    meanErrorRatePct: round(mean(errRate), 1),
+    meanOptionSwitchRate: round(mean(switches), 2),
+    meanScaffoldingRate: round(mean(scaffold), 3),
+    meanBestStreak: round(mean(streaks), 1),
+  }
+}
+
+function summarizeFeedback(events: StudyEvent[]): StudyFeedbackSummary {
+  const learning: number[] = []
+  const usability: number[] = []
+  const motivation: number[] = []
+  const downfallCounts: Record<string, number> = {}
+  const notes: StudyFeedbackSummary["recentNotes"] = []
+  let responses = 0
+
+  for (const ev of events) {
+    if (ev.eventType !== "study_feedback") continue
+    responses += 1
+    if (typeof ev.learningRating === "number") learning.push(ev.learningRating)
+    if (typeof ev.usabilityRating === "number") usability.push(ev.usabilityRating)
+    if (typeof ev.motivationRating === "number") motivation.push(ev.motivationRating)
+    if (Array.isArray(ev.downfallTags)) {
+      for (const tag of ev.downfallTags) {
+        downfallCounts[tag] = (downfallCounts[tag] ?? 0) + 1
+      }
+    }
+    if (ev.feedbackNote && ev.feedbackNote.trim().length > 0) {
+      notes.push({
+        ts: ev.ts,
+        subjectId: ev.subjectId,
+        note: ev.feedbackNote.trim(),
+        learningRating: ev.learningRating,
+      })
+    }
+  }
+
+  return {
+    responses,
+    meanLearningRating: round(mean(learning), 2),
+    meanUsabilityRating: round(mean(usability), 2),
+    meanMotivationRating: round(mean(motivation), 2),
+    downfallCounts,
+    recentNotes: notes.slice(-10).reverse(),
+  }
+}
+
 export function computePedagogicalSummary(
   rawEvents: StudyEvent[],
   options: { subjectId?: string | null } = {}
@@ -474,6 +580,8 @@ export function computePedagogicalSummary(
       cohensD: computeCohensD(resA.latestScores, resB.latestScores),
     },
     achievements: summarizeAchievementEffectiveness(scoped, totalParticipants),
+    cognitive: summarizeCognitiveTelemetry(scoped),
+    feedback: summarizeFeedback(scoped),
     subjectRecords: buildSubjectRecords(deduped),
   }
 }
@@ -491,6 +599,8 @@ export function formatStudyDurationSec(sec: number | null): string {
 export function formatStudyLatexTable(summary: PedagogicalStudySummary): string {
   const A = summary.cohorts.A
   const B = summary.cohorts.B
+  const C = summary.cognitive
+  const F = summary.feedback
   const msToSec = (ms: number | null) => (ms === null ? "--" : `${(ms / 1000).toFixed(1)}s`)
   const fmtNum = (n: number | null, d = 2) => (n === null ? "--" : n.toFixed(d))
 
@@ -512,6 +622,27 @@ export function formatStudyLatexTable(summary: PedagogicalStudySummary): string 
     `Record Mastery Time ($\\ge 80\\%$) & ${formatStudyDurationSec(A.recordMasterySec)} & ${formatStudyDurationSec(B.recordMasterySec)} \\\\`,
     `Friction Events / 100 Sessions & ${A.frictionEventsPer100Sessions} & ${B.frictionEventsPer100Sessions} \\\\`,
     `Cohen's $d$ (B vs. A) & \\multicolumn{2}{c}{${summary.deltas.cohensD === null ? "--" : summary.deltas.cohensD.toFixed(3)}} \\\\`,
+    "\\hline",
+    "\\end{tabular}",
+    "\\end{table}",
+    "",
+    "\\begin{table}[htbp]",
+    "\\centering",
+    "\\caption{Mathematical Cognitive Telemetry Vector and Pilot Feedback Ratings}",
+    "\\label{tab:finalist-cognitive-feedback}",
+    "\\begin{tabular}{lc}",
+    "\\hline",
+    "\\textbf{Metric} & \\textbf{Observed Value} \\\\",
+    "\\hline",
+    `Telemetry Runs ($N$) & ${C.samples} \\\\`,
+    `Mean Decision Delay ($\\mu_\\tau$) & ${msToSec(C.meanLatencyMs)} \\\\`,
+    `Latency Spread ($\\sigma_\\tau$) & ${msToSec(C.meanLatencyStdMs)} \\\\`,
+    `Cognitive Hesitation Index (CHI) & ${fmtNum(C.meanHesitationIndex, 2)} \\\\`,
+    `Mean Error Rate (\\%) & ${C.meanErrorRatePct === null ? "--" : `${C.meanErrorRatePct.toFixed(1)}\\%`} \\\\`,
+    `Scaffolding Rate ($\\eta$) & ${fmtNum(C.meanScaffoldingRate, 3)} \\\\`,
+    `Mean Best Streak ($K_{\\max}$) & ${fmtNum(C.meanBestStreak, 1)} \\\\`,
+    `Pilot Feedback Responses ($n$) & ${F.responses} \\\\`,
+    `Mean Learning / Nav UX / Motivation (/5) & ${fmtNum(F.meanLearningRating, 1)} / ${fmtNum(F.meanUsabilityRating, 1)} / ${fmtNum(F.meanMotivationRating, 1)} \\\\`,
     "\\hline",
     "\\end{tabular}",
     "\\end{table}",
@@ -545,9 +676,30 @@ export function formatStudyCsv(events: StudyEvent[]): string {
     "createMethod",
     "achievementId",
     "isSecret",
+    "meanLatencyMs",
+    "latencyStdMs",
+    "firstTouchLatencyMs",
+    "hesitationIndex",
+    "latencySlopeMs",
+    "errorRatePct",
+    "optionSwitchRate",
+    "scaffoldingRate",
+    "bestStreak",
+    "answeredCount",
+    "learningRating",
+    "usabilityRating",
+    "motivationRating",
+    "downfallTags",
+    "feedbackNote",
+    "triggerReason",
   ]
   const rows = deduplicateStudyEvents(events).map((ev) =>
-    header.map((k) => csvCell((ev as Record<string, unknown>)[k])).join(",")
+    header
+      .map((k) => {
+        const val = (ev as Record<string, unknown>)[k]
+        return csvCell(Array.isArray(val) ? val.join("|") : val)
+      })
+      .join(",")
   )
   return [header.join(","), ...rows].join("\n")
 }

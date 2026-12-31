@@ -27,46 +27,79 @@ function makeLegacyLargeCatSubject(count: number): FullSubjectData {
     id: "legacy-big",
     name: "Legacy Big",
     config: { title: "Legacy Big", description: "No subcategory field" },
-    questions: Array.from({ length: count }, (_, i) => ({
-      id: `ql-${i + 1}`,
-      type: "MCQ" as const,
-      difficulty: i % 3 === 0 ? "Easy" as const : i % 3 === 1 ? "Medium" as const : "Hard" as const,
-      category: "algorithms",
-      question: `Algo ${i + 1}`,
-      options: [{ label: "A", text: "1" }, { label: "B", text: "2" }],
-      answer: "A",
-    })),
-    flashcards: [],
+    questions: [
+      { id: "intro-1", type: "MCQ", difficulty: "Easy", category: "warmup", question: "W1", options: [{ label: "A", text: "1" }, { label: "B", text: "2" }], answer: "A" },
+      ...Array.from({ length: count }, (_, i) => ({
+        id: `ql-${i + 1}`,
+        type: "MCQ" as const,
+        difficulty: i % 3 === 0 ? "Easy" as const : i % 3 === 1 ? "Medium" as const : "Hard" as const,
+        category: "algorithms",
+        question: `Algo ${i + 1}`,
+        options: [{ label: "A", text: "1" }, { label: "B", text: "2" }],
+        answer: "A",
+      })),
+    ],
+    flashcards: [{ id: "fw1", term: "Warmup", definition: "Intro card", category: "warmup" }],
     terminology: {},
     achievements: [],
   }
 }
 
 describe("buildSubjectRoadmap (multi-zone bite-sized)", () => {
-  it("groups explicit subcategories into bite-sized level nodes followed by a Category Milestone", () => {
+  it("builds exact 3-step first concept (Flashcards -> Practice -> Survival Test) and preserves Unit 02+ subcategories", () => {
     const roadmap = buildSubjectRoadmap(makeSubjectWithSubs(), [], {})
     assert.equal(roadmap.zones.length, 3) // gestalt, ux-laws, final crown
 
-    const gestaltZone = roadmap.zones[0]
-    assert.equal(gestaltZone.totalLevels, 2)
-    assert.equal(gestaltZone.nodes.length, 3) // 2 sub-levels + 1 category milestone
-    assert.deepEqual(gestaltZone.nodes[0].questionIds, ["q1", "q2"])
-    assert.equal(gestaltZone.nodes[0].subcategory, "proximity-basics")
-    assert.equal(gestaltZone.nodes[2].kind, "milestone")
-    assert.equal(gestaltZone.nodes[2].isBoss, true)
-    assert.equal(gestaltZone.nodes[2].questionIds.length, 4)
+    const unit1 = roadmap.zones[0]
+    assert.equal(unit1.totalLevels, 2)
+    assert.equal(unit1.nodes.length, 3)
+    assert.equal(unit1.nodes[0].recommendedMode, "flashcards")
+    assert.equal(unit1.nodes[0].shortTitle, "Concept Flashcards")
+    assert.equal(unit1.nodes[0].kind, "level")
+    assert.equal(unit1.nodes[1].recommendedMode, "practice")
+    assert.equal(unit1.nodes[1].shortTitle, "Concept Practice")
+    assert.equal(unit1.nodes[1].kind, "level")
+    assert.deepEqual(unit1.nodes[1].questionIds, ["q1", "q2", "q3", "q4"])
+    assert.equal(unit1.nodes[2].recommendedMode, "survival")
+    assert.equal(unit1.nodes[2].shortTitle, "Survival Test")
+    assert.equal(unit1.nodes[2].kind, "milestone")
+    assert.equal(unit1.nodes[2].isBoss, true)
+    assert.equal(unit1.nodes[2].questionIds.length, 4)
+
+    const unit2 = roadmap.zones[1]
+    assert.equal(unit2.totalLevels, 1)
+    assert.equal(unit2.nodes[0].subcategory, "hick-fitts")
+    assert.deepEqual(unit2.nodes[0].questionIds, ["q5", "q6"])
 
     const lastNode = roadmap.nodes[roadmap.nodes.length - 1]
     assert.equal(lastNode.isFinal, true)
     assert.equal(lastNode.icon.id, "trophy-medal")
   })
 
-  it("auto-slices legacy categories with >7 questions into bite-sized Bloom chunks", () => {
+  it("auto-slices legacy Unit 02+ categories with >7 questions into bite-sized Bloom chunks", () => {
     const roadmap = buildSubjectRoadmap(makeLegacyLargeCatSubject(18), [], {})
-    const algoZone = roadmap.zones[0]
+    const unit1 = roadmap.zones[0]
+    assert.equal(unit1.nodes.length, 3)
+    assert.equal(unit1.nodes[0].recommendedMode, "flashcards")
+    assert.equal(unit1.nodes[1].recommendedMode, "practice")
+    assert.equal(unit1.nodes[2].recommendedMode, "survival")
+
+    const algoZone = roadmap.zones[1]
     assert.equal(algoZone.totalLevels, 3) // 18 / 6 = 3 chunks
     assert.equal(algoZone.nodes[algoZone.nodes.length - 1].kind, "milestone")
     assert.ok(algoZone.nodes.every((n) => n.kind !== "level" || n.questionCount === 6))
+  })
+
+  it("orders Unit 01 Practice and Survival questions ascending by Bloom's Taxonomy", () => {
+    const subject = makeSubjectWithSubs()
+    subject.questions = [
+      { id: "qh", type: "MCQ", difficulty: "Hard", bloomsTaxonomy: "Evaluate", category: "gestalt", question: "H", options: [{ label: "A", text: "1" }, { label: "B", text: "2" }], answer: "A" },
+      { id: "qa", type: "MCQ", difficulty: "Medium", bloomsTaxonomy: "Apply", category: "gestalt", question: "A", options: [{ label: "A", text: "1" }, { label: "B", text: "2" }], answer: "A" },
+      { id: "qr", type: "MCQ", difficulty: "Easy", bloomsTaxonomy: "Remember", category: "gestalt", question: "R", options: [{ label: "A", text: "1" }, { label: "B", text: "2" }], answer: "A" },
+    ]
+    const roadmap = buildSubjectRoadmap(subject, [], {})
+    assert.deepEqual(roadmap.zones[0].nodes[1].questionIds, ["qr", "qa", "qh"])
+    assert.deepEqual(roadmap.zones[0].nodes[2].questionIds, ["qr", "qa", "qh"])
   })
 
   it("unlocks next bite-sized level when a matching roadmapNodeId run completes", () => {
@@ -77,13 +110,13 @@ describe("buildSubjectRoadmap (multi-zone bite-sized)", () => {
       {
         id: "r1",
         date: "2026-12-29T00:00:00.000Z",
-        mode: "practice",
-        score: 90,
-        correctAnswers: 2,
-        totalQuestions: 2,
+        mode: "flashcards",
+        score: 100,
+        correctAnswers: 1,
+        totalQuestions: 1,
         timeTaken: 18,
-        streak: 2,
-        grade: "A+",
+        streak: 1,
+        grade: "S+",
         selectedCategory: "gestalt",
         roadmapNodeId: firstId,
       },
@@ -95,7 +128,7 @@ describe("buildSubjectRoadmap (multi-zone bite-sized)", () => {
     assert.equal(updated.zones[0].completedLevels, 1)
   })
 
-  it("handles tiny 2-question subjects safely with zero empty pools", () => {
+  it("handles tiny 2-question subjects with 0 flashcards safely (3-step Unit 01 falls back to practice)", () => {
     const tiny: FullSubjectData = {
       id: "toc",
       name: "ToC",
@@ -109,7 +142,7 @@ describe("buildSubjectRoadmap (multi-zone bite-sized)", () => {
       achievements: [],
     }
     const roadmap = buildSubjectRoadmap(tiny, [], {})
-    assert.ok(roadmap.nodes.length >= 3)
+    assert.equal(roadmap.zones[0].nodes.length, 3)
     assert.ok(roadmap.nodes.every((n) => n.recommendedMode !== "flashcards"))
     assert.ok(roadmap.nodes.every((n) => n.questionCount >= 1))
   })

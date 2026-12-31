@@ -75,13 +75,13 @@ export function RoadmapBottomDock({
           <button
             type="button"
             onClick={onOpenPlayground}
-            aria-label="Open Free-Play Playground (all 7 modes)"
-            title="Free-Play Playground — all 7 modes with time estimates"
+            aria-label="Open Free Play (all 7 modes)"
+            title="Free Play — all 7 modes with time estimates"
             className={cn(DOCK_BTN_CLASS, FOCUS_CLASS)}
           >
             <Gamepad2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-status-info shrink-0" aria-hidden="true" />
             <span className={cn(LABEL_CLASS, "sm:hidden")}>Modes</span>
-            <span className={cn(LABEL_CLASS, "hidden sm:inline")}>Playground</span>
+            <span className={cn(LABEL_CLASS, "hidden sm:inline")}>Free Play</span>
           </button>
 
           <button

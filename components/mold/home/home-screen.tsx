@@ -18,6 +18,12 @@ import { getOrRecordSubjectFirstSeenMs, trackStudyEvent } from "@/lib/study/stud
 import { computeHakeGain } from "@/lib/study/pedagogical-metrics"
 import { buildSubjectRoadmap } from "@/lib/roadmap/roadmap-engine"
 import { computeCategoryRecallabilities } from "@/lib/game/recallability"
+import { telemetryCollector } from "@/lib/telemetry/telemetry-collector"
+import {
+  StudyFeedbackModal,
+  FEEDBACK_STORAGE_PREFIX,
+} from "@/components/mold/roadmap/study-feedback-modal"
+import type { FeedbackTriggerReason } from "@/lib/study/study-types"
 
 const SubjectImporter = dynamic(
   () => import("@/components/mold/subject/subject-importer").then((mod) => mod.SubjectImporter),
@@ -80,16 +86,23 @@ export function HomeScreen({
   const [showShareModal, setShowShareModal] = useState(false)
   const [showThemeModal, setShowThemeModal] = useState(false)
   const [showLayoutModal, setShowLayoutModal] = useState(false)
+  const [feedbackTrigger, setFeedbackTrigger] = useState<FeedbackTriggerReason | null>(null)
   const [cohort, setCohort] = useState<StudyCohort | null>(() =>
     typeof window !== "undefined" ? resolveStudyCohort(window.location.search) : null
   )
   const landedAtRef = useRef<number>(Date.now())
   const firstDrillTrackedRef = useRef<string | null>(null)
   const landedTrackedRef = useRef<string | null>(null)
+  const pendingFeedbackCheckRef = useRef(false)
+  const lastFrictionCountRef = useRef(0)
 
   const { activeLayout } = usePageLayout()
   const { runs, dayStreak, stats, recordSession, setSubjectId } = useStats()
   const { achievements, syncSubjectAchievements } = useAchievements()
+  const latestRunsRef = useRef<RunRecord[]>(runs)
+  useEffect(() => {
+    latestRunsRef.current = runs
+  }, [runs])
 
   // Seed achievement definitions and synchronize subject-scoped stats on mount / subject change.
   useEffect(() => {
@@ -134,6 +147,24 @@ export function HomeScreen({
   const unlockedCount = useMemo(() => {
     return achievements.filter((a) => a.unlockedAt !== null).length
   }, [achievements])
+
+  const firstConceptInfo = useMemo(() => {
+    if (!feedbackTrigger) return { title: "Unit 01", done: false }
+    try {
+      const recallMap = computeCategoryRecallabilities(
+        activeSubject.questions,
+        activeSubject.id,
+        subjectData.categories
+      )
+      const rm = buildSubjectRoadmap(activeSubject, runs, recallMap)
+      return {
+        title: rm.zones[0]?.title ?? "Unit 01",
+        done: Boolean(rm.zones[0]?.milestoneDone),
+      }
+    } catch {
+      return { title: "Unit 01", done: false }
+    }
+  }, [feedbackTrigger, activeSubject, subjectData.categories, runs])
 
   const totalAchievementsCount = achievements.length
 
@@ -267,6 +298,9 @@ export function HomeScreen({
 
   function handleRunSaved(run: RunRecord) {
     const prevRuns = runs
+    const updatedRuns = [run, ...prevRuns]
+    latestRunsRef.current = updatedRuns
+    pendingFeedbackCheckRef.current = true
     recordSession(run)
 
     const baselineRun = prevRuns.length > 0 ? prevRuns[prevRuns.length - 1] : null
@@ -275,6 +309,18 @@ export function HomeScreen({
     const timeToMasterySec =
       run.score >= 80 ? Math.max(1, Math.round((Date.now() - firstSeenMs) / 1000)) : undefined
 
+    const allFriction = telemetryCollector
+      .getEvents({ subjectId: activeSubject.id })
+      .filter(
+        (e) =>
+          e.type === "rage_click" ||
+          e.type === "dead_click" ||
+          e.type === "excessive_scroll"
+      ).length
+    const frictionDelta = Math.max(0, allFriction - lastFrictionCountRef.current)
+    lastFrictionCountRef.current = allFriction
+
+    const cm = run.cognitiveMetrics
     const activeCohort: StudyCohort = cohort ?? "B"
     trackStudyEvent({
       subjectId: activeSubject.id,
@@ -287,6 +333,22 @@ export function HomeScreen({
       mode: run.mode,
       durationMs: run.timeTaken > 0 ? run.timeTaken * 1000 : undefined,
       studyGoal: activeSubject.config.studyGoal,
+      frictionCount: frictionDelta > 0 ? frictionDelta : undefined,
+      ...(cm
+        ? {
+            meanLatencyMs: cm.meanLatencyMs,
+            latencyStdMs: cm.latencyStdMs,
+            firstTouchLatencyMs: cm.firstTouchLatencyMs,
+            hesitationIndex: cm.hesitationIndex,
+            latencySlopeMs: cm.latencySlopeMs,
+            errorRatePct: cm.errorRatePct,
+            optionSwitchRate: cm.optionSwitchRate,
+            scaffoldingRate: cm.scaffoldingRate,
+            hintsUsed: cm.hintsUsed,
+            bestStreak: cm.bestStreak,
+            answeredCount: cm.answeredCount,
+          }
+        : {}),
     })
 
     // Detect milestone unlock delta for roadmap analytics
@@ -297,7 +359,7 @@ export function HomeScreen({
         subjectData.categories
       )
       const before = buildSubjectRoadmap(activeSubject, prevRuns, recallMap)
-      const after = buildSubjectRoadmap(activeSubject, [run, ...prevRuns], recallMap)
+      const after = buildSubjectRoadmap(activeSubject, updatedRuns, recallMap)
       if (after.completedMilestones > before.completedMilestones) {
         trackStudyEvent({
           subjectId: activeSubject.id,
@@ -315,6 +377,35 @@ export function HomeScreen({
   function handleReturnHome() {
     setView("home")
     setActiveConfig(null)
+    if (pendingFeedbackCheckRef.current && typeof window !== "undefined") {
+      pendingFeedbackCheckRef.current = false
+      let alreadyHandled = false
+      try {
+        alreadyHandled = Boolean(
+          window.localStorage.getItem(`${FEEDBACK_STORAGE_PREFIX}${activeSubject.id}`)
+        )
+      } catch {
+        alreadyHandled = false
+      }
+      if (!alreadyHandled) {
+        try {
+          const snapshotRuns = latestRunsRef.current
+          const recallMap = computeCategoryRecallabilities(
+            activeSubject.questions,
+            activeSubject.id,
+            subjectData.categories
+          )
+          const rm = buildSubjectRoadmap(activeSubject, snapshotRuns, recallMap)
+          if (rm.zones[0]?.milestoneDone) {
+            setFeedbackTrigger("first_concept_done")
+          } else if (snapshotRuns.length >= 3) {
+            setFeedbackTrigger("three_plays")
+          }
+        } catch {
+          // non-fatal feedback check guard
+        }
+      }
+    }
   }
 
   function handleImport(subject: FullSubjectData) {
@@ -386,6 +477,7 @@ export function HomeScreen({
               onDownloadHtml={() => downloadSubjectHtml(activeSubject)}
               onDownloadPdf={() => downloadSubjectPdf(activeSubject)}
               onDownloadSolvedPdf={() => downloadSubjectSolvedPdf(activeSubject)}
+              onOpenFeedback={() => setFeedbackTrigger("manual")}
               unlockedCount={unlockedCount}
               totalAchievementsCount={totalAchievementsCount}
             />
@@ -445,6 +537,17 @@ export function HomeScreen({
 
         {showLayoutModal && (
           <LayoutSwitcherModal onClose={() => setShowLayoutModal(false)} />
+        )}
+
+        {feedbackTrigger && (
+          <StudyFeedbackModal
+            subject={activeSubject}
+            runs={runs}
+            firstConceptTitle={firstConceptInfo.title}
+            firstConceptDone={firstConceptInfo.done}
+            triggerReason={feedbackTrigger}
+            onClose={() => setFeedbackTrigger(null)}
+          />
         )}
       </>
     )

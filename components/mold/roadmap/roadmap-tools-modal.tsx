@@ -41,6 +41,7 @@ interface RoadmapToolsModalProps {
   onCycleStyle: () => void
   onReroll: () => void
   onReplayTour: () => void
+  onOpenFeedback?: () => void
   onClose: () => void
 }
 
@@ -59,6 +60,7 @@ export function RoadmapToolsModal({
   onCycleStyle,
   onReroll,
   onReplayTour,
+  onOpenFeedback,
   onClose,
 }: RoadmapToolsModalProps) {
   const [muted, setMuted] = useState(false)
@@ -233,11 +235,17 @@ export function RoadmapToolsModal({
             <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Help & Telemetry
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button type="button" onClick={() => runAndClose(onReplayTour)} className={tileClass}>
                 <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">Replay Tour</span>
               </button>
+              {onOpenFeedback && (
+                <button type="button" onClick={() => runAndClose(onOpenFeedback)} className={tileClass}>
+                  <FileText className="w-4 h-4 text-status-warning shrink-0" aria-hidden="true" />
+                  <span className="truncate">Study Check-In</span>
+                </button>
+              )}
               <Link href="/guide" onClick={onClose} className={tileClass}>
                 <BookOpen className="w-4 h-4 text-status-info shrink-0" aria-hidden="true" />
                 <span className="truncate">Study Guide</span>

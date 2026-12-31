@@ -12,8 +12,8 @@ const QUICK_START_STEPS = [
   },
   {
     num: "02",
-    title: "Follow Doors or Open Playground",
-    body: "Work through bite-sized 5–6 question sub-topic doors along the Adaptive Roadmap using Finals Prep, Concept, or Quick Drill presets — or tap Playground for any of the 7 modes on command with live duration estimates (5 min, 15 min, 30 min, or Full Deck). Print/export sheets, Encyclopedia, Share, and Theme controls live inside Tools.",
+    title: "Follow Unit 01 or Open Free Play",
+    body: "Every subject starts with a focused 3-step mastery arc: Flashcards → Practice → Survival Test, followed by bite-sized Bloom-ordered doors. Tap Free Play (Modes) in the bottom dock anytime for all 7 modes with live time estimates (5 min, 15 min, 30 min, or Full Deck). Print/export sheets, Encyclopedia, Share, Study Check-In, and Theme controls live inside Tools.",
     badge: "CONFIGURE",
   },
   {

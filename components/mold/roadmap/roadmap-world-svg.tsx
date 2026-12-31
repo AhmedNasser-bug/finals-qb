@@ -381,7 +381,9 @@ export function RoadmapWorldSvg({
                         ? `FINAL · ${node.questionCount} ${node.questionCount === 1 ? "Q" : "QS"}`
                         : node.isBoss
                           ? `MILESTONE · ${node.questionCount} ${node.questionCount === 1 ? "Q" : "QS"}`
-                          : `${node.questionCount} ${node.questionCount === 1 ? "Q" : "QS"} · ${meta.label}`}
+                          : node.recommendedMode === "flashcards"
+                            ? `${node.questionCount} ${node.questionCount === 1 ? "CARD" : "CARDS"} · ${meta.label}`
+                            : `${node.questionCount} ${node.questionCount === 1 ? "Q" : "QS"} · ${meta.label}`}
                     </text>
 
                     {/* Fancy Pants stick runner beside active archway */}

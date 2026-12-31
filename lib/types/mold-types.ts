@@ -2,6 +2,13 @@
 
 export type QuestionDifficulty = "Easy" | "Medium" | "Hard"
 export type QuestionType = "MCQ" | "TrueFalse"
+export type BloomsTaxonomyLevel =
+  | "Remember"
+  | "Understand"
+  | "Apply"
+  | "Analyze"
+  | "Evaluate"
+  | "Create"
 
 export interface MCQOption {
   label: string   // "A" | "B" | "C" | "D"
@@ -12,6 +19,7 @@ export interface Question {
   id: string
   type: QuestionType
   difficulty: QuestionDifficulty
+  bloomsTaxonomy?: BloomsTaxonomyLevel
   category: string      // matches CategoryData.id
   subcategory?: string  // optional bite-sized sub-topic slug for roadmap levels
   question: string
@@ -181,6 +189,20 @@ export interface GameMode {
 
 export type LetterGrade = "S+" | "S" | "A+" | "A" | "B+" | "C+" | "D+" | "F"
 
+export interface RunCognitiveMetrics {
+  meanLatencyMs: number
+  latencyStdMs: number
+  firstTouchLatencyMs: number
+  hesitationIndex: number
+  latencySlopeMs: number
+  errorRatePct: number
+  optionSwitchRate: number
+  scaffoldingRate: number
+  hintsUsed: number
+  answeredCount: number
+  bestStreak: number
+}
+
 export interface RunRecord {
   id: string
   subjectId?: string
@@ -195,6 +217,7 @@ export interface RunRecord {
   grade: LetterGrade
   selectedCategory?: string | null // optional category targeted in practice mode
   roadmapNodeId?: string
+  cognitiveMetrics?: RunCognitiveMetrics
 }
 
 export interface AggregateStats {

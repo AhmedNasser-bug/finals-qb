@@ -23,6 +23,44 @@ const KV_LIST_KEY = "finalist:study:events:v1"
 
 // ─── 1. Postgres Adapter (Neon / Supabase / Vercel Postgres via `pg`) ────────
 
+const PG_COLUMNS = [
+  "id",
+  "participant_id",
+  "cohort",
+  "subject_id",
+  "event_type",
+  "ts",
+  "duration_ms",
+  "score_pct",
+  "baseline_score_pct",
+  "hake_gain",
+  "time_to_mastery_sec",
+  "node_index",
+  "hints_used",
+  "friction_count",
+  "mode",
+  "study_goal",
+  "create_method",
+  "achievement_id",
+  "is_secret",
+  "mean_latency_ms",
+  "latency_std_ms",
+  "first_touch_latency_ms",
+  "hesitation_index",
+  "latency_slope_ms",
+  "error_rate_pct",
+  "option_switch_rate",
+  "scaffolding_rate",
+  "best_streak",
+  "answered_count",
+  "learning_rating",
+  "usability_rating",
+  "motivation_rating",
+  "downfall_tags",
+  "feedback_note",
+  "trigger_reason",
+] as const
+
 const CREATE_TABLE_SQL = `
 CREATE TABLE IF NOT EXISTS finalist_study_events (
   id TEXT PRIMARY KEY,
@@ -41,11 +79,132 @@ CREATE TABLE IF NOT EXISTS finalist_study_events (
   friction_count INTEGER,
   mode TEXT,
   study_goal TEXT,
-  create_method TEXT
+  create_method TEXT,
+  achievement_id TEXT,
+  is_secret BOOLEAN,
+  mean_latency_ms DOUBLE PRECISION,
+  latency_std_ms DOUBLE PRECISION,
+  first_touch_latency_ms DOUBLE PRECISION,
+  hesitation_index DOUBLE PRECISION,
+  latency_slope_ms DOUBLE PRECISION,
+  error_rate_pct DOUBLE PRECISION,
+  option_switch_rate DOUBLE PRECISION,
+  scaffolding_rate DOUBLE PRECISION,
+  best_streak INTEGER,
+  answered_count INTEGER,
+  learning_rating INTEGER,
+  usability_rating INTEGER,
+  motivation_rating INTEGER,
+  downfall_tags TEXT,
+  feedback_note TEXT,
+  trigger_reason TEXT
 );
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS achievement_id TEXT;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS is_secret BOOLEAN;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS mean_latency_ms DOUBLE PRECISION;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS latency_std_ms DOUBLE PRECISION;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS first_touch_latency_ms DOUBLE PRECISION;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS hesitation_index DOUBLE PRECISION;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS latency_slope_ms DOUBLE PRECISION;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS error_rate_pct DOUBLE PRECISION;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS option_switch_rate DOUBLE PRECISION;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS scaffolding_rate DOUBLE PRECISION;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS best_streak INTEGER;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS answered_count INTEGER;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS learning_rating INTEGER;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS usability_rating INTEGER;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS motivation_rating INTEGER;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS downfall_tags TEXT;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS feedback_note TEXT;
+ALTER TABLE finalist_study_events ADD COLUMN IF NOT EXISTS trigger_reason TEXT;
 CREATE INDEX IF NOT EXISTS idx_fse_cohort_ts ON finalist_study_events (cohort, ts DESC);
 CREATE INDEX IF NOT EXISTS idx_fse_subject_ts ON finalist_study_events (subject_id, ts DESC);
+CREATE INDEX IF NOT EXISTS idx_fse_event_type_ts ON finalist_study_events (event_type, ts DESC);
 `
+
+export function resolvePostgresConfig(env: Record<string, string | undefined> = process.env): {
+  connectionString: string
+  label: string
+} | null {
+  const candidates: Array<{ url: string | undefined; hint: "neon" | "supabase" | "auto" }> = [
+    { url: env.NEON_DATABASE_URL, hint: "neon" },
+    { url: env.POSTGRES_URL, hint: "auto" },
+    { url: env.DATABASE_URL, hint: "auto" },
+    { url: env.POSTGRES_PRISMA_URL, hint: "auto" },
+    { url: env.SUPABASE_DB_URL, hint: "supabase" },
+    { url: env.SUPABASE_POSTGRES_URL, hint: "supabase" },
+    { url: env.POSTGRES_URL_NON_POOLING, hint: "auto" },
+  ]
+  for (const c of candidates) {
+    const url = c.url?.trim()
+    if (!url) continue
+    const lower = url.toLowerCase()
+    const isNeon = c.hint === "neon" || lower.includes("neon.tech") || lower.includes("neon.")
+    const isSupabase = c.hint === "supabase" || lower.includes("supabase.")
+    return {
+      connectionString: url,
+      label: isNeon
+        ? "NEON POSTGRES LIVE"
+        : isSupabase
+          ? "SUPABASE POSTGRES LIVE"
+          : "POSTGRES LIVE",
+    }
+  }
+  return null
+}
+
+function parseDownfallTags(raw: unknown): string[] | undefined {
+  if (Array.isArray(raw)) return raw.filter((t): t is string => typeof t === "string")
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) return parsed.filter((t): t is string => typeof t === "string")
+    } catch {
+      return undefined
+    }
+  }
+  return undefined
+}
+
+function eventToRowValues(ev: StudyEvent): unknown[] {
+  return [
+    ev.id,
+    ev.participantId,
+    ev.cohort,
+    ev.subjectId,
+    ev.eventType,
+    ev.ts,
+    ev.durationMs ?? null,
+    ev.scorePct ?? null,
+    ev.baselineScorePct ?? null,
+    ev.hakeGain ?? null,
+    ev.timeToMasterySec ?? null,
+    ev.nodeIndex ?? null,
+    ev.hintsUsed ?? null,
+    ev.frictionCount ?? null,
+    ev.mode ?? null,
+    ev.studyGoal ?? null,
+    ev.createMethod ?? null,
+    ev.achievementId ?? null,
+    ev.isSecret ?? null,
+    ev.meanLatencyMs ?? null,
+    ev.latencyStdMs ?? null,
+    ev.firstTouchLatencyMs ?? null,
+    ev.hesitationIndex ?? null,
+    ev.latencySlopeMs ?? null,
+    ev.errorRatePct ?? null,
+    ev.optionSwitchRate ?? null,
+    ev.scaffoldingRate ?? null,
+    ev.bestStreak ?? null,
+    ev.answeredCount ?? null,
+    ev.learningRating ?? null,
+    ev.usabilityRating ?? null,
+    ev.motivationRating ?? null,
+    ev.downfallTags && ev.downfallTags.length > 0 ? JSON.stringify(ev.downfallTags) : null,
+    ev.feedbackNote ?? null,
+    ev.triggerReason ?? null,
+  ]
+}
 
 type PgPoolLike = {
   query: (text: string, values?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>
@@ -65,8 +224,9 @@ async function getPgPool(connectionString: string): Promise<PgPoolLike> {
         connectionString.includes("localhost") || connectionString.includes("127.0.0.1")
       return new PoolCtor({
         connectionString,
-        max: 3,
-        idleTimeoutMillis: 15_000,
+        max: 2,
+        connectionTimeoutMillis: 8_000,
+        idleTimeoutMillis: 10_000,
         ssl: isLocal ? false : { rejectUnauthorized: false },
       })
     })
@@ -99,53 +259,53 @@ function rowToStudyEvent(row: Record<string, unknown>): StudyEvent | null {
     mode: row.mode ?? undefined,
     studyGoal: row.study_goal ?? undefined,
     createMethod: row.create_method ?? undefined,
+    achievementId: row.achievement_id ?? undefined,
+    isSecret: row.is_secret === null || row.is_secret === undefined ? undefined : Boolean(row.is_secret),
+    meanLatencyMs: row.mean_latency_ms ?? undefined,
+    latencyStdMs: row.latency_std_ms ?? undefined,
+    firstTouchLatencyMs: row.first_touch_latency_ms ?? undefined,
+    hesitationIndex: row.hesitation_index ?? undefined,
+    latencySlopeMs: row.latency_slope_ms ?? undefined,
+    errorRatePct: row.error_rate_pct ?? undefined,
+    optionSwitchRate: row.option_switch_rate ?? undefined,
+    scaffoldingRate: row.scaffolding_rate ?? undefined,
+    bestStreak: row.best_streak ?? undefined,
+    answeredCount: row.answered_count ?? undefined,
+    learningRating: row.learning_rating ?? undefined,
+    usabilityRating: row.usability_rating ?? undefined,
+    motivationRating: row.motivation_rating ?? undefined,
+    downfallTags: parseDownfallTags(row.downfall_tags),
+    feedbackNote: row.feedback_note ?? undefined,
+    triggerReason: row.trigger_reason ?? undefined,
   })
   return parsed.success ? parsed.data : null
 }
 
-function createPostgresStore(connectionString: string): StudyAnalyticsStore {
+function createPostgresStore(connectionString: string, label = "POSTGRES LIVE"): StudyAnalyticsStore {
   return {
     getBackendInfo: () => ({
       backend: "postgres",
       durable: true,
-      label: "POSTGRES LIVE",
+      label,
     }),
     async appendEvents(events) {
       if (events.length === 0) return 0
       const pool = await getPgPool(connectionString)
+      const colCount = PG_COLUMNS.length
+      const values: unknown[] = []
+      const tuples = events.map((ev, rowIdx) => {
+        const rowVals = eventToRowValues(ev)
+        values.push(...rowVals)
+        const base = rowIdx * colCount
+        return `(${rowVals.map((_, cIdx) => `$${base + cIdx + 1}`).join(",")})`
+      })
       const insertSql = `
-        INSERT INTO finalist_study_events (
-          id, participant_id, cohort, subject_id, event_type, ts,
-          duration_ms, score_pct, baseline_score_pct, hake_gain,
-          time_to_mastery_sec, node_index, hints_used, friction_count,
-          mode, study_goal, create_method
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+        INSERT INTO finalist_study_events (${PG_COLUMNS.join(",")})
+        VALUES ${tuples.join(",")}
         ON CONFLICT (id) DO NOTHING
       `
-      let inserted = 0
-      for (const ev of events) {
-        await pool.query(insertSql, [
-          ev.id,
-          ev.participantId,
-          ev.cohort,
-          ev.subjectId,
-          ev.eventType,
-          ev.ts,
-          ev.durationMs ?? null,
-          ev.scorePct ?? null,
-          ev.baselineScorePct ?? null,
-          ev.hakeGain ?? null,
-          ev.timeToMasterySec ?? null,
-          ev.nodeIndex ?? null,
-          ev.hintsUsed ?? null,
-          ev.frictionCount ?? null,
-          ev.mode ?? null,
-          ev.studyGoal ?? null,
-          ev.createMethod ?? null,
-        ])
-        inserted += 1
-      }
-      return inserted
+      await pool.query(insertSql, values)
+      return events.length
     },
     async listEvents(filter = {}) {
       const pool = await getPgPool(connectionString)
@@ -175,8 +335,9 @@ function createPostgresStore(connectionString: string): StudyAnalyticsStore {
 
 let tursoSchemaReady = false
 
-function tursoArg(val: string | number | null | undefined) {
+function tursoArg(val: string | number | boolean | null | undefined) {
   if (val === null || val === undefined) return { type: "null" }
+  if (typeof val === "boolean") return { type: "integer", value: val ? "1" : "0" }
   if (typeof val === "number") {
     return Number.isInteger(val)
       ? { type: "integer", value: String(val) }
@@ -184,6 +345,30 @@ function tursoArg(val: string | number | null | undefined) {
   }
   return { type: "text", value: val }
 }
+
+const TURSO_NUM_COLS = new Set([
+  "duration_ms",
+  "score_pct",
+  "baseline_score_pct",
+  "hake_gain",
+  "time_to_mastery_sec",
+  "node_index",
+  "hints_used",
+  "friction_count",
+  "mean_latency_ms",
+  "latency_std_ms",
+  "first_touch_latency_ms",
+  "hesitation_index",
+  "latency_slope_ms",
+  "error_rate_pct",
+  "option_switch_rate",
+  "scaffolding_rate",
+  "best_streak",
+  "answered_count",
+  "learning_rating",
+  "usability_rating",
+  "motivation_rating",
+])
 
 function createTursoStore(dbUrl: string, authToken: string): StudyAnalyticsStore {
   const endpoint = `${dbUrl.replace(/^libsql:\/\//, "https://").replace(/\/$/, "")}/v2/pipeline`
@@ -219,7 +404,12 @@ function createTursoStore(dbUrl: string, authToken: string): StudyAnalyticsStore
             ts TEXT NOT NULL,
             duration_ms REAL, score_pct REAL, baseline_score_pct REAL, hake_gain REAL,
             time_to_mastery_sec REAL, node_index INTEGER, hints_used INTEGER, friction_count INTEGER,
-            mode TEXT, study_goal TEXT, create_method TEXT
+            mode TEXT, study_goal TEXT, create_method TEXT, achievement_id TEXT, is_secret INTEGER,
+            mean_latency_ms REAL, latency_std_ms REAL, first_touch_latency_ms REAL,
+            hesitation_index REAL, latency_slope_ms REAL, error_rate_pct REAL,
+            option_switch_rate REAL, scaffolding_rate REAL, best_streak INTEGER, answered_count INTEGER,
+            learning_rating INTEGER, usability_rating INTEGER, motivation_rating INTEGER,
+            downfall_tags TEXT, feedback_note TEXT, trigger_reason TEXT
           )`,
         },
       },
@@ -237,34 +427,14 @@ function createTursoStore(dbUrl: string, authToken: string): StudyAnalyticsStore
     async appendEvents(events) {
       if (events.length === 0) return 0
       await ensureSchema()
+      const placeholders = PG_COLUMNS.map(() => "?").join(",")
       const stmts = events.map((ev) => ({
         type: "execute",
         stmt: {
-          sql: `INSERT OR IGNORE INTO finalist_study_events (
-            id, participant_id, cohort, subject_id, event_type, ts,
-            duration_ms, score_pct, baseline_score_pct, hake_gain,
-            time_to_mastery_sec, node_index, hints_used, friction_count,
-            mode, study_goal, create_method
-          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-          args: [
-            tursoArg(ev.id),
-            tursoArg(ev.participantId),
-            tursoArg(ev.cohort),
-            tursoArg(ev.subjectId),
-            tursoArg(ev.eventType),
-            tursoArg(ev.ts),
-            tursoArg(ev.durationMs),
-            tursoArg(ev.scorePct),
-            tursoArg(ev.baselineScorePct),
-            tursoArg(ev.hakeGain),
-            tursoArg(ev.timeToMasterySec),
-            tursoArg(ev.nodeIndex),
-            tursoArg(ev.hintsUsed),
-            tursoArg(ev.frictionCount),
-            tursoArg(ev.mode),
-            tursoArg(ev.studyGoal),
-            tursoArg(ev.createMethod),
-          ],
+          sql: `INSERT OR IGNORE INTO finalist_study_events (${PG_COLUMNS.join(",")}) VALUES (${placeholders})`,
+          args: eventToRowValues(ev).map((v) =>
+            tursoArg(v as string | number | boolean | null | undefined)
+          ),
         },
       }))
       stmts.push({ type: "close" } as never)
@@ -302,17 +472,11 @@ function createTursoStore(dbUrl: string, authToken: string): StudyAnalyticsStore
           cols.forEach((c, idx) => {
             const v = cells[idx]?.value
             if (v !== undefined) {
-              const numCols = new Set([
-                "duration_ms",
-                "score_pct",
-                "baseline_score_pct",
-                "hake_gain",
-                "time_to_mastery_sec",
-                "node_index",
-                "hints_used",
-                "friction_count",
-              ])
-              obj[c.name] = numCols.has(c.name) ? Number(v) : v
+              if (c.name === "is_secret") {
+                obj[c.name] = v === 1 || v === "1" || v === true
+              } else {
+                obj[c.name] = TURSO_NUM_COLS.has(c.name) ? Number(v) : v
+              }
             }
           })
           return rowToStudyEvent(obj)
@@ -447,8 +611,8 @@ export function createLocalNdjsonStore(customDir?: string): StudyAnalyticsStore 
 }
 
 export function getStudyAnalyticsStore(): StudyAnalyticsStore {
-  const pgUrl = process.env.POSTGRES_URL || process.env.DATABASE_URL
-  if (pgUrl) return createPostgresStore(pgUrl)
+  const pg = resolvePostgresConfig()
+  if (pg) return createPostgresStore(pg.connectionString, pg.label)
 
   const tursoUrl = process.env.TURSO_DATABASE_URL
   const tursoToken = process.env.TURSO_AUTH_TOKEN

@@ -32,6 +32,11 @@ import {
   updateCardRetention,
 } from "@/lib/telemetry/retention-kernel"
 import { createInitialQuestionRetentionState } from "@/lib/game/recallability"
+import { telemetryCollector } from "@/lib/telemetry/telemetry-collector"
+import {
+  computeRunCognitiveMetrics,
+  type QuestionTimingSample,
+} from "@/lib/study/cognitive-metrics"
 import {
   playKeyClick,
   playCorrectChime,
@@ -162,6 +167,11 @@ function GameRunnerInner({
   const processedQuestionsRef = useRef<Record<number, boolean>>({})
   const completionProcessedRef = useRef(false)
   const midRunCheckedStreakRef = useRef(0)
+  const questionShownAtRef = useRef<number>(Date.now())
+  const firstTouchAtRef = useRef<number | null>(null)
+  const lastSelectedOptRef = useRef<string | null>(null)
+  const optionSwitchCountRef = useRef(0)
+  const samplesRef = useRef<QuestionTimingSample[]>([])
   const autoNextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [autoNext, setAutoNext] = useState<boolean>(() => {
     if (typeof window === "undefined") return false
@@ -229,11 +239,21 @@ function GameRunnerInner({
   }, [state.isRevealed, state.currentIndex, state.selectedOption, hintUsedThisQuestion, currentQuestion, addEntry])
 
   useEffect(() => {
+    questionShownAtRef.current = Date.now()
+    firstTouchAtRef.current = null
+    lastSelectedOptRef.current = null
+    optionSwitchCountRef.current = 0
+  }, [state.currentIndex])
+
+  useEffect(() => {
     if (state.currentIndex === 0 && !state.isRevealed) {
       processedQuestionsRef.current = {}
       midRunCheckedStreakRef.current = 0
+      if (state.score === 0 && state.wrongAnswers === 0) {
+        samplesRef.current = []
+      }
     }
-  }, [state.currentIndex, state.isRevealed])
+  }, [state.currentIndex, state.isRevealed, state.score, state.wrongAnswers])
 
   useEffect(() => {
     if (!state.isRevealed || state.streak <= 0 || state.phase === "complete") return
@@ -266,12 +286,48 @@ function GameRunnerInner({
 
   const handleSelectOption = (opt: string) => {
     playKeyClick()
+    if (firstTouchAtRef.current === null) {
+      firstTouchAtRef.current = Date.now()
+    }
+    if (lastSelectedOptRef.current !== null && lastSelectedOptRef.current !== opt) {
+      optionSwitchCountRef.current += 1
+    }
+    lastSelectedOptRef.current = opt
     selectOption(opt)
   }
 
   const handleRevealAnswer = () => {
-    if (state.selectedOption === currentQuestion?.answer) playCorrectChime()
+    const isCorrect = state.selectedOption === currentQuestion?.answer
+    if (isCorrect) playCorrectChime()
     else playWrongBuzzer()
+
+    if (currentQuestion && !state.isRevealed && state.selectedOption !== null) {
+      const now = Date.now()
+      const decisionMs = Math.max(0, now - questionShownAtRef.current)
+      const firstTouchMs =
+        firstTouchAtRef.current !== null
+          ? Math.max(0, firstTouchAtRef.current - questionShownAtRef.current)
+          : decisionMs
+      samplesRef.current.push({
+        firstTouchMs,
+        decisionMs,
+        switches: optionSwitchCountRef.current,
+        isCorrect,
+      })
+      telemetryCollector.record({
+        id: "",
+        type: "question_answered",
+        questionId: currentQuestion.id,
+        subjectId: subject.id,
+        category: currentQuestion.category,
+        timestamp: new Date().toISOString(),
+        firstTouchLatencyMs: firstTouchMs,
+        totalDecisionLatencyMs: decisionMs,
+        optionSwitchCount: optionSwitchCountRef.current,
+        isCorrect,
+        mode: state.mode,
+      })
+    }
     revealAnswer()
   }
 
@@ -322,6 +378,13 @@ function GameRunnerInner({
     playSessionComplete()
 
     const accuracyPctValue = calculateAccuracy(state.score, state.wrongAnswers)
+    const cognitiveMetrics = computeRunCognitiveMetrics({
+      samples: samplesRef.current,
+      score: state.score,
+      wrongAnswers: state.wrongAnswers,
+      hintsUsed: state.hintsUsedTotal,
+      bestStreak: state.bestStreak,
+    })
     const run: RunRecord = {
       id: uuid(),
       subjectId: subject.id,
@@ -336,6 +399,7 @@ function GameRunnerInner({
       grade: calculateGrade(accuracyPctValue),
       selectedCategory: config.selectedCategory,
       ...(config.roadmapNodeId ? { roadmapNodeId: config.roadmapNodeId } : {}),
+      cognitiveMetrics,
     }
 
     onRunSaved?.(run)

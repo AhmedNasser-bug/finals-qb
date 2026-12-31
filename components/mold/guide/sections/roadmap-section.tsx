@@ -112,7 +112,7 @@ export function RoadmapSection({ register }: SectionProps) {
           <strong className="font-mono text-foreground uppercase tracking-wider mr-1.5">
             Fast Navigation:
           </strong>
-          Use <code className="bg-surface-deep border border-frame px-1.5 py-0.5 rounded-sm font-mono text-[11px] text-foreground">← All Subjects</code> to open the full catalog, tap the active deck title for the in-place <strong className="text-foreground">Quick Switcher</strong>, jump directly to your active door with <strong className="text-foreground">Current</strong>, open <strong className="text-foreground">Playground</strong> to launch any of the 7 modes with time estimates, or open <strong className="text-foreground">Tools</strong> for exports, Encyclopedia, sharing, and appearance settings.
+          Use <code className="bg-surface-deep border border-frame px-1.5 py-0.5 rounded-sm font-mono text-[11px] text-foreground">← All Subjects</code> to open the full catalog, tap the active deck title for the in-place <strong className="text-foreground">Quick Switcher</strong>, jump directly to your active door with <strong className="text-foreground">Current</strong>, open <strong className="text-foreground">Free Play (Modes)</strong> to launch any of the 7 modes with time estimates, or open <strong className="text-foreground">Tools</strong> for exports, Encyclopedia, sharing, Study Check-In, and appearance settings.
         </p>
       </div>
     </section>
