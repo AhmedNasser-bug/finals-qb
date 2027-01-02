@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react'
+import React, { createContext, useContext, useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import type { ColorThemeSpec } from './theme-types'
 import {
   COLOR_THEMES,
@@ -9,6 +9,7 @@ import {
   getThemeById,
   resolveThemeId,
   toggleThemeMode,
+  unlockSecretThemeInList,
 } from './theme-registry'
 
 const STORAGE_KEY = 'mold_v2_color_theme'
@@ -87,6 +88,7 @@ function applyThemeTokensToDom(theme: ColorThemeSpec) {
 export function ColorThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeId, setThemeIdState] = useState<string>(DEFAULT_THEME_ID)
   const [unlockedSecretThemeIds, setUnlockedSecretThemeIds] = useState<string[]>([])
+  const unlockedSecretsRef = useRef<string[]>([])
 
   useEffect(() => {
     try {
@@ -102,11 +104,16 @@ export function ColorThemeProvider({ children }: { children: React.ReactNode }) 
       if (rawSecrets) {
         const parsed = JSON.parse(rawSecrets)
         if (Array.isArray(parsed)) {
-          const validIds = parsed.filter(
-            (id): id is string =>
-              typeof id === 'string' && SECRET_THEMES.some((t) => t.id === id)
+          const validIds = Array.from(
+            new Set(
+              parsed.filter(
+                (id): id is string =>
+                  typeof id === 'string' && SECRET_THEMES.some((t) => t.id === id)
+              )
+            )
           )
-          setUnlockedSecretThemeIds(Array.from(new Set(validIds)))
+          unlockedSecretsRef.current = validIds
+          setUnlockedSecretThemeIds(validIds)
         }
       }
     } catch {
@@ -127,20 +134,16 @@ export function ColorThemeProvider({ children }: { children: React.ReactNode }) 
   }, [])
 
   const unlockSecretTheme = useCallback((id: string): boolean => {
-    if (!SECRET_THEMES.some((t) => t.id === id)) return false
-    let newlyUnlocked = false
-    setUnlockedSecretThemeIds((prev) => {
-      if (prev.includes(id)) return prev
-      newlyUnlocked = true
-      const next = [...prev, id]
-      try {
-        localStorage.setItem(SECRET_THEMES_STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        // Ignore storage write error
-      }
-      return next
-    })
-    return newlyUnlocked
+    const { nextIds, newlyUnlocked } = unlockSecretThemeInList(unlockedSecretsRef.current, id)
+    if (!newlyUnlocked) return false
+    unlockedSecretsRef.current = nextIds
+    setUnlockedSecretThemeIds(nextIds)
+    try {
+      localStorage.setItem(SECRET_THEMES_STORAGE_KEY, JSON.stringify(nextIds))
+    } catch {
+      // Ignore storage write error
+    }
+    return true
   }, [])
 
   const toggleMode = useCallback(() => {

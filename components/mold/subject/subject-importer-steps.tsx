@@ -594,7 +594,7 @@ ${bundledSourceMaterial}
             </span>
           </button>
           <span className="text-xs font-sans text-muted-foreground">
-            Then open a bot below, attach your notes if you have them, and click Continue to paste the reply.
+            Copy, run in an AI below, then paste next.
           </span>
         </div>
 

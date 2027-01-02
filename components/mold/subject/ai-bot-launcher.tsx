@@ -76,19 +76,10 @@ interface AiBotLauncherProps {
 
 export function AiBotLauncher({ compact = false, className }: AiBotLauncherProps) {
   return (
-    <div className={cn("ink-frame-sm bg-card rounded-sm", compact ? "p-3.5 space-y-3" : "p-4 sm:p-5 space-y-4", className)}>
-      <div className="space-y-1.5 border-b-2 border-frame pb-2.5">
-        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-foreground">
-          Run your prompt in an AI bot
-        </p>
-        <ol className="list-decimal list-inside space-y-1 text-xs font-sans text-muted-foreground leading-relaxed">
-          <li>Copy the prompt above (or attach your bundled study file).</li>
-          <li>
-            Open an AI bot below and pick its <strong className="text-foreground">Task / Thinking</strong> mode instead of plain chat.
-          </li>
-          <li>Copy the full reply and move to the next step to paste it.</li>
-        </ol>
-      </div>
+    <div className={cn("ink-frame-sm bg-card rounded-sm", compact ? "p-3 space-y-2.5" : "p-4 space-y-3", className)}>
+      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+        Open an AI
+      </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {AI_BOT_LAUNCHERS.map((bot) => {
@@ -100,52 +91,43 @@ export function AiBotLauncher({ compact = false, className }: AiBotLauncherProps
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "ink-btn rounded-sm min-h-[44px] min-w-0 flex flex-col justify-between gap-2 text-left transition-colors",
-                compact ? "p-3" : "p-3.5",
-                isRecommended
-                  ? "bg-primary/10 hover:bg-primary/20 text-foreground"
-                  : "bg-surface-deep hover:bg-secondary text-foreground",
+                "ink-btn rounded-sm min-h-[44px] min-w-0 flex items-center justify-between gap-2.5 text-left transition-colors bg-surface-deep hover:bg-secondary text-foreground",
+                compact ? "p-2.5" : "p-3",
                 FOCUS_CLASS
               )}
             >
-              <div className="flex items-start justify-between gap-2 min-w-0">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className={cn(
-                      "w-9 h-9 rounded-sm border-2 border-frame flex items-center justify-center shrink-0",
-                      isRecommended
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-card text-foreground"
-                    )}
-                  >
-                    <BotLogo id={bot.id} />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-xs font-bold text-foreground break-words">
-                        {bot.name}
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={cn(
+                    "w-9 h-9 rounded-sm border-2 border-frame flex items-center justify-center shrink-0",
+                    isRecommended
+                      ? "bg-accent text-accent-foreground"
+                      : "bg-card text-foreground"
+                  )}
+                >
+                  <BotLogo id={bot.id} />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-xs font-bold text-foreground break-words">
+                      {bot.name}
+                    </span>
+                    {bot.badge && (
+                      <span className="ink-stamp bg-accent text-accent-foreground px-1.5 py-0.5 text-[9px] leading-none rounded-sm shrink-0">
+                        {bot.badge}
                       </span>
-                      {bot.badge && (
-                        <span className="ink-stamp bg-primary text-primary-foreground px-1.5 py-0.5 text-[9px] leading-none rounded-sm shrink-0">
-                          {bot.badge}
-                        </span>
-                      )}
-                    </div>
-                    <p className="font-mono text-[10px] font-bold text-status-success mt-0.5 break-words">
-                      Use {bot.recommendedMode} · not {bot.avoidMode}
-                    </p>
+                    )}
                   </div>
+                  <p className="font-mono text-[11px] text-muted-foreground mt-0.5 truncate">
+                    {bot.recommendedMode}
+                  </p>
                 </div>
-                <ExternalLink
-                  className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <span className="sr-only"> (opens in new tab)</span>
               </div>
-
-              <p className="font-sans text-[11px] leading-snug text-muted-foreground break-words">
-                {bot.tip}
-              </p>
+              <ExternalLink
+                className="w-3.5 h-3.5 text-muted-foreground shrink-0"
+                aria-hidden="true"
+              />
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
           )
         })}

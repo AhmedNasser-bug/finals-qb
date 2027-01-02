@@ -178,4 +178,12 @@ test('Color Theme Registry: secret Calm Charcoal theme stays separate and resolv
   assert.equal(getThemeById('calm-charcoal').id, 'calm-charcoal')
   assert.equal(toggleThemeMode('calm-charcoal'), 'archival-parchment')
   assert.equal(COLOR_THEMES.some((t) => t.id === 'calm-charcoal'), false)
+
+  const { unlockSecretThemeInList } = await import('./theme-registry')
+  const first = unlockSecretThemeInList([], 'calm-charcoal')
+  assert.deepEqual(first, { nextIds: ['calm-charcoal'], newlyUnlocked: true })
+  const dup = unlockSecretThemeInList(first.nextIds, 'calm-charcoal')
+  assert.deepEqual(dup, { nextIds: ['calm-charcoal'], newlyUnlocked: false })
+  const invalid = unlockSecretThemeInList([], 'archival-obsidian')
+  assert.deepEqual(invalid, { nextIds: [], newlyUnlocked: false })
 })

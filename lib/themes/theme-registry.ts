@@ -40,6 +40,16 @@ export function isValidThemeId(id: string): boolean {
   return ALL_THEMES.some((t) => t.id === id)
 }
 
+export function unlockSecretThemeInList(
+  currentIds: readonly string[],
+  themeId: string
+): { nextIds: string[]; newlyUnlocked: boolean } {
+  if (!SECRET_THEMES.some((t) => t.id === themeId) || currentIds.includes(themeId)) {
+    return { nextIds: [...currentIds], newlyUnlocked: false }
+  }
+  return { nextIds: [...currentIds, themeId], newlyUnlocked: true }
+}
+
 export function resolveThemeId(raw: string | null | undefined): string {
   if (!raw) return DEFAULT_THEME_ID
   return isValidThemeId(raw) ? raw : DEFAULT_THEME_ID

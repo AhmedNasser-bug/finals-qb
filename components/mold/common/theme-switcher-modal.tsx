@@ -318,43 +318,49 @@ function ThemesTabPanel({
           )
         })}
 
-        {lockedSecretThemes.length > 0 && (
-          <div className="pt-2 space-y-2.5">
-            {lockedSecretThemes.map((secret) => (
-              <div
-                key={secret.id}
-                aria-label={`Locked secret theme: ${secret.name}`}
-                className="w-full p-4 rounded-sm border-2 border-dashed border-frame/45 bg-surface-deep/70 flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <div
-                    aria-hidden="true"
-                    className="w-12 h-12 rounded-sm border-2 border-frame/50 bg-card flex items-center justify-center shrink-0"
-                  >
-                    <Lock className="w-4 h-4 text-muted-foreground" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-sans text-sm font-bold text-foreground">
-                        {secret.name}
-                      </span>
-                      <span className="ink-stamp inline-block border-frame/50 bg-card px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                        {secret.label}
-                      </span>
+        {(() => {
+          const visibleLockedSecrets = lockedSecretThemes.filter(
+            (secret) => filter === 'all' || secret.mode === filter
+          )
+          if (visibleLockedSecrets.length === 0) return null
+          return (
+            <div className="pt-2 space-y-2.5">
+              {visibleLockedSecrets.map((secret) => (
+                <div
+                  key={secret.id}
+                  aria-label={`Locked secret theme: ${secret.name}`}
+                  className="w-full p-4 rounded-sm border-2 border-dashed border-frame/45 bg-surface-deep/70 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div
+                      aria-hidden="true"
+                      className="w-12 h-12 rounded-sm border-2 border-frame/50 bg-card flex items-center justify-center shrink-0"
+                    >
+                      <Lock className="w-4 h-4 text-muted-foreground" />
                     </div>
-                    <p className="font-sans text-xs text-muted-foreground mt-1 leading-snug break-words">
-                      {secret.unlockHint ?? 'Unlock through gameplay mastery.'}
-                    </p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-sans text-sm font-bold text-foreground">
+                          {secret.name}
+                        </span>
+                        <span className="ink-stamp inline-block border-frame/50 bg-card px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                          {secret.label}
+                        </span>
+                      </div>
+                      <p className="font-sans text-xs text-muted-foreground mt-1 leading-snug break-words">
+                        {secret.unlockHint ?? 'Unlock through gameplay mastery.'}
+                      </p>
+                    </div>
                   </div>
+                  <span className="ink-stamp inline-flex items-center gap-1 px-2 py-0.5 bg-card border-frame/45 text-[10px] text-muted-foreground shrink-0">
+                    <Lock className="w-2.5 h-2.5" aria-hidden="true" />
+                    LOCKED
+                  </span>
                 </div>
-                <span className="ink-stamp inline-flex items-center gap-1 px-2 py-0.5 bg-card border-frame/45 text-[10px] text-muted-foreground shrink-0">
-                  <Lock className="w-2.5 h-2.5" aria-hidden="true" />
-                  LOCKED
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )
+        })()}
       </div>
     </div>
   )

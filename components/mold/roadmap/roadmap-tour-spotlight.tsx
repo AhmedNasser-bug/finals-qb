@@ -57,12 +57,14 @@ export function RoadmapTourSpotlight({
     measure()
     const t1 = window.setTimeout(measure, 180)
     const t2 = window.setTimeout(measure, 420)
+    const t3 = window.setTimeout(measure, 750)
     window.addEventListener("scroll", measure, { passive: true, capture: true })
     window.addEventListener("resize", measure, { passive: true })
 
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
+      window.clearTimeout(t3)
       window.removeEventListener("scroll", measure, true)
       window.removeEventListener("resize", measure)
     }
@@ -72,16 +74,23 @@ export function RoadmapTourSpotlight({
     return (
       <div
         aria-hidden="true"
+        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
         className="fixed inset-0 z-40 bg-foreground/60 pointer-events-auto"
       />
     )
   }
 
   return (
-    <div aria-hidden="true" className="fixed inset-0 z-40 pointer-events-none">
-      {/* Click-blocking subtle transparent veil outside cutout while keeping cutout crisp */}
+    <div
+      aria-hidden="true"
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      className="fixed inset-0 z-40 pointer-events-auto"
+    >
+      {/* Cutout spotlight ring; outer overlay intercepts stray clicks onto dimmed roadmap nodes */}
       <div
-        className="fixed rounded-sm border-2 border-primary transition-all duration-300"
+        className="fixed rounded-sm border-2 border-primary transition-all duration-300 pointer-events-none"
         style={{
           top: rect.top,
           left: rect.left,
