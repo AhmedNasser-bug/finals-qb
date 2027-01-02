@@ -57,6 +57,7 @@ function syncGraphicsAttributesToDom(
   root.setAttribute('data-texture', settings.paperTexture ? 'on' : 'off')
   root.setAttribute('data-shadows', settings.hardShadows ? 'on' : 'off')
   root.setAttribute('data-press', settings.pressPhysics ? 'on' : 'off')
+  root.setAttribute('data-motion', !prefersReducedMotion && settings.smoothMotion ? 'on' : 'off')
   root.setAttribute('data-quiz-active', quizActive ? 'true' : 'false')
 }
 

@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useMemo, useCall
 import type { ColorThemeSpec } from './theme-types'
 import {
   COLOR_THEMES,
+  SECRET_THEMES,
   DEFAULT_THEME_ID,
   getThemeById,
   resolveThemeId,
@@ -11,6 +12,7 @@ import {
 } from './theme-registry'
 
 const STORAGE_KEY = 'mold_v2_color_theme'
+const SECRET_THEMES_STORAGE_KEY = 'finalist_secret_themes_v1'
 
 interface ColorThemeContextValue {
   activeTheme: ColorThemeSpec
@@ -19,6 +21,9 @@ interface ColorThemeContextValue {
   setThemeId: (themeId: string) => void
   toggleMode: () => void
   availableThemes: ColorThemeSpec[]
+  secretThemes: ColorThemeSpec[]
+  unlockedSecretThemeIds: string[]
+  unlockSecretTheme: (themeId: string) => boolean
 }
 
 const ColorThemeContext = createContext<ColorThemeContextValue | null>(null)
@@ -81,6 +86,7 @@ function applyThemeTokensToDom(theme: ColorThemeSpec) {
 
 export function ColorThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeId, setThemeIdState] = useState<string>(DEFAULT_THEME_ID)
+  const [unlockedSecretThemeIds, setUnlockedSecretThemeIds] = useState<string[]>([])
 
   useEffect(() => {
     try {
@@ -90,6 +96,21 @@ export function ColorThemeProvider({ children }: { children: React.ReactNode }) 
       applyThemeTokensToDom(getThemeById(resolved))
     } catch {
       applyThemeTokensToDom(getThemeById(DEFAULT_THEME_ID))
+    }
+    try {
+      const rawSecrets = localStorage.getItem(SECRET_THEMES_STORAGE_KEY)
+      if (rawSecrets) {
+        const parsed = JSON.parse(rawSecrets)
+        if (Array.isArray(parsed)) {
+          const validIds = parsed.filter(
+            (id): id is string =>
+              typeof id === 'string' && SECRET_THEMES.some((t) => t.id === id)
+          )
+          setUnlockedSecretThemeIds(Array.from(new Set(validIds)))
+        }
+      }
+    } catch {
+      // ignore secret storage errors
     }
   }, [])
 
@@ -103,6 +124,23 @@ export function ColorThemeProvider({ children }: { children: React.ReactNode }) 
     } catch {
       // Ignore localStorage write error
     }
+  }, [])
+
+  const unlockSecretTheme = useCallback((id: string): boolean => {
+    if (!SECRET_THEMES.some((t) => t.id === id)) return false
+    let newlyUnlocked = false
+    setUnlockedSecretThemeIds((prev) => {
+      if (prev.includes(id)) return prev
+      newlyUnlocked = true
+      const next = [...prev, id]
+      try {
+        localStorage.setItem(SECRET_THEMES_STORAGE_KEY, JSON.stringify(next))
+      } catch {
+        // Ignore storage write error
+      }
+      return next
+    })
+    return newlyUnlocked
   }, [])
 
   const toggleMode = useCallback(() => {
@@ -119,6 +157,13 @@ export function ColorThemeProvider({ children }: { children: React.ReactNode }) 
 
   const activeTheme = useMemo(() => getThemeById(themeId), [themeId])
 
+  const availableThemes = useMemo(() => {
+    const unlockedSecrets = SECRET_THEMES.filter((t) =>
+      unlockedSecretThemeIds.includes(t.id)
+    )
+    return [...COLOR_THEMES, ...unlockedSecrets]
+  }, [unlockedSecretThemeIds])
+
   const contextValue = useMemo<ColorThemeContextValue>(
     () => ({
       activeTheme,
@@ -126,9 +171,20 @@ export function ColorThemeProvider({ children }: { children: React.ReactNode }) 
       themeMode: activeTheme.mode,
       setThemeId,
       toggleMode,
-      availableThemes: COLOR_THEMES,
+      availableThemes,
+      secretThemes: SECRET_THEMES,
+      unlockedSecretThemeIds,
+      unlockSecretTheme,
     }),
-    [activeTheme, themeId, setThemeId, toggleMode]
+    [
+      activeTheme,
+      themeId,
+      setThemeId,
+      toggleMode,
+      availableThemes,
+      unlockedSecretThemeIds,
+      unlockSecretTheme,
+    ]
   )
 
   return (
@@ -149,6 +205,9 @@ export function useColorTheme(): ColorThemeContextValue {
       setThemeId: () => {},
       toggleMode: () => {},
       availableThemes: COLOR_THEMES,
+      secretThemes: SECRET_THEMES,
+      unlockedSecretThemeIds: [],
+      unlockSecretTheme: () => false,
     }
   }
   return ctx

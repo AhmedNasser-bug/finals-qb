@@ -26,7 +26,7 @@ export const crimsonDraculaTheme: ColorThemeSpec = {
     secondaryForeground: '345 20% 92%',
     muted: '345 20% 9%',
     mutedForeground: '345 15% 55%',
-    accent: '348 90% 55%',
+    accent: '192 22% 62%',
     accentForeground: '345 35% 4%',
     destructive: '0 85% 60%',
     destructiveForeground: '345 20% 92%',

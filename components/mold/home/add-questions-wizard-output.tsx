@@ -88,9 +88,9 @@ export function StepCopyPrompt({
           <ol className="list-decimal list-inside space-y-1 mt-1 text-muted-foreground">
             <li>Copy the prompt above.</li>
             <li>Paste it into your favorite LLM (Claude-3.5-Sonnet or Gemini-1.5-Pro recommended).</li>
-            <li>Wait for the LLM to output the raw JSON block.</li>
+            <li>Wait for the AI to output the generated study deck.</li>
             <li>
-              Copy the JSON and click <strong className="text-foreground">CONTINUE</strong> to paste and merge.
+              Copy the AI output and click <strong className="text-foreground">CONTINUE</strong> to paste and merge.
             </li>
           </ol>
         </div>
@@ -138,13 +138,13 @@ export function StepPasteMerge({
     <div className="space-y-6 animate-slide-up">
       <div className="space-y-2">
         <span className="ink-stamp inline-block bg-status-success text-status-success-foreground px-2 py-0.5 text-[10px] leading-none rounded-sm">
-          {"STEP 05 // PASTE_AND_MERGE_DATA"}
+          {"STEP 05 // PASTE & MERGE"}
         </span>
         <h3 className="font-serif font-black text-xl sm:text-2xl text-foreground tracking-tight">
           Paste & Validate AI Output
         </h3>
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl font-sans">
-          Paste the generated JSON block here. We will validate it, automatically repair syntax/escape flaws, and preview the parsed questions and flashcards before merging.
+          Paste the generated study deck here. We will validate it, automatically repair formatting flaws, and preview the parsed questions and flashcards before merging.
         </p>
       </div>
 
@@ -153,7 +153,7 @@ export function StepPasteMerge({
           htmlFor="ai-json-input"
           className="text-xs font-mono font-bold tracking-[0.12em] text-foreground uppercase"
         >
-          Paste AI Generated JSON
+          Paste AI Output
         </label>
         <textarea
           id="ai-json-input"
@@ -161,7 +161,7 @@ export function StepPasteMerge({
           onChange={onJsonChange}
           spellCheck={false}
           {...(validationState === "error" ? { "aria-invalid": "true" as const } : {})}
-          placeholder="Paste your JSON here (e.g. { 'questions': [ ... ] })"
+          placeholder="Paste the AI output here..."
           className={cn(
             "w-full ink-input px-4 py-3 font-mono text-xs text-foreground placeholder:text-muted-foreground min-h-[160px] resize-y rounded-sm overflow-x-auto",
             FOCUS_OUTLINE,

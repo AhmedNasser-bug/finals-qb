@@ -26,7 +26,7 @@ export const solarSepiaTheme: ColorThemeSpec = {
     secondaryForeground: '35 25% 90%',
     muted: '35 18% 10%',
     mutedForeground: '35 15% 54%',
-    accent: '38 92% 54%',
+    accent: '186 22% 62%',
     accentForeground: '35 40% 5%',
     destructive: '0 72% 51%',
     destructiveForeground: '35 25% 90%',

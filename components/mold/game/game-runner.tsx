@@ -4,7 +4,15 @@ import { useState, useEffect, useRef } from "react"
 import { BookOpen } from "lucide-react"
 import { GameEngineProvider, useGameEngine } from "@/lib/game-engine"
 import { useGraphics } from "@/lib/graphics/graphics-context"
+import { useColorTheme } from "@/lib/themes/theme-context"
 import { useStreak } from "@/lib/game/streak-context"
+import { PaperBurnSecretBanner } from "@/components/mold/game/paper-fire-spread"
+import {
+  PAPER_FIRE_SECRET_THEME_ID,
+  hasUnlockedCharcoalStreak,
+  loadFireStreak,
+  saveFireStreak,
+} from "@/lib/game/paper-fire"
 import { useAchievements } from "@/lib/achievement-engine"
 import { useAchievementToast, AchievementToastContainer } from "@/components/mold/achievement/achievement-toast"
 import { GameErrorBoundary } from "@/components/mold/game/game-error-boundary"
@@ -158,6 +166,12 @@ function GameRunnerInner({
   const { recordSession } = useStreak()
   const { isOpen: isCheatSheetOpen, setIsOpen: setCheatSheetOpen, addEntry, toggleCheatSheet, clearEntries } = useCheatSheet()
   const { setQuizActive } = useGraphics()
+  const { unlockSecretTheme, setThemeId } = useColorTheme()
+  const [fireStreak, setFireStreak] = useState<number>(() =>
+    typeof window !== "undefined" ? loadFireStreak() : 0
+  )
+  const [showCharcoalBanner, setShowCharcoalBanner] = useState(false)
+  const prevRevealedIdxRef = useRef<number>(-1)
 
   useEffect(() => {
     setQuizActive(state.phase !== "complete")
@@ -249,11 +263,41 @@ function GameRunnerInner({
     if (state.currentIndex === 0 && !state.isRevealed) {
       processedQuestionsRef.current = {}
       midRunCheckedStreakRef.current = 0
+      prevRevealedIdxRef.current = -1
       if (state.score === 0 && state.wrongAnswers === 0) {
         samplesRef.current = []
       }
     }
   }, [state.currentIndex, state.isRevealed, state.score, state.wrongAnswers])
+
+  useEffect(() => {
+    if (!state.isRevealed || !currentQuestion) return
+    if (prevRevealedIdxRef.current === state.currentIndex) return
+    prevRevealedIdxRef.current = state.currentIndex
+
+    const isCorrectAnswer = state.selectedOption === currentQuestion.answer
+    if (isCorrectAnswer) {
+      setFireStreak((prev) => {
+        const next = prev + 1
+        saveFireStreak(next)
+        if (hasUnlockedCharcoalStreak(next) && !hasUnlockedCharcoalStreak(prev)) {
+          const unlocked = unlockSecretTheme(PAPER_FIRE_SECRET_THEME_ID)
+          if (unlocked) setShowCharcoalBanner(true)
+        }
+        return next
+      })
+    } else if (!state.streakShieldTriggeredThisQuestion) {
+      setFireStreak(0)
+      saveFireStreak(0)
+    }
+  }, [
+    state.isRevealed,
+    state.currentIndex,
+    state.selectedOption,
+    state.streakShieldTriggeredThisQuestion,
+    currentQuestion,
+    unlockSecretTheme,
+  ])
 
   useEffect(() => {
     if (!state.isRevealed || state.streak <= 0 || state.phase === "complete") return
@@ -428,13 +472,26 @@ function GameRunnerInner({
     })
   }, [state, runs, subject, config.selectedCategory, config.roadmapNodeId, recordSession, onRunSaved, onGameComplete, onRunComplete])
 
+  const charcoalBanner = showCharcoalBanner ? (
+    <PaperBurnSecretBanner
+      onEquip={() => {
+        setThemeId(PAPER_FIRE_SECRET_THEME_ID)
+        setShowCharcoalBanner(false)
+      }}
+      onDismiss={() => setShowCharcoalBanner(false)}
+    />
+  ) : null
+
   if (state.phase === "complete") {
     return (
-      <ResultsScreen
-        onReturnHome={onReturnHome}
-        onPlayAgain={onInstantRestart ?? onReturnHome}
-        onReDrillMistakes={onReDrillMistakes}
-      />
+      <>
+        <ResultsScreen
+          onReturnHome={onReturnHome}
+          onPlayAgain={onInstantRestart ?? onReturnHome}
+          onReDrillMistakes={onReDrillMistakes}
+        />
+        {charcoalBanner}
+      </>
     )
   }
 
@@ -470,7 +527,7 @@ function GameRunnerInner({
       perQuestionTimeRemaining: state.perQuestionTimeRemaining,
       streakShieldActive: state.streakShieldActive,
       streakShieldTriggeredThisQuestion: state.streakShieldTriggeredThisQuestion,
-      streak: state.streak,
+      streak: fireStreak,
     },
     actions: {
       selectOption: handleSelectOption,
@@ -489,7 +546,7 @@ function GameRunnerInner({
   return (
     <div className="flex flex-1 overflow-hidden relative w-full h-full">
       <div className="flex flex-col flex-1 overflow-hidden min-w-0">
-        <GameHeader onForfeit={forfeit} />
+        <GameHeader onForfeit={forfeit} streakOverride={fireStreak} />
         {config.mode === "survival" && state.perQuestionTimeLimit > 0 && (
           <SurvivalStressBar timeLimit={state.perQuestionTimeLimit} isRevealed={state.isRevealed} />
         )}
@@ -528,6 +585,7 @@ function GameRunnerInner({
       </div>
 
       <CheatSheetTerminal subjectId={subject.id} />
+      {charcoalBanner}
     </div>
   )
 }

@@ -26,7 +26,7 @@ export const midnightSapphireTheme: ColorThemeSpec = {
     secondaryForeground: '210 25% 92%',
     muted: '222 25% 9%',
     mutedForeground: '215 20% 55%',
-    accent: '199 89% 48%',
+    accent: '186 24% 62%',
     accentForeground: '222 47% 4%',
     destructive: '0 72% 51%',
     destructiveForeground: '210 25% 92%',

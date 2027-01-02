@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatTime } from "@/lib/mold-types"
 import { HeartIcon } from "@/components/mold/game/game-icons"
+import { PaperFireBadge } from "@/components/mold/common/paper-fire-icon"
 
 export interface GameHudProps {
   currentIndex: number
@@ -104,14 +105,7 @@ export function GameHudMobile({
           </span>
         )}
 
-        {streak > 0 && !showLives && (
-          <span
-            className="font-mono text-xs font-bold tabular-nums px-1.5 py-1 rounded-sm border border-frame bg-card text-foreground"
-            aria-label={`Streak ${streak}`}
-          >
-            ×{streak}
-          </span>
-        )}
+        {streak > 0 && <PaperFireBadge streak={streak} compact />}
 
         <button
           type="button"

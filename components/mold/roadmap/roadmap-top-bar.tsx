@@ -1,20 +1,13 @@
 "use client"
 
 import React from "react"
-import { ArrowLeft, Flame, RefreshCw, Sparkles, X } from "lucide-react"
+import { ArrowLeft, X } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { StudyGoalPreset } from "@/lib/mold-types"
+import { getPaperFireStage } from "@/lib/game/paper-fire"
+import { PaperFireIcon } from "@/components/mold/common/paper-fire-icon"
 
 const FOCUS_CLASS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-
-export const PRESET_ORDER: StudyGoalPreset[] = ["finals_prep", "concept_journey", "quick_drill"]
-export const PRESET_LABELS: Record<StudyGoalPreset, string> = {
-  finals_prep: "Finals Prep",
-  concept_journey: "Concept",
-  quick_drill: "Quick Drill",
-  full_revision: "Full Revision",
-}
 
 interface QuickSwitchCourse {
   id: string
@@ -26,7 +19,6 @@ interface RoadmapTopBarProps {
   hudVisible: boolean
   subjectId: string
   subjectName: string
-  preset: StudyGoalPreset
   dayStreak: number
   readinessPct: number
   completedCount: number
@@ -39,14 +31,12 @@ interface RoadmapTopBarProps {
   onToggleSubjectPopover: () => void
   onCloseSubjectPopover: () => void
   onQuickSwitch: (courseId: string) => void
-  onCyclePreset: () => void
 }
 
 export function RoadmapTopBar({
   hudVisible,
   subjectId,
   subjectName,
-  preset,
   dayStreak,
   readinessPct,
   completedCount,
@@ -59,8 +49,9 @@ export function RoadmapTopBar({
   onToggleSubjectPopover,
   onCloseSubjectPopover,
   onQuickSwitch,
-  onCyclePreset,
 }: RoadmapTopBarProps) {
+  const streakStage = getPaperFireStage(dayStreak)
+
   return (
     <div
       className={cn(
@@ -69,74 +60,46 @@ export function RoadmapTopBar({
       )}
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 min-w-0">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={onChangeSubject}
-            aria-label="Back to All Subjects"
-            className={cn(
-              "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[44px] sm:min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0",
-              FOCUS_CLASS
-            )}
-          >
-            <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>All Subjects</span>
-          </button>
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <button
+          type="button"
+          data-tour-target="all-subjects"
+          onClick={onChangeSubject}
+          aria-label="Back to All Subjects"
+          className={cn(
+            "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[44px] sm:min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0",
+            FOCUS_CLASS
+          )}
+        >
+          <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>All Subjects</span>
+        </button>
 
-          <button
-            type="button"
-            aria-expanded={showSubjectPopover}
-            aria-haspopup="menu"
-            onClick={onToggleSubjectPopover}
-            className={cn(
-              "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[44px] sm:min-h-[32px] flex-1 min-w-0 sm:flex-none sm:max-w-[220px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer",
-              FOCUS_CLASS
-            )}
-            title="Deck summary & quick switch"
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-primary border border-frame shrink-0" aria-hidden="true" />
-            <span className="truncate">{subjectName}</span>
-            <span className="text-muted-foreground shrink-0 ml-auto sm:ml-0" aria-hidden="true">▾</span>
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={onCyclePreset}
-            className={cn(
-              "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[44px] sm:min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap",
-              FOCUS_CLASS
-            )}
-            title="Click to cycle study goal preset"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-status-warning shrink-0" aria-hidden="true" />
-            <span>{PRESET_LABELS[preset]}</span>
-            <RefreshCw className="w-3 h-3 text-muted-foreground shrink-0" aria-hidden="true" />
-          </button>
-
-          <div className="flex sm:hidden items-center gap-1.5">
-            <div className="ink-frame-sm bg-card/95 backdrop-blur-sm min-h-[44px] px-2.5 py-1 rounded-sm font-mono text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
-              <span className="inline-flex items-center gap-1 text-foreground">
-                <Flame className="w-3.5 h-3.5 text-status-danger" aria-hidden="true" />
-                {dayStreak}D
-              </span>
-              <span className="text-muted-foreground" aria-hidden="true">·</span>
-              <span className="text-status-success">{readinessPct}%</span>
-            </div>
-          </div>
-        </div>
+        <button
+          type="button"
+          aria-expanded={showSubjectPopover}
+          aria-haspopup="menu"
+          onClick={onToggleSubjectPopover}
+          className={cn(
+            "ink-btn bg-card/95 backdrop-blur-sm text-foreground min-h-[44px] sm:min-h-[32px] flex-1 min-w-0 sm:flex-none sm:max-w-[260px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer",
+            FOCUS_CLASS
+          )}
+          title="Deck summary & quick switch"
+        >
+          <span className="w-2.5 h-2.5 rounded-full bg-accent border border-frame shrink-0" aria-hidden="true" />
+          <span className="truncate">{subjectName}</span>
+          <span className="text-muted-foreground shrink-0 ml-auto sm:ml-0" aria-hidden="true">▾</span>
+        </button>
       </div>
 
-      <div className="hidden sm:flex items-center gap-2 shrink-0">
-        <div className="ink-frame-sm bg-card/95 backdrop-blur-sm min-h-[32px] px-3 py-1.5 rounded-sm font-mono text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
-          <span className="inline-flex items-center gap-1 text-foreground">
-            <Flame className="w-3.5 h-3.5 text-status-danger" aria-hidden="true" />
+      <div className="flex items-center justify-end gap-2 shrink-0">
+        <div className="ink-frame-sm bg-card/95 backdrop-blur-sm min-h-[40px] sm:min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-mono text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 text-foreground tabular-nums">
+            <PaperFireIcon stage={streakStage} className="w-4 h-4 shrink-0" />
             {dayStreak}D
           </span>
           <span className="text-muted-foreground" aria-hidden="true">·</span>
-          <span className="text-status-success">{readinessPct}%</span>
+          <span className="text-status-success tabular-nums">{readinessPct}%</span>
         </div>
       </div>
 
@@ -183,7 +146,7 @@ export function RoadmapTopBar({
                   className={cn(
                     "w-full text-left min-h-[44px] sm:min-h-0 px-2 py-1.5 rounded-sm font-mono text-xs flex items-center justify-between gap-2 cursor-pointer",
                     active
-                      ? "bg-primary text-primary-foreground font-bold"
+                      ? "bg-accent text-accent-foreground font-bold"
                       : "hover:bg-surface-deep text-foreground",
                     FOCUS_CLASS
                   )}

@@ -12,8 +12,8 @@ const QUICK_START_STEPS = [
   },
   {
     num: "02",
-    title: "Follow Unit 01 or Open Free Play",
-    body: "Every subject starts with a focused 3-step mastery arc: Flashcards → Practice → Survival Test, followed by bite-sized Bloom-ordered doors. Tap Free Play (Modes) in the bottom dock anytime for all 7 modes with live time estimates (5 min, 15 min, 30 min, or Full Deck). Print/export sheets, Encyclopedia, Share, Study Check-In, and Theme controls live inside Tools.",
+    title: "Follow Unit 01 or Open Custom Train",
+    body: "Every subject starts with a focused 3-step mastery arc: Flashcards → Practice → Survival Test, followed by bite-sized Bloom-ordered doors. Tap Custom Train (Train) in the bottom dock anytime to train on any topic with live time estimates (5 min, 15 min, 30 min, or Full Deck). Print/export sheets, Encyclopedia, Share, Study Check-In, and Theme controls live inside Tools.",
     badge: "CONFIGURE",
   },
   {

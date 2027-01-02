@@ -11,21 +11,51 @@ import type { ExampleManifestEntry } from "@/app/actions"
 
 const DECK_RADII: SketchCardRadius[] = ["a", "b", "c"]
 
-export function WelcomeBanner() {
+interface CreateImportHeroCardProps {
+  compact?: boolean
+  onCreateSubject: () => void
+  onImportSubject: () => void
+}
+
+export function CreateImportHeroCard({
+  compact = false,
+  onCreateSubject,
+  onImportSubject,
+}: CreateImportHeroCardProps) {
   return (
-    <div className="ink-frame-sm tex-surface-deep border-l-4 border-l-primary px-5 py-4 flex flex-col gap-2 rounded-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="ink-stamp inline-block bg-foreground text-background px-2 py-0.5 text-[10px] leading-none rounded-sm">
-          {"// WELCOME"}
-        </span>
+    <section
+      aria-label="Create or import a subject"
+      className={cn(
+        "ink-frame-sm tex-surface-deep border-l-4 border-l-accent rounded-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+        compact ? "px-5 py-4" : "px-5 py-5 sm:px-6 sm:py-6"
+      )}
+    >
+      <div className="space-y-1 min-w-0 flex-1">
+        <p className={cn("font-serif font-black text-foreground leading-tight tracking-tight", compact ? "text-xl" : "text-2xl sm:text-3xl")}>
+          Create Your Own Study Deck
+        </p>
+        <p className="font-sans text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-xl">
+          Turn lecture notes, slides, or past exams into an adaptive roadmap in about 60 seconds.
+        </p>
       </div>
-      <p className="font-serif font-black text-xl sm:text-2xl text-foreground leading-tight tracking-tight">
-        Welcome to Finalist
-      </p>
-      <p className="font-sans text-xs sm:text-sm text-muted-foreground leading-relaxed">
-        Load one of the example modules below to get started immediately, or import your own subject file.
-      </p>
-    </div>
+      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          onClick={onCreateSubject}
+          className="ink-btn-gold flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
+        >
+          <PlusIcon aria-hidden="true" />
+          <span>Create Subject</span>
+        </button>
+        <button
+          type="button"
+          onClick={onImportSubject}
+          className="ink-btn bg-card text-foreground hover:bg-secondary flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
+        >
+          Import Study File
+        </button>
+      </div>
+    </section>
   )
 }
 
@@ -37,7 +67,6 @@ interface YourSubjectsSectionProps {
   onDeleteConfirm: (id: string) => void
   onDeleteCancel: () => void
   onRemoveClick: (id: string) => void
-  onShowImporter: () => void
 }
 
 export function YourSubjectsSection({
@@ -48,11 +77,10 @@ export function YourSubjectsSection({
   onDeleteConfirm,
   onDeleteCancel,
   onRemoveClick,
-  onShowImporter,
 }: YourSubjectsSectionProps) {
   return (
     <section className="flex flex-col gap-5 min-w-0">
-      <SectionLabel label="YOUR_SUBJECTS" count={subjects.length} />
+      <SectionLabel label="Your Subjects" count={subjects.length} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {subjects.map((full, idx) => {
           const data = toSubjectData(full)
@@ -75,20 +103,6 @@ export function YourSubjectsSection({
             />
           )
         })}
-
-        {/* Import card — dynamically spans 2 columns if user subjects count is even to balance grid layout */}
-        <button
-          type="button"
-          onClick={onShowImporter}
-          title="Import a custom subject"
-          className={cn(
-            "ink-btn flex flex-col items-center justify-center gap-3 p-6 border-dashed bg-surface-deep text-foreground hover:bg-primary hover:text-primary-foreground rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground min-h-[140px]",
-            subjects.length % 2 === 0 && "sm:col-span-2"
-          )}
-        >
-          <PlusIcon aria-hidden="true" />
-          <span>Import Subject</span>
-        </button>
       </div>
     </section>
   )
@@ -115,7 +129,7 @@ export function ExampleModulesSection({
     <div className="min-w-0">
       <InkHingeDivider seed={1} inline fillClass="fill-surface-deep" />
       <section className="tex-surface-deep p-5 sm:p-6 rounded-b-sm border-x-2 border-b-2 border-frame flex flex-col gap-5 min-w-0">
-        <SectionLabel label="EXAMPLE_MODULES" count={examples.length} badge="SERVER" />
+        <SectionLabel label="Ready-to-Study Subjects" count={examples.length} />
 
         {exampleError && (
           <p
@@ -130,12 +144,12 @@ export function ExampleModulesSection({
 
         {examplesLoading ? (
           <div role="status" aria-live="polite" className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <span className="sr-only">Loading example modules...</span>
+            <span className="sr-only">Loading subjects...</span>
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
                 aria-hidden="true"
-                className="ink-frame-sm bg-card h-44 rounded-sm animate-pulse"
+                className="ink-frame-sm bg-card h-36 rounded-sm animate-pulse"
               />
             ))}
           </div>

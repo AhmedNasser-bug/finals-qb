@@ -40,51 +40,26 @@ export function FlashcardDossierCard({
             "border-t-[5px]"
           )}
         >
-          {/* Corner registration marks */}
-          <span aria-hidden="true" className="absolute top-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┌</span>
-          <span aria-hidden="true" className="absolute top-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┐</span>
-          <span aria-hidden="true" className="absolute bottom-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">└</span>
-          <span aria-hidden="true" className="absolute bottom-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┘</span>
-
-          {/* Top meta strip */}
-          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 pt-4 pb-2 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] rounded-sm">
-                TERM
-              </span>
-              <span className={cn("text-[10px] font-mono font-bold tracking-[0.14em] uppercase", accentTextClass)}>
-                {"// "}
-                {accent.label}
-              </span>
-            </div>
-            <span className="text-[10px] font-mono font-bold text-muted-foreground tracking-[0.14em] uppercase">
-              TAP OR [SPACE] TO FLIP
+          {/* Minimal top meta strip */}
+          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-6 pt-4 pb-2.5 min-w-0">
+            <span className={cn("text-xs font-mono font-bold tracking-[0.06em] truncate", accentTextClass)}>
+              {formatLabel(card.category)}
+            </span>
+            <span className="text-[11px] font-mono text-muted-foreground shrink-0">
+              Tap or [Space] to flip
             </span>
           </div>
 
-          {/* Divider */}
-          <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
+          <div className="mx-4 sm:mx-6 border-t border-frame/15" />
 
           {/* Term content */}
-          <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-6 min-w-0">
+          <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-8 min-w-0">
             <div
               dir="auto"
               className="w-full max-w-full font-serif font-black text-3xl sm:text-4xl md:text-5xl text-foreground text-center break-words leading-normal py-1 tracking-tight"
             >
               <RichText content={card.term || ""} id={`term-${card.id}`} />
             </div>
-          </div>
-
-          {/* Bottom metadata bar */}
-          <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
-          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 py-2.5">
-            <span className="text-[10px] font-mono font-bold tracking-[0.14em] text-muted-foreground uppercase tabular-nums">
-              MEMORY NODE {String(index + 1).padStart(2, "0")}
-            </span>
-            <span className="text-[10px] font-mono font-bold tracking-[0.14em] text-status-success uppercase inline-flex items-center gap-1">
-              <span aria-hidden="true">●</span>
-              <span>SIGNAL: STABLE</span>
-            </span>
           </div>
         </div>
 
@@ -98,47 +73,26 @@ export function FlashcardDossierCard({
             "border-t-[5px]"
           )}
         >
-          {/* Corner registration marks */}
-          <span aria-hidden="true" className="absolute top-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┌</span>
-          <span aria-hidden="true" className="absolute top-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┐</span>
-          <span aria-hidden="true" className="absolute bottom-1 left-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">└</span>
-          <span aria-hidden="true" className="absolute bottom-1 right-2 text-[10px] font-mono text-muted-foreground/50 pointer-events-none z-10 select-none">┘</span>
-
-          {/* Top meta strip */}
-          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 pt-4 pb-2 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="ink-stamp bg-foreground text-background px-2 py-0.5 text-[10px] rounded-sm">
-                DEFINITION
-              </span>
-            </div>
-            <span className="ink-stamp inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm bg-status-success text-status-success-foreground border-frame">
-              <span aria-hidden="true">✓</span>
-              <span>DECODED</span>
+          {/* Minimal top meta strip */}
+          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-6 pt-4 pb-2.5 min-w-0">
+            <span className={cn("text-xs font-mono font-bold tracking-[0.06em] truncate", accentTextClass)}>
+              {formatLabel(card.category)}
+            </span>
+            <span className="text-[11px] font-mono text-muted-foreground shrink-0">
+              Tap or [Space] to flip back
             </span>
           </div>
 
-          {/* Divider */}
-          <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
+          <div className="mx-4 sm:mx-6 border-t border-frame/15" />
 
           {/* Definition content */}
-          <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 py-6 min-w-0">
+          <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 py-8 min-w-0">
             <div
               dir="auto"
               className="w-full max-w-full font-sans text-base sm:text-lg text-foreground leading-relaxed py-1 text-pretty break-words"
             >
               <RichText content={card.definition || ""} id={`def-${card.id}`} />
             </div>
-          </div>
-
-          {/* Bottom metadata bar */}
-          <div className="mx-4 sm:mx-5 border-t-2 border-frame/20" />
-          <div className="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 py-2.5">
-            <span className={cn("text-[10px] font-mono font-bold tracking-[0.14em] uppercase", accentTextClass)}>
-              {formatLabel(card.category)}
-            </span>
-            <span className="text-[10px] font-mono font-bold text-muted-foreground tracking-[0.14em] uppercase">
-              TAP OR [SPACE] TO REVIEW TERM
-            </span>
           </div>
         </div>
 

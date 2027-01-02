@@ -49,6 +49,8 @@ export interface ColorThemeSpec {
   label: string
   mode: ThemeMode
   description: string
+  secret?: boolean
+  unlockHint?: string
   preview: {
     accent: string
     bg: string

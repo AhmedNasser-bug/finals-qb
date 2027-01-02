@@ -26,7 +26,7 @@ export const synthwaveNeonTheme: ColorThemeSpec = {
     secondaryForeground: '280 25% 94%',
     muted: '280 30% 9%',
     mutedForeground: '280 20% 58%',
-    accent: '320 90% 58%',
+    accent: '192 22% 64%',
     accentForeground: '280 65% 4%',
     destructive: '0 85% 60%',
     destructiveForeground: '280 25% 94%',

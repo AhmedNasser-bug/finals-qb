@@ -19,20 +19,22 @@ export const GRAPHICS_PRESETS: Record<GraphicsPresetId, GraphicsSettings> = {
     boilTier: 'full',
     boilTempo: 'study',
     paperTexture: true,
-    scratchCanvas: true,
+    scratchCanvas: false,
     pauseCanvasDuringQuiz: true,
     hardShadows: true,
     pressPhysics: true,
+    smoothMotion: true,
   },
   'study-focus': {
     boilEnabled: true,
     boilTier: 'subtle',
     boilTempo: 'study',
     paperTexture: true,
-    scratchCanvas: true,
+    scratchCanvas: false,
     pauseCanvasDuringQuiz: true,
     hardShadows: true,
     pressPhysics: true,
+    smoothMotion: true,
   },
   'calm-print': {
     boilEnabled: false,
@@ -43,6 +45,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsPresetId, GraphicsSettings> = {
     pauseCanvasDuringQuiz: true,
     hardShadows: true,
     pressPhysics: false,
+    smoothMotion: false,
   },
   'ultra-perf': {
     boilEnabled: false,
@@ -53,6 +56,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsPresetId, GraphicsSettings> = {
     pauseCanvasDuringQuiz: true,
     hardShadows: false,
     pressPhysics: false,
+    smoothMotion: false,
   },
 }
 
@@ -74,6 +78,7 @@ export function getDefaultGraphicsSettings(prefersReducedMotion: boolean): Graph
       boilEnabled: false,
       boilTier: 'static',
       scratchCanvas: false,
+      smoothMotion: false,
     }
   }
   return { ...GRAPHICS_PRESETS['study-focus'] }
@@ -117,6 +122,8 @@ export function sanitizeGraphicsSettings(
       typeof candidate.hardShadows === 'boolean' ? candidate.hardShadows : fallback.hardShadows,
     pressPhysics:
       typeof candidate.pressPhysics === 'boolean' ? candidate.pressPhysics : fallback.pressPhysics,
+    smoothMotion:
+      typeof candidate.smoothMotion === 'boolean' ? candidate.smoothMotion : fallback.smoothMotion,
   }
 }
 

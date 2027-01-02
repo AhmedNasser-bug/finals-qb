@@ -5,7 +5,6 @@ import Link from "next/link"
 import {
   Activity,
   BookOpen,
-  Dices,
   FileCode2,
   FilePlus2,
   FileText,
@@ -13,15 +12,12 @@ import {
   Palette,
   Printer,
   Share2,
-  Sparkles,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { RoadmapIconStyle } from "@/lib/roadmap/roadmap-icons"
 import { isAudioMuted, toggleAudioMute } from "@/lib/audio/sound-engine"
-import { STYLE_LABELS } from "./roadmap-bottom-dock"
 
 const FOCUS_CLASS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
@@ -29,7 +25,6 @@ const FOCUS_CLASS =
 interface RoadmapToolsModalProps {
   subjectName: string
   termCount: number
-  iconStyle: RoadmapIconStyle
   onDownloadHtml: () => void
   onDownloadPdf: () => void
   onDownloadSolvedPdf: () => void
@@ -37,9 +32,6 @@ interface RoadmapToolsModalProps {
   onAddQuestions: () => void
   onShareSubject: () => void
   onOpenTheme?: () => void
-  onOpenVault: () => void
-  onCycleStyle: () => void
-  onReroll: () => void
   onReplayTour: () => void
   onOpenFeedback?: () => void
   onClose: () => void
@@ -48,7 +40,6 @@ interface RoadmapToolsModalProps {
 export function RoadmapToolsModal({
   subjectName,
   termCount,
-  iconStyle,
   onDownloadHtml,
   onDownloadPdf,
   onDownloadSolvedPdf,
@@ -56,9 +47,6 @@ export function RoadmapToolsModal({
   onAddQuestions,
   onShareSubject,
   onOpenTheme,
-  onOpenVault,
-  onCycleStyle,
-  onReroll,
   onReplayTour,
   onOpenFeedback,
   onClose,
@@ -194,32 +182,20 @@ export function RoadmapToolsModal({
 
           <section className="space-y-2">
             <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-              Appearance, Icons & Sound
+              Appearance & Sound
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {onOpenTheme && (
                 <button type="button" onClick={() => runAndClose(onOpenTheme)} className={tileClass}>
                   <Palette className="w-4 h-4 text-status-warning shrink-0" aria-hidden="true" />
-                  <span className="truncate">Theme & Graphics (12 Editions)</span>
+                  <span className="truncate">Themes & Graphics</span>
                 </button>
               )}
-              <button type="button" onClick={() => runAndClose(onOpenVault)} className={tileClass}>
-                <Sparkles className="w-4 h-4 text-status-warning shrink-0" aria-hidden="true" />
-                <span className="truncate">Icon Vault (16)</span>
-              </button>
-              <button type="button" onClick={onCycleStyle} className={tileClass}>
-                <Sparkles className="w-4 h-4 text-foreground shrink-0" aria-hidden="true" />
-                <span className="truncate">Icon Style: {STYLE_LABELS[iconStyle]}</span>
-              </button>
-              <button type="button" onClick={onReroll} className={tileClass}>
-                <Dices className="w-4 h-4 text-foreground shrink-0" aria-hidden="true" />
-                <span className="truncate">Shuffle Door Icons</span>
-              </button>
               <button
                 type="button"
                 aria-pressed={!muted}
                 onClick={() => setMuted(toggleAudioMute())}
-                className={cn(tileClass, "sm:col-span-2")}
+                className={cn(tileClass, !onOpenTheme && "sm:col-span-2")}
               >
                 {muted ? (
                   <VolumeX className="w-4 h-4 text-status-danger shrink-0" aria-hidden="true" />

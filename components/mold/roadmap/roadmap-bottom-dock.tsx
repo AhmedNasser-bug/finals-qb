@@ -10,7 +10,6 @@ import {
   Trophy,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { RoadmapIconStyle } from "@/lib/roadmap/roadmap-icons"
 
 const FOCUS_CLASS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
@@ -20,13 +19,6 @@ const DOCK_BTN_CLASS =
 
 const LABEL_CLASS =
   "text-[9px] leading-none tracking-tight sm:text-xs sm:leading-normal sm:tracking-normal"
-
-export const STYLE_ORDER: RoadmapIconStyle[] = ["mix", "mode", "weird"]
-export const STYLE_LABELS: Record<RoadmapIconStyle, string> = {
-  mix: "Mix",
-  mode: "Mode",
-  weird: "Weird",
-}
 
 interface RoadmapBottomDockProps {
   visible: boolean
@@ -54,7 +46,7 @@ export function RoadmapBottomDock({
   return (
     <div
       className={cn(
-        "fixed bottom-3 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-1rem)] transition-all duration-300",
+        "fixed bottom-3 left-1/2 -translate-x-1/2 z-[45] max-w-[calc(100vw-1rem)] transition-all duration-300",
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3 pointer-events-none"
       )}
       onClick={(e) => e.stopPropagation()}
@@ -74,14 +66,15 @@ export function RoadmapBottomDock({
 
           <button
             type="button"
+            data-tour-target="train-btn"
             onClick={onOpenPlayground}
-            aria-label="Open Free Play (all 7 modes)"
-            title="Free Play — all 7 modes with time estimates"
+            aria-label="Custom Train — train on anything you want"
+            title="Train on anything you want — any unit, style, or time budget"
             className={cn(DOCK_BTN_CLASS, FOCUS_CLASS)}
           >
             <Gamepad2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-status-info shrink-0" aria-hidden="true" />
-            <span className={cn(LABEL_CLASS, "sm:hidden")}>Modes</span>
-            <span className={cn(LABEL_CLASS, "hidden sm:inline")}>Free Play</span>
+            <span className={cn(LABEL_CLASS, "sm:hidden")}>Train</span>
+            <span className={cn(LABEL_CLASS, "hidden sm:inline")}>Custom Train</span>
           </button>
 
           <button
@@ -139,7 +132,7 @@ export function RoadmapBottomDock({
             type="button"
             onClick={onOpenTools}
             aria-label="Open Study Tools"
-            title="Tools — Print, Export, Encyclopedia, Share, Theme, Icons, Sound"
+            title="Tools — Print, Export, Encyclopedia, Share, Theme, Sound"
             className={cn(DOCK_BTN_CLASS, FOCUS_CLASS)}
           >
             <SlidersHorizontal className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />

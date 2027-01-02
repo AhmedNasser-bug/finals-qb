@@ -1,11 +1,9 @@
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react"
-import { cn } from "@/lib/utils"
 import dynamic from "next/dynamic"
 import { ShareModal } from "@/components/mold/common/share-modal"
 import { Footer } from "@/components/mold/common/footer"
-import { toSubjectData } from "@/lib/subject-persistence"
 
 const SubjectImporter = dynamic(
   () => import("@/components/mold/subject/subject-importer").then((mod) => mod.SubjectImporter),
@@ -13,8 +11,11 @@ const SubjectImporter = dynamic(
 )
 import { QuickSubjectForgeModal } from "@/components/mold/roadmap/quick-subject-forge-modal"
 import type { FullSubjectData } from "@/lib/mold-types"
-import { PlusIcon } from "@/components/mold/subject/subject-selector-components"
-import { WelcomeBanner, YourSubjectsSection, ExampleModulesSection } from "@/components/mold/subject/subject-selector-blocks"
+import {
+  CreateImportHeroCard,
+  YourSubjectsSection,
+  ExampleModulesSection,
+} from "@/components/mold/subject/subject-selector-blocks"
 import { TopNavBar } from "@/components/mold/home/top-nav-bar"
 
 // ─── Example subject manifest (only metadata, no questions yet) ───────────────
@@ -169,7 +170,14 @@ export function SubjectSelector({
           onImportNew={() => setShowImporter(true)}
         />
 
-        <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-8 min-w-0">
+        <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-7 min-w-0">
+          {/* ── Prominent Create / Import hero card at top ── */}
+          <CreateImportHeroCard
+            compact={hasUserSubjects}
+            onCreateSubject={() => setShowQuickForge(true)}
+            onImportSubject={() => setShowImporter(true)}
+          />
+
           {/* Search filter input with hotkey pill */}
           <div className="relative w-full">
             <input
@@ -191,7 +199,7 @@ export function SubjectSelector({
                   }
                 }
               }}
-              placeholder="Search your subjects & example modules (Press Enter to open)..."
+              placeholder="Search your subjects & ready-to-study decks (Press Enter to open)..."
               aria-label="Search subjects and examples (press slash to focus)"
               className="w-full ink-input px-4 py-3 text-xs sm:text-sm font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground pr-24 rounded-sm transition-shadow"
             />
@@ -216,9 +224,6 @@ export function SubjectSelector({
             </div>
           </div>
 
-          {/* ── Welcome banner — only when no user subjects ── */}
-          {!hasUserSubjects && <WelcomeBanner />}
-
           {/* ── Your subjects ── */}
           {hasUserSubjects && (
             <YourSubjectsSection
@@ -229,11 +234,10 @@ export function SubjectSelector({
               onDeleteConfirm={handleDeleteConfirm}
               onDeleteCancel={() => setConfirmDeleteId(null)}
               onRemoveClick={(id) => setConfirmDeleteId(id)}
-              onShowImporter={() => setShowImporter(true)}
             />
           )}
 
-          {/* ── Example modules ── */}
+          {/* ── Ready-to-study subjects ── */}
           <ExampleModulesSection
             examples={filteredExamples}
             examplesLoading={examplesLoading}
@@ -242,28 +246,6 @@ export function SubjectSelector({
             onExampleLoad={handleExampleLoad}
             onExampleShare={handleExampleShare}
           />
-
-          {/* Import actions — shown even without user subjects */}
-          {!hasUserSubjects && (
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowQuickForge(true)}
-                className="ink-btn-gold flex items-center justify-center gap-2 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
-              >
-                <PlusIcon aria-hidden="true" />
-                <span>Quick 3-Step Forge</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowImporter(true)}
-                title="Import a subject via full importer wizard"
-                className="ink-btn bg-card text-foreground hover:bg-primary hover:text-primary-foreground flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-mono text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground cursor-pointer"
-              >
-                <span>Full Importer Wizard</span>
-              </button>
-            </div>
-          )}
         </main>
 
         <Footer />

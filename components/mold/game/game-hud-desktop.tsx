@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatTime } from "@/lib/mold-types"
 import { HeartIcon } from "@/components/mold/game/game-icons"
+import { PaperFireBadge } from "@/components/mold/common/paper-fire-icon"
 import type { GameHudProps } from "@/components/mold/game/game-hud-mobile"
 
 export function GameHudDesktop({
@@ -93,14 +94,7 @@ export function GameHudDesktop({
           </div>
         )}
 
-        {streak > 0 && (
-          <span
-            className="font-mono text-xs font-bold tabular-nums px-2.5 py-1 rounded-sm border-2 border-frame bg-card text-foreground"
-            aria-label={`Current streak ${streak}`}
-          >
-            Streak ×{streak}
-          </span>
-        )}
+        {streak > 0 && <PaperFireBadge streak={streak} />}
 
         <button
           type="button"

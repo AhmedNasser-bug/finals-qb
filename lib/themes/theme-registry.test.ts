@@ -162,3 +162,20 @@ test('Color Theme Registry: keeps all 10 legacy theme IDs valid alongside new ar
   }
   assert.equal(isValidThemeId('invalid-theme'), false)
 })
+
+test('Color Theme Registry: secret Calm Charcoal theme stays separate and resolves cleanly', async () => {
+  const { SECRET_THEMES } = await import('./theme-registry')
+  const charcoal = SECRET_THEMES.find((t) => t.id === 'calm-charcoal')
+  assert.ok(charcoal, 'calm-charcoal must exist in SECRET_THEMES')
+  assert.equal(charcoal.secret, true)
+  assert.equal(charcoal.mode, 'dark')
+  assert.ok(charcoal.unlockHint && charcoal.unlockHint.length > 0)
+  for (const key of EXTENDED_ARCHIVAL_TOKENS) {
+    assert.ok(charcoal.tokens[key].trim().length > 0, `calm-charcoal must define "${key}"`)
+  }
+  assert.equal(isValidThemeId('calm-charcoal'), true)
+  assert.equal(resolveThemeId('calm-charcoal'), 'calm-charcoal')
+  assert.equal(getThemeById('calm-charcoal').id, 'calm-charcoal')
+  assert.equal(toggleThemeMode('calm-charcoal'), 'archival-parchment')
+  assert.equal(COLOR_THEMES.some((t) => t.id === 'calm-charcoal'), false)
+})
