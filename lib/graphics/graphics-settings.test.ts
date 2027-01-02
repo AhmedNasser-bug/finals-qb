@@ -31,10 +31,11 @@ test('GRAPHICS_PRESETS defines all 4 presets with exact spec settings', () => {
     boilTier: 'full',
     boilTempo: 'study',
     paperTexture: true,
-    scratchCanvas: true,
+    scratchCanvas: false,
     pauseCanvasDuringQuiz: true,
     hardShadows: true,
     pressPhysics: true,
+    smoothMotion: true,
   })
 
   assert.deepEqual(GRAPHICS_PRESETS['study-focus'], {
@@ -42,10 +43,11 @@ test('GRAPHICS_PRESETS defines all 4 presets with exact spec settings', () => {
     boilTier: 'subtle',
     boilTempo: 'study',
     paperTexture: true,
-    scratchCanvas: true,
+    scratchCanvas: false,
     pauseCanvasDuringQuiz: true,
     hardShadows: true,
     pressPhysics: true,
+    smoothMotion: true,
   })
 
   assert.deepEqual(GRAPHICS_PRESETS['calm-print'], {
@@ -57,6 +59,7 @@ test('GRAPHICS_PRESETS defines all 4 presets with exact spec settings', () => {
     pauseCanvasDuringQuiz: true,
     hardShadows: true,
     pressPhysics: false,
+    smoothMotion: false,
   })
 
   assert.deepEqual(GRAPHICS_PRESETS['ultra-perf'], {
@@ -68,10 +71,11 @@ test('GRAPHICS_PRESETS defines all 4 presets with exact spec settings', () => {
     pauseCanvasDuringQuiz: true,
     hardShadows: false,
     pressPhysics: false,
+    smoothMotion: false,
   })
 })
 
-test('getDefaultGraphicsSettings(true) disables boil and scratch canvas for reduced motion', () => {
+test('getDefaultGraphicsSettings(true) disables boil, scratch canvas, and smooth motion for reduced motion', () => {
   const defaults = getDefaultGraphicsSettings(true)
   assert.equal(defaults.boilEnabled, false)
   assert.equal(defaults.boilTier, 'static')
@@ -79,6 +83,7 @@ test('getDefaultGraphicsSettings(true) disables boil and scratch canvas for redu
   assert.equal(defaults.pauseCanvasDuringQuiz, true)
   assert.equal(defaults.paperTexture, true)
   assert.equal(defaults.hardShadows, true)
+  assert.equal(defaults.smoothMotion, false)
 })
 
 test('getDefaultGraphicsSettings(false) returns fresh study-focus defaults', () => {
@@ -86,7 +91,9 @@ test('getDefaultGraphicsSettings(false) returns fresh study-focus defaults', () 
   assert.deepEqual(defaults, GRAPHICS_PRESETS['study-focus'])
   assert.equal(defaults.boilEnabled, true)
   assert.equal(defaults.boilTier, 'subtle')
+  assert.equal(defaults.scratchCanvas, false)
   assert.equal(defaults.pauseCanvasDuringQuiz, true)
+  assert.equal(defaults.smoothMotion, true)
   assert.notEqual(defaults, GRAPHICS_PRESETS['study-focus'])
 })
 
@@ -118,6 +125,7 @@ test('sanitizeGraphicsSettings recovers cleanly from corrupt JSON and invalid va
       pauseCanvasDuringQuiz: false,
       hardShadows: 'true',
       pressPhysics: false,
+      smoothMotion: 'nope',
     }),
     fallback
   )
@@ -126,10 +134,11 @@ test('sanitizeGraphicsSettings recovers cleanly from corrupt JSON and invalid va
     boilTier: 'subtle',
     boilTempo: 'study',
     paperTexture: false,
-    scratchCanvas: true,
+    scratchCanvas: false,
     pauseCanvasDuringQuiz: false,
     hardShadows: true,
     pressPhysics: false,
+    smoothMotion: true,
   })
 
   // Valid full object override
@@ -138,7 +147,7 @@ test('sanitizeGraphicsSettings recovers cleanly from corrupt JSON and invalid va
 })
 
 test('shouldRunScratchCanvas enforces reduced motion, boil, tier, toggle, and quiz pause rules', () => {
-  const active = getDefaultGraphicsSettings(false)
+  const active = { ...getDefaultGraphicsSettings(false), scratchCanvas: true }
 
   assert.equal(shouldRunScratchCanvas(active, false, false), true)
   assert.equal(shouldRunScratchCanvas({ ...active, boilTier: 'full' }, false, false), true)

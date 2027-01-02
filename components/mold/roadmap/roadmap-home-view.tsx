@@ -3,12 +3,9 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { buildSubjectRoadmap, type RoadmapNode } from "@/lib/roadmap/roadmap-engine"
-import type { RoadmapIconId, RoadmapIconStyle } from "@/lib/roadmap/roadmap-icons"
 import {
   hasSeenRoadmapIntro,
-  loadRoadmapPrefs,
   markRoadmapIntroSeen,
-  saveRoadmapPrefs,
 } from "@/lib/roadmap/roadmap-storage"
 import { computeCategoryRecallabilities } from "@/lib/game/recallability"
 import { loadSubjects, toSubjectData } from "@/lib/subject-persistence"
@@ -20,25 +17,16 @@ import {
 } from "@/components/mold/roadmap/roadmap-world-svg"
 import { RoadmapNodeBubble } from "@/components/mold/roadmap/roadmap-node-bubble"
 import { useNodePopoverPosition } from "@/components/mold/roadmap/use-node-popover-position"
-import { RoadmapIconVaultModal } from "@/components/mold/roadmap/roadmap-icon-vault-modal"
 import { RoadmapPlaygroundModal } from "@/components/mold/roadmap/roadmap-playground-modal"
 import { RoadmapToolsModal } from "@/components/mold/roadmap/roadmap-tools-modal"
-import {
-  RoadmapTopBar,
-  PRESET_ORDER,
-  PRESET_LABELS,
-} from "@/components/mold/roadmap/roadmap-top-bar"
+import { RoadmapTopBar } from "@/components/mold/roadmap/roadmap-top-bar"
 import { RoadmapTourDialog } from "@/components/mold/roadmap/roadmap-tour-dialog"
-import {
-  RoadmapBottomDock,
-  STYLE_ORDER,
-} from "@/components/mold/roadmap/roadmap-bottom-dock"
+import { RoadmapBottomDock } from "@/components/mold/roadmap/roadmap-bottom-dock"
 import type {
   FullSubjectData,
   GameModeId,
   RunRecord,
   SetupConfig,
-  StudyGoalPreset,
 } from "@/lib/mold-types"
 
 interface RoadmapHomeViewProps {
@@ -83,23 +71,7 @@ export function RoadmapHomeView({
   totalAchievementsCount,
 }: RoadmapHomeViewProps) {
   const router = useRouter()
-  const initialPrefs = useMemo(
-    () => (typeof window !== "undefined" ? loadRoadmapPrefs(subject.id) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  )
-  const [preset, setPreset] = useState<StudyGoalPreset>(
-    () => initialPrefs?.studyGoal ?? subject.config.studyGoal ?? "finals_prep"
-  )
-  const [iconStyle, setIconStyle] = useState<RoadmapIconStyle>(
-    () => initialPrefs?.iconStyle ?? "mix"
-  )
-  const [rerollSeed, setRerollSeed] = useState(() => initialPrefs?.rerollSeed ?? 0)
-  const [iconOverrides, setIconOverrides] = useState<Record<string, RoadmapIconId>>(
-    () => initialPrefs?.iconOverrides ?? {}
-  )
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
-  const [vaultNodeId, setVaultNodeId] = useState<string | null>(null)
   const [showPlayground, setShowPlayground] = useState(false)
   const [showToolsModal, setShowToolsModal] = useState(false)
   const [showSubjectPopover, setShowSubjectPopover] = useState(false)
@@ -110,6 +82,7 @@ export function RoadmapHomeView({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const toastTimerRef = useRef<number | null>(null)
   const prevSubjectIdRef = useRef(subject.id)
+  const defaultPreset = subject.config.studyGoal ?? "finals_prep"
 
   const showNotice = useCallback((msg: string) => {
     setToast(msg)
@@ -117,14 +90,15 @@ export function RoadmapHomeView({
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2600)
   }, [])
 
-  const scrollToActiveDoor = useCallback(() => {
+  const scrollToActiveDoor = useCallback((upperBias = false) => {
     if (typeof document === "undefined" || typeof window === "undefined") return
     const el = document.querySelector('[data-roadmap-active="true"]')
     if (!el) return
     const rect = el.getBoundingClientRect()
+    const viewportOffset = upperBias ? window.innerHeight * 0.34 : window.innerHeight / 2
     const targetTop = Math.max(
       0,
-      window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2
+      window.scrollY + rect.top + rect.height / 2 - viewportOffset
     )
     if (Math.abs(window.scrollY - targetTop) > 20) {
       window.scrollTo({ top: targetTop, behavior: "smooth" })
@@ -139,10 +113,10 @@ export function RoadmapHomeView({
         subjectId: subject.id,
         cohort: "B",
         eventType: skipped ? "intro_skipped" : "intro_completed",
-        studyGoal: preset,
+        studyGoal: defaultPreset,
       })
     },
-    [preset, subject.id]
+    [defaultPreset, subject.id]
   )
 
   const startTour = useCallback(
@@ -153,6 +127,9 @@ export function RoadmapHomeView({
       }
       setSelectedNodeId(null)
       setShowSubjectPopover(false)
+      if (forceReplay && typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" })
+      }
       setTourPhase("overview")
     },
     [subject.id]
@@ -161,11 +138,6 @@ export function RoadmapHomeView({
   useEffect(() => {
     if (prevSubjectIdRef.current !== subject.id) {
       prevSubjectIdRef.current = subject.id
-      const prefs = loadRoadmapPrefs(subject.id)
-      setPreset(prefs.studyGoal ?? subject.config.studyGoal ?? "finals_prep")
-      setIconStyle(prefs.iconStyle)
-      setRerollSeed(prefs.rerollSeed)
-      setIconOverrides(prefs.iconOverrides)
       setSelectedNodeId(null)
       setShowSubjectPopover(false)
       startTour(false)
@@ -177,30 +149,11 @@ export function RoadmapHomeView({
   }, [subject.id])
 
   useEffect(() => {
-    if (tourPhase === "locate") {
-      const id = window.setTimeout(() => scrollToActiveDoor(), 120)
+    if (tourPhase === "ready") {
+      const id = window.setTimeout(() => scrollToActiveDoor(true), 120)
       return () => window.clearTimeout(id)
     }
   }, [tourPhase, scrollToActiveDoor])
-
-  const persistPrefs = useCallback(
-    (
-      patch: Partial<{
-        studyGoal: StudyGoalPreset
-        iconStyle: RoadmapIconStyle
-        rerollSeed: number
-        iconOverrides: Record<string, RoadmapIconId>
-      }>
-    ) => {
-      saveRoadmapPrefs(subject.id, {
-        studyGoal: patch.studyGoal ?? preset,
-        iconStyle: patch.iconStyle ?? iconStyle,
-        rerollSeed: patch.rerollSeed ?? rerollSeed,
-        iconOverrides: patch.iconOverrides ?? iconOverrides,
-      })
-    },
-    [iconOverrides, iconStyle, preset, rerollSeed, subject.id]
-  )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -234,12 +187,10 @@ export function RoadmapHomeView({
   const roadmap = useMemo(
     () =>
       buildSubjectRoadmap(subject, runs, recallabilityMap, {
-        preset,
-        iconStyle,
-        rerollSeed,
-        iconOverrides,
+        preset: defaultPreset,
+        iconStyle: "mix",
       }),
-    [subject, runs, recallabilityMap, preset, iconStyle, rerollSeed, iconOverrides]
+    [subject, runs, recallabilityMap, defaultPreset]
   )
 
   const quickSwitchCourses = useMemo(() => {
@@ -270,9 +221,6 @@ export function RoadmapHomeView({
   const selectedNode: RoadmapNode | null = selectedNodeId
     ? roadmap.nodes.find((n) => n.id === selectedNodeId) ?? null
     : null
-  const vaultNode: RoadmapNode | null = vaultNodeId
-    ? roadmap.nodes.find((n) => n.id === vaultNodeId) ?? activeNode ?? null
-    : null
   const popoverAnchor = useNodePopoverPosition(
     containerRef,
     tourPhase === "done" ? selectedNodeId : null,
@@ -282,7 +230,7 @@ export function RoadmapHomeView({
   const hudVisible = tourPhase === "ready" || tourPhase === "done"
 
   const handleFocusCurrentDoor = useCallback(() => {
-    scrollToActiveDoor()
+    scrollToActiveDoor(false)
     setShowSubjectPopover(false)
     if (!activeNode) return
     setSelectedNodeId((prev) => {
@@ -293,45 +241,6 @@ export function RoadmapHomeView({
       return activeNode.id
     })
   }, [activeNode, scrollToActiveDoor, showNotice])
-
-  const handleCyclePreset = () => {
-    const next = PRESET_ORDER[(PRESET_ORDER.indexOf(preset) + 1) % PRESET_ORDER.length] ?? "finals_prep"
-    setPreset(next)
-    setIconOverrides({})
-    persistPrefs({ studyGoal: next, iconOverrides: {} })
-    showNotice(`Goal: ${PRESET_LABELS[next]} — unit moods updated`)
-  }
-
-  const handleCycleStyle = () => {
-    const next = STYLE_ORDER[(STYLE_ORDER.indexOf(iconStyle) + 1) % STYLE_ORDER.length]
-    setIconStyle(next)
-    setIconOverrides({})
-    persistPrefs({ iconStyle: next, iconOverrides: {} })
-    showNotice(
-      next === "mode"
-        ? "Icons: Official game-mode SVGs"
-        : next === "weird"
-          ? "Icons: Weird sketchbook doodles"
-          : "Icons: Smart mix (modes + doodles)"
-    )
-  }
-
-  const handleReroll = () => {
-    const nextSeed = rerollSeed + 1
-    setRerollSeed(nextSeed)
-    setIconOverrides({})
-    persistPrefs({ rerollSeed: nextSeed, iconOverrides: {} })
-    showNotice(`Shuffled mood-matched icons (#${nextSeed})`)
-  }
-
-  const handleEquipIcon = (iconId: RoadmapIconId) => {
-    if (!vaultNode) return
-    const next = { ...iconOverrides, [vaultNode.id]: iconId }
-    setIconOverrides(next)
-    persistPrefs({ iconOverrides: next })
-    setVaultNodeId(null)
-    showNotice(`Updated icon for ${vaultNode.shortTitle}`)
-  }
 
   const termCount = useMemo(
     () =>
@@ -361,7 +270,6 @@ export function RoadmapHomeView({
         hudVisible={hudVisible}
         subjectId={subject.id}
         subjectName={subject.name}
-        preset={preset}
         dayStreak={dayStreak}
         readinessPct={roadmap.readinessPct}
         completedCount={roadmap.completedCount}
@@ -374,7 +282,6 @@ export function RoadmapHomeView({
         onToggleSubjectPopover={() => setShowSubjectPopover((prev) => !prev)}
         onCloseSubjectPopover={() => setShowSubjectPopover(false)}
         onQuickSwitch={handleQuickSwitch}
-        onCyclePreset={handleCyclePreset}
       />
 
       <div className="flex-1 px-1 sm:px-2 pt-2 sm:pt-3">
@@ -405,10 +312,6 @@ export function RoadmapHomeView({
               anchorSide={popoverAnchor.side}
               beakOffsetY={popoverAnchor.beakOffsetY}
               onStart={(mode, cfg, nodeId) => onLaunchSession(mode, cfg, nodeId)}
-              onOpenVault={(nodeId) => {
-                setSelectedNodeId(null)
-                setVaultNodeId(nodeId)
-              }}
               onClose={() => setSelectedNodeId(null)}
             />
           </div>
@@ -419,10 +322,6 @@ export function RoadmapHomeView({
                 key={selectedNode.id}
                 node={selectedNode}
                 onStart={(mode, cfg, nodeId) => onLaunchSession(mode, cfg, nodeId)}
-                onOpenVault={(nodeId) => {
-                  setSelectedNodeId(null)
-                  setVaultNodeId(nodeId)
-                }}
                 onClose={() => setSelectedNodeId(null)}
               />
             </div>
@@ -441,7 +340,7 @@ export function RoadmapHomeView({
       )}
 
       <RoadmapBottomDock
-        visible={hudVisible && tourPhase === "done"}
+        visible={tourPhase === "locate" || (hudVisible && tourPhase === "done")}
         onScrollToActive={handleFocusCurrentDoor}
         onOpenPlayground={() => setShowPlayground(true)}
         onOpenQuickForge={onOpenQuickForge}
@@ -462,15 +361,6 @@ export function RoadmapHomeView({
         </div>
       )}
 
-      {vaultNode && vaultNodeId !== null && (
-        <RoadmapIconVaultModal
-          targetNodeTitle={vaultNode.title}
-          currentIconId={vaultNode.icon.id}
-          onPick={handleEquipIcon}
-          onClose={() => setVaultNodeId(null)}
-        />
-      )}
-
       {showPlayground && (
         <RoadmapPlaygroundModal
           subject={subject}
@@ -486,7 +376,6 @@ export function RoadmapHomeView({
         <RoadmapToolsModal
           subjectName={subject.name}
           termCount={termCount}
-          iconStyle={iconStyle}
           onDownloadHtml={onDownloadHtml}
           onDownloadPdf={onDownloadPdf}
           onDownloadSolvedPdf={onDownloadSolvedPdf}
@@ -494,9 +383,6 @@ export function RoadmapHomeView({
           onAddQuestions={onAddQuestions}
           onShareSubject={onShareSubject}
           onOpenTheme={onOpenTheme}
-          onOpenVault={() => setVaultNodeId(activeNode?.id ?? null)}
-          onCycleStyle={handleCycleStyle}
-          onReroll={handleReroll}
           onReplayTour={() => startTour(true)}
           onOpenFeedback={onOpenFeedback}
           onClose={() => setShowToolsModal(false)}

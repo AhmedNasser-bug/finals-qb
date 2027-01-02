@@ -43,7 +43,7 @@ export function QuestionCardFooter({ showHint = false }: { showHint?: boolean })
       role="region"
       aria-label={hasExplanation ? "Explanation" : "Hint"}
       className={cn(
-        "bg-surface-deep border-2 border-frame border-s-4 rounded-sm p-3.5 flex items-start gap-3 animate-slide-up shrink-0 mt-1 min-w-0",
+        "bg-surface-deep border-2 border-frame border-s-4 rounded-sm p-3.5 flex items-start gap-3 animate-slide-up shrink-0 mt-0 min-w-0",
         toneBorder
       )}
     >

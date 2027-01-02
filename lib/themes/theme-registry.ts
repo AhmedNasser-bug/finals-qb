@@ -11,6 +11,7 @@ import { nordicFrostTheme } from './definitions/nordic-frost'
 import { paperMonoTheme } from './definitions/paper-mono'
 import { solarParchmentTheme } from './definitions/solar-parchment'
 import { nordicGlacierTheme } from './definitions/nordic-glacier'
+import { calmCharcoalTheme } from './definitions/calm-charcoal'
 
 export const COLOR_THEMES: ColorThemeSpec[] = [
   archivalParchmentTheme,
@@ -27,12 +28,26 @@ export const COLOR_THEMES: ColorThemeSpec[] = [
   nordicFrostTheme,
 ]
 
+export const SECRET_THEMES: ColorThemeSpec[] = [calmCharcoalTheme]
+
+export const ALL_THEMES: ColorThemeSpec[] = [...COLOR_THEMES, ...SECRET_THEMES]
+
 export const DEFAULT_THEME_ID = archivalParchmentTheme.id
 export const DEFAULT_DARK_THEME_ID = archivalObsidianTheme.id
 export const DEFAULT_LIGHT_THEME_ID = archivalParchmentTheme.id
 
 export function isValidThemeId(id: string): boolean {
-  return COLOR_THEMES.some((t) => t.id === id)
+  return ALL_THEMES.some((t) => t.id === id)
+}
+
+export function unlockSecretThemeInList(
+  currentIds: readonly string[],
+  themeId: string
+): { nextIds: string[]; newlyUnlocked: boolean } {
+  if (!SECRET_THEMES.some((t) => t.id === themeId) || currentIds.includes(themeId)) {
+    return { nextIds: [...currentIds], newlyUnlocked: false }
+  }
+  return { nextIds: [...currentIds, themeId], newlyUnlocked: true }
 }
 
 export function resolveThemeId(raw: string | null | undefined): string {
@@ -42,7 +57,7 @@ export function resolveThemeId(raw: string | null | undefined): string {
 
 export function getThemeById(id: string | null | undefined): ColorThemeSpec {
   const resolvedId = resolveThemeId(id)
-  return COLOR_THEMES.find((t) => t.id === resolvedId) || archivalParchmentTheme
+  return ALL_THEMES.find((t) => t.id === resolvedId) || archivalParchmentTheme
 }
 
 export function getThemesByMode(mode: ThemeMode): ColorThemeSpec[] {
@@ -55,7 +70,9 @@ export function getThemesByMode(mode: ThemeMode): ColorThemeSpec[] {
 export function toggleThemeMode(currentThemeId: string): string {
   const current = getThemeById(currentThemeId)
   if (current.mode === 'dark') {
-    if (current.id === 'archival-obsidian') return archivalParchmentTheme.id
+    if (current.id === 'archival-obsidian' || current.id === 'calm-charcoal') {
+      return archivalParchmentTheme.id
+    }
     if (current.id === 'solar-sepia') return solarParchmentTheme.id
     if (current.id === 'nordic-frost' || current.id === 'midnight-sapphire') return nordicGlacierTheme.id
     return paperMonoTheme.id

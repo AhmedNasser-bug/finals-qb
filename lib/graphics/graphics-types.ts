@@ -13,4 +13,5 @@ export interface GraphicsSettings {
   pauseCanvasDuringQuiz: boolean
   hardShadows: boolean
   pressPhysics: boolean
+  smoothMotion: boolean
 }

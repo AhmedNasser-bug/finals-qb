@@ -156,11 +156,11 @@ export function OnboardingScreen({ onSubjectAdded }: OnboardingScreenProps) {
               <button
                 type="button"
                 onClick={() => setShowImporter(true)}
-                aria-label="Import JSON Subject"
-                title="Import JSON Subject"
+                aria-label="Import Subject"
+                title="Import Subject"
                 className="ink-btn-primary font-mono text-xs sm:text-sm font-bold tracking-[0.14em] uppercase px-8 py-3 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
-                Import JSON Subject
+                Import Subject
               </button>
             </div>
           )}

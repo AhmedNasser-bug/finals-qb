@@ -73,7 +73,7 @@ export function HeroHeader({
             <button
               type="button"
               onClick={onImportNew}
-              title="Import a new subject JSON file"
+              title="Import a new subject file"
               aria-label="Import a new subject"
               className="ink-btn bg-card text-foreground hover:bg-secondary text-[10px] font-mono font-bold uppercase tracking-[0.14em] px-3 py-1.5 rounded-sm focus-ring min-h-[32px] cursor-pointer whitespace-nowrap"
             >

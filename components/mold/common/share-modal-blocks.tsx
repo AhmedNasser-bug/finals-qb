@@ -240,7 +240,7 @@ export function FileTabContent({ subject, onDownload }: FileTabContentProps) {
       <button
         type="button"
         onClick={onDownload}
-        title="Download subject JSON file"
+        title="Download subject file"
         className="ink-btn-primary w-full py-2.5 px-4 rounded-sm text-xs font-mono font-bold uppercase tracking-[0.14em] break-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
       >
         Download {subject.id}.json

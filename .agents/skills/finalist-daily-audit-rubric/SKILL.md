@@ -107,3 +107,20 @@ set -e ; python3 .agents/skills/hardcoded-styles-triage/scripts/triage_styles.py
 - Auto-revert and abort PR/merge if ANY command exits non-zero.
 - Never push directly to `main` from the Daily Audit automation (PR-only).
 - Always stop any spawned dev/preview servers before exiting.
+
+---
+
+## 7. Recurring Design & Functional Failure Taxonomy (10 Solidified Guardrails)
+
+Distilled from PR #1038–#1041 user reviews and Graphify audits. Audit every PR and daily pass against these 10 failure modes:
+
+1. **Patronizing Over-Explanation** (`UX_DENSITY_AND_COPY`): Multi-step `<ol>` tutorials, `"Use X · not Y"` warnings, or paragraph tips on self-evident flows (e.g., `AiBotLauncher`). **Rule:** Assume standard AI/web literacy — keep a 2–4 word hint + direct link.
+2. **Decorative Noise & Dead-Weight Metadata** (`UX_DENSITY_AND_COPY`): Static dust/dot canvas overlays, corner brackets, `TERM`, `MEMORY NODE`, `SIGNAL: STABLE`, `DEFINITION`, `DECODED`, raw slugs, version/example stamps, or tag soup. **Rule:** Every visible mark must aid recall or action.
+3. **Primary-Color Notification Fatigue** (`HARDCODED_STYLES_AND_THEME`): Reusing loud `--primary` on every repeated card button (`Open`, `LOAD_MODULE`, `Recommended`). **Rule:** Max 1 `--primary` hero CTA per viewport; use calm desaturated `--accent` on repeated actions.
+4. **Value-Proposition Burial & Dev Jargon Leaks** (`UX_DENSITY_AND_COPY`): Putting Create/Import actions at the bottom or exposing `Import JSON`, `JSON`, `SERVER`, `LOAD_MODULE`, `Modes`. **Rule:** Put core value props at top using human labels (`Create Subject`, `Import Study File`, `Custom Train`).
+5. **Unnecessary Customization Knobs** (`UX_DENSITY_AND_COPY`): Shipping cosmetic/mood switchers users never asked for (`Icon Vault`, `Icon Style`, `Swap Icon`, `Finals Prep ↻` mood cycler). **Rule:** Pick smart context-matched defaults instead of adding UI chrome.
+6. **Disconnected Visual Hierarchy & Leaking Tour Dimmer** (`A11Y_TOUCH_AND_KEYBOARD`): Broken inter-unit map paths or spotlight overlays using `pointer-events-none` that let stray clicks hit dimmed nodes. **Rule:** Visually link related milestones (`treasure-trail.ts`) and block pointer events outside active tour controls.
+7. **Post-Answer Visual Clutter & Uncontrolled Motion** (`GAME_ENGINE_AND_PROGRESSION`): Leaving irrelevant MCQ distractors expanded far above the explanation, or shipping motion without a user off-switch. **Rule:** Collapse distractors smoothly on reveal (keep 1 right or wrong+right adjacent to explanation) and gate all motion via `data-motion="off"` + `prefers-reduced-motion`.
+8. **Hook-Order & Async `setState`-Return Races** (`HYDRATION_AND_NAVIGATION`): Placing `useMemo`/hooks after early returns (`React error #300`) or returning a boolean mutated inside `setState(prev => ...)`. **Rule:** Hooks strictly above returns; back synchronous return checks with a synced `useRef` + pure helper.
+9. **Silent Schema Drop & Unfiltered Secondary Lists** (`GAME_ENGINE_AND_PROGRESSION`): Emitting metrics exceeding Zod `[min, max]` bounds (silently dropping `run_completed`), or rendering locked secret cards outside active `LIGHT`/`DARK` filters. **Rule:** Clamp telemetry outputs to schema bounds; apply list filters uniformly across primary and secondary/locked sections.
+10. **Stale Preview-Server Verification** (`BUILD_TEST_AND_PERF`): Running browser QA against a leftover `next start` process serving an older `.next` bundle. **Rule:** Always confirm port `3000` is free (`ss -ltn`) after killing prior daemons before rebuilding and launching QA.

@@ -11,6 +11,9 @@ import { useQuestionVisuals } from "@/components/mold/game/use-question-visuals"
 import { QuestionCardMermaidDiagram } from "@/components/mold/game/question-card-visuals"
 import { OptionButton } from "@/components/mold/game/question-card-option"
 import { QuestionCardFooter } from "@/components/mold/game/question-card-footer"
+import { PaperFireIcon } from "@/components/mold/common/paper-fire-icon"
+import { PaperFireSpread } from "@/components/mold/game/paper-fire-spread"
+import { getPaperFireStage } from "@/lib/game/paper-fire"
 
 const MILESTONE_STREAKS = new Set([3, 5, 8, 10])
 function isMilestoneStreak(streak: number): boolean {
@@ -68,6 +71,7 @@ function QuestionCardFrame({ children }: { children: React.ReactNode }) {
               : ""
         )}
       >
+        <PaperFireSpread streak={streak} />
         <div className="relative z-10 flex flex-col flex-1 overflow-y-auto p-4 sm:p-5 lg:p-7 gap-3 min-w-0">
           {children}
         </div>
@@ -133,8 +137,9 @@ function QuestionCardTelemetry({
 
   if (showMilestone) {
     return (
-      <span className="ink-stamp bg-primary text-primary-foreground px-2 py-0.5 text-[11px] leading-none shrink-0 animate-stamp-slam tabular-nums">
-        ★ Streak ×{streak}
+      <span className="ink-stamp inline-flex items-center gap-1 bg-primary text-primary-foreground px-2 py-0.5 text-[11px] leading-none shrink-0 animate-stamp-slam tabular-nums">
+        <PaperFireIcon stage={getPaperFireStage(streak)} className="w-3.5 h-3.5" />
+        <span>×{streak}</span>
       </span>
     )
   }
@@ -209,28 +214,11 @@ function QuestionCardHtmlContent() {
 function QuestionCardOptions({ cols = "single" }: { cols?: "single" | "split" | "auto" }) {
   const { state, actions } = useQuestionCard()
   const { currentQuestion, selectedOption, isRevealed } = state
-  const { hasDiagram, diagramBelow } = useQuestionVisuals(currentQuestion)
-
-  const hasWideContent = currentQuestion.options.some((opt) => {
-    const t = opt.text ?? ""
-    return t.includes("$$") || t.length >= 60
-  })
-
-  const computedCols =
-    cols === "auto"
-      ? hasDiagram && !diagramBelow
-        ? "split"
-        : hasWideContent
-          ? "split"
-          : "single"
-      : cols
+  void cols
 
   return (
     <div
-      className={cn(
-        "grid gap-2.5 content-start shrink-0",
-        computedCols === "split" ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
-      )}
+      className="flex flex-col shrink-0"
       role="radiogroup"
       aria-label="Answer options"
     >
@@ -238,21 +226,30 @@ function QuestionCardOptions({ cols = "single" }: { cols?: "single" | "split" | 
         const isSelected = selectedOption === opt.label
         const isCorrect = opt.label === currentQuestion.answer
         const isWrong = isRevealed && isSelected && !isCorrect
-        const isDimmed = isRevealed && !isCorrect && !isSelected
+        const isCollapsed = isRevealed && !isCorrect && !isSelected
 
         return (
-          <OptionButton
+          <div
             key={opt.label}
-            idx={idx}
-            label={opt.label}
-            text={opt.text}
-            isSelected={isSelected}
-            isRevealed={isRevealed}
-            isCorrect={isCorrect}
-            isWrong={isWrong}
-            isDimmed={isDimmed}
-            onSelect={() => actions.selectOption(opt.label)}
-          />
+            className="answer-slot"
+            data-collapsed={isCollapsed ? "true" : "false"}
+            aria-hidden={isCollapsed || undefined}
+          >
+            <div className="answer-slot-inner">
+              <OptionButton
+                idx={idx}
+                label={opt.label}
+                text={opt.text}
+                isSelected={isSelected}
+                isRevealed={isRevealed}
+                isCorrect={isCorrect}
+                isWrong={isWrong}
+                isDimmed={false}
+                tabIndex={isCollapsed ? -1 : undefined}
+                onSelect={() => actions.selectOption(opt.label)}
+              />
+            </div>
+          </div>
         )
       })}
     </div>

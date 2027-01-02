@@ -26,7 +26,7 @@ export const cyberEmeraldTheme: ColorThemeSpec = {
     secondaryForeground: '150 20% 92%',
     muted: '160 20% 9%',
     mutedForeground: '150 15% 55%',
-    accent: '155 100% 48%',
+    accent: '198 24% 62%',
     accentForeground: '160 30% 4%',
     destructive: '0 72% 51%',
     destructiveForeground: '150 20% 92%',

@@ -17,7 +17,6 @@ interface RoadmapNodeBubbleProps {
   anchorSide?: "left" | "right" | null
   beakOffsetY?: number
   onStart: (mode: GameModeId, config: SetupConfig, nodeId: string) => void
-  onOpenVault: (nodeId: string) => void
   onClose: () => void
 }
 
@@ -27,11 +26,9 @@ export function RoadmapNodeBubble({
   anchorSide = null,
   beakOffsetY,
   onStart,
-  onOpenVault,
   onClose,
 }: RoadmapNodeBubbleProps) {
   const meta = MOOD_BADGE_META[node.mood]
-  const sourceBadge = node.icon.source === "mode" ? "MODE" : "DOODLE"
   const isFlashcards = node.recommendedMode === "flashcards"
   const qUnit = isFlashcards
     ? node.questionCount === 1
@@ -138,12 +135,9 @@ export function RoadmapNodeBubble({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-surface-deep border border-dashed border-frame/50 rounded-sm text-xs font-mono">
+      <div className="flex items-center px-2.5 py-1.5 bg-surface-deep border border-dashed border-frame/50 rounded-sm text-xs font-mono">
         <span className="italic text-muted-foreground truncate">
           &ldquo;{node.icon.quip}&rdquo;
-        </span>
-        <span className="text-[10px] font-bold text-foreground shrink-0">
-          {sourceBadge}
         </span>
       </div>
 
@@ -158,7 +152,7 @@ export function RoadmapNodeBubble({
         Start · {formatLabel(node.recommendedMode)} ({node.estLabel}) →
       </button>
 
-      <div className="grid grid-cols-3 gap-1.5 font-mono text-[11px] font-bold">
+      <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px] font-bold">
         {isFlashcards ? (
           <button
             type="button"
@@ -214,16 +208,6 @@ export function RoadmapNodeBubble({
           )}
         >
           Timed
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpenVault(node.id)}
-          className={cn(
-            "ink-btn bg-card text-foreground hover:bg-secondary min-h-[44px] sm:min-h-[34px] py-1.5 px-2 rounded-sm cursor-pointer",
-            FOCUS_CLASS
-          )}
-        >
-          Swap Icon
         </button>
       </div>
     </div>

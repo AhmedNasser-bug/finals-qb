@@ -16,6 +16,7 @@ export interface OptionButtonProps {
   isCorrect: boolean
   isWrong: boolean
   isDimmed: boolean
+  tabIndex?: number
   onSelect: () => void
 }
 
@@ -33,6 +34,7 @@ export function OptionButton({
   isCorrect,
   isWrong,
   isDimmed,
+  tabIndex,
   onSelect,
 }: OptionButtonProps) {
   const { state: cardState } = useQuestionCard()
@@ -59,6 +61,7 @@ export function OptionButton({
       role="radio"
       {...checkedProps}
       disabled={isRevealed}
+      tabIndex={tabIndex}
       aria-label={`Option ${label}: ${text ?? label}${ariaStatusSuffix}`}
       title={`Select ${label} (Press ${idx + 1} or ${label})`}
       onClick={onSelect}

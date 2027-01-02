@@ -26,7 +26,7 @@ export const nordicFrostTheme: ColorThemeSpec = {
     secondaryForeground: '190 20% 92%',
     muted: '195 20% 9%',
     mutedForeground: '190 15% 55%',
-    accent: '175 80% 48%',
+    accent: '192 22% 62%',
     accentForeground: '195 40% 4%',
     destructive: '0 72% 51%',
     destructiveForeground: '190 20% 92%',

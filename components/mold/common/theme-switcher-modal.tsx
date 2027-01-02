@@ -11,7 +11,7 @@ import {
   Sparkles,
   RotateCcw,
   Layers,
-  PauseCircle,
+  Lock,
   Square,
   MousePointerClick,
   Zap,
@@ -40,9 +40,8 @@ type StudioTab = 'themes' | 'graphics'
 type TabFilter = 'all' | 'dark' | 'light'
 
 type ToggleSettingKey =
+  | 'smoothMotion'
   | 'paperTexture'
-  | 'scratchCanvas'
-  | 'pauseCanvasDuringQuiz'
   | 'hardShadows'
   | 'pressPhysics'
 
@@ -54,22 +53,22 @@ const PRESET_META: ReadonlyArray<{
   {
     id: 'archival-full',
     label: 'Archival Full',
-    description: 'Full ink boil, paper grain, ink dust canvas, and press physics',
+    description: 'Full ink boil, paper grain, smooth answer animations, and press physics',
   },
   {
     id: 'study-focus',
     label: 'Study Focus',
-    description: 'Subtle boil with canvas auto-paused during timed quizzes',
+    description: 'Subtle boil with paper grain and smooth answer collapse animations',
   },
   {
     id: 'calm-print',
     label: 'Calm Print',
-    description: 'Static ink with crosshatch paper and hard offset shadows',
+    description: 'Static ink with crosshatch paper, hard shadows, and animations off',
   },
   {
     id: 'ultra-perf',
     label: 'Ultra Perf',
-    description: 'Minimal rendering with boil, grain, dust, shadows, and press off',
+    description: 'Minimal rendering with boil, grain, shadows, press, and animations off',
   },
 ]
 
@@ -100,22 +99,16 @@ const TOGGLE_OPTIONS: ReadonlyArray<{
   icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>
 }> = [
   {
+    key: 'smoothMotion',
+    label: 'Answer & Card Animations',
+    description: 'Smooth answer focus-collapse, explanation slide, and paper-fire effects',
+    icon: Sparkles,
+  },
+  {
     key: 'paperTexture',
     label: 'Paper Crosshatch Texture',
     description: 'Engraved diagonal cardstock grain on archival surfaces',
     icon: Layers,
-  },
-  {
-    key: 'scratchCanvas',
-    label: 'Ink Dust Canvas',
-    description: 'Subtle archival ink specks and dry-brush flecks over the viewport',
-    icon: Sparkles,
-  },
-  {
-    key: 'pauseCanvasDuringQuiz',
-    label: 'Pause Canvas During Quiz',
-    description: 'Automatically freeze ink dust canvas while a quiz session is active',
-    icon: PauseCircle,
   },
   {
     key: 'hardShadows',
@@ -139,10 +132,9 @@ function getActivePresetId(settings: GraphicsSettings): GraphicsPresetId | null 
       settings.boilTier === target.boilTier &&
       settings.boilTempo === target.boilTempo &&
       settings.paperTexture === target.paperTexture &&
-      settings.scratchCanvas === target.scratchCanvas &&
-      settings.pauseCanvasDuringQuiz === target.pauseCanvasDuringQuiz &&
       settings.hardShadows === target.hardShadows &&
-      settings.pressPhysics === target.pressPhysics
+      settings.pressPhysics === target.pressPhysics &&
+      settings.smoothMotion === target.smoothMotion
     ) {
       return preset.id
     }
@@ -160,6 +152,7 @@ function isEditableElement(el: Element | null): boolean {
 interface ThemesTabPanelProps {
   availableThemes: ColorThemeSpec[]
   filteredThemes: ColorThemeSpec[]
+  lockedSecretThemes: ColorThemeSpec[]
   activeThemeId: string
   filter: TabFilter
   darkCount: number
@@ -171,6 +164,7 @@ interface ThemesTabPanelProps {
 function ThemesTabPanel({
   availableThemes,
   filteredThemes,
+  lockedSecretThemes,
   activeThemeId,
   filter,
   darkCount,
@@ -323,6 +317,50 @@ function ThemesTabPanel({
             </button>
           )
         })}
+
+        {(() => {
+          const visibleLockedSecrets = lockedSecretThemes.filter(
+            (secret) => filter === 'all' || secret.mode === filter
+          )
+          if (visibleLockedSecrets.length === 0) return null
+          return (
+            <div className="pt-2 space-y-2.5">
+              {visibleLockedSecrets.map((secret) => (
+                <div
+                  key={secret.id}
+                  aria-label={`Locked secret theme: ${secret.name}`}
+                  className="w-full p-4 rounded-sm border-2 border-dashed border-frame/45 bg-surface-deep/70 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div
+                      aria-hidden="true"
+                      className="w-12 h-12 rounded-sm border-2 border-frame/50 bg-card flex items-center justify-center shrink-0"
+                    >
+                      <Lock className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-sans text-sm font-bold text-foreground">
+                          {secret.name}
+                        </span>
+                        <span className="ink-stamp inline-block border-frame/50 bg-card px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                          {secret.label}
+                        </span>
+                      </div>
+                      <p className="font-sans text-xs text-muted-foreground mt-1 leading-snug break-words">
+                        {secret.unlockHint ?? 'Unlock through gameplay mastery.'}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="ink-stamp inline-flex items-center gap-1 px-2 py-0.5 bg-card border-frame/45 text-[10px] text-muted-foreground shrink-0">
+                    <Lock className="w-2.5 h-2.5" aria-hidden="true" />
+                    LOCKED
+                  </span>
+                </div>
+              ))}
+            </div>
+          )
+        })()}
       </div>
     </div>
   )
@@ -359,7 +397,7 @@ function GraphicsTabPanel({
       aria-labelledby="studio-tab-graphics"
       className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-6 flex-1"
     >
-      {/* Reduced-motion or quiz auto-pause status notice */}
+      {/* Reduced-motion status notice */}
       {prefersReducedMotion && (
         <div
           role="status"
@@ -368,20 +406,7 @@ function GraphicsTabPanel({
         >
           <Info className="w-4 h-4 text-status-warning shrink-0 mt-0.5" aria-hidden="true" />
           <p className="font-sans text-xs text-foreground leading-snug">
-            Reduced motion preference is active on your device. Ink boil and ink dust canvas stay paused while your saved settings remain stored.
-          </p>
-        </div>
-      )}
-
-      {quizActive && settings.pauseCanvasDuringQuiz && !prefersReducedMotion && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="border-2 border-status-info bg-card rounded-sm px-3.5 py-2.5 flex items-start gap-2.5"
-        >
-          <PauseCircle className="w-4 h-4 text-status-info shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="font-sans text-xs text-foreground leading-snug">
-            Ink dust canvas is currently auto-paused while a timed quiz session is active.
+            Reduced motion preference is active on your device. Ink boil and smooth animations stay paused while your saved settings remain stored.
           </p>
         </div>
       )}
@@ -650,7 +675,17 @@ function GraphicsTabPanel({
 }
 
 export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
-  const { activeThemeId, setThemeId, availableThemes } = useColorTheme()
+  const {
+    activeThemeId,
+    setThemeId,
+    availableThemes,
+    secretThemes,
+    unlockedSecretThemeIds,
+  } = useColorTheme()
+  const lockedSecretThemes = useMemo(
+    () => secretThemes.filter((t) => !unlockedSecretThemeIds.includes(t.id)),
+    [secretThemes, unlockedSecretThemeIds]
+  )
   const {
     settings,
     updateSettings,
@@ -875,6 +910,7 @@ export function ThemeSwitcherModal({ onClose }: ThemeSwitcherModalProps) {
           <ThemesTabPanel
             availableThemes={availableThemes}
             filteredThemes={filteredThemes}
+            lockedSecretThemes={lockedSecretThemes}
             activeThemeId={activeThemeId}
             filter={filter}
             darkCount={darkCount}

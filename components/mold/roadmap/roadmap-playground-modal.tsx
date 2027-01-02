@@ -172,17 +172,17 @@ export function RoadmapPlaygroundModal({
         {/* Non-scrolling header */}
         <div className="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 border-b-2 border-frame bg-surface-deep shrink-0">
           <div className="min-w-0 flex-1">
-            <span className="ink-stamp inline-block bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-sm">
-              FREE PLAY · ALL 7 MODES
+            <span className="ink-stamp inline-block bg-accent text-accent-foreground text-[10px] px-2 py-0.5 rounded-sm">
+              CUSTOM TRAINING · ALL 7 STYLES
             </span>
             <h2 id="playground-modal-title" className="font-serif font-bold text-xl text-foreground mt-1">
-              Pick Any Mode &amp; Time Budget
+              Train on Anything You Want
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close free play"
+            aria-label="Close custom training"
             className={cn(
               "ink-btn bg-card text-foreground min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] p-1.5 rounded-sm inline-flex items-center justify-center cursor-pointer shrink-0",
               FOCUS_CLASS

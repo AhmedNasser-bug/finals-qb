@@ -8,7 +8,13 @@ import { GameProgressBar } from "@/components/mold/game/game-progress-bar"
 import { GameHudMobile } from "@/components/mold/game/game-hud-mobile"
 import { GameHudDesktop } from "@/components/mold/game/game-hud-desktop"
 
-export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
+export function GameHeader({
+  onForfeit,
+  streakOverride,
+}: {
+  onForfeit: () => void
+  streakOverride?: number
+}) {
   const { state, currentQuestion } = useGameEngine()
   const { toggleCheatSheet, entries } = useCheatSheet()
   const {
@@ -25,6 +31,8 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
     streakShieldActive,
     streakShieldTriggeredThisQuestion,
   } = state
+
+  const displayStreak = typeof streakOverride === "number" ? streakOverride : streak
 
   const total = questions.length
   const aliveLives = mode === "survival" ? Math.max(0, Math.min(3, livesRemaining)) : 3
@@ -45,7 +53,7 @@ export function GameHeader({ onForfeit }: { onForfeit: () => void }) {
     categoryLabel,
     modeLabelText: modeLabel(mode),
     reviewCount: entries.length,
-    streak,
+    streak: displayStreak,
     showLives,
     isSurvival,
     aliveLives,

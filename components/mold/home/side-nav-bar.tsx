@@ -181,11 +181,11 @@ export function SideNavBar({
           <button
             type="button"
             onClick={onImportNew}
-            title="Import new custom subject from a JSON document"
-            aria-label="Import new custom subject from a JSON document"
+            title="Import a custom subject"
+            aria-label="Import a custom subject"
             className="flex items-center gap-2.5 px-3 py-2 text-foreground border-2 border-transparent hover:bg-secondary hover:border-frame/40 transition-colors font-mono text-[10px] uppercase tracking-[0.14em] text-left w-full cursor-pointer rounded-sm focus-ring"
           >
-            <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> <span>Import JSON</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> <span>Import Subject</span>
           </button>
         </div>
 
